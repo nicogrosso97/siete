@@ -1,6 +1,7 @@
 // Guarda la app en el celular para que funcione sin internet.
-// Cambiá el número de versión cada vez que actualices la app.
-const CACHE = "siete-v4";
+// La página se busca primero en internet (así las versiones nuevas llegan enseguida)
+// y, si no hay conexión, se usa la copia guardada.
+const CACHE = "siete-v5";
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -12,13 +13,23 @@ self.addEventListener("activate", e => {
 });
 
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const isPage = req.mode === "navigate" || req.url.endsWith("/index.html") || req.url.endsWith("/siete/");
+  if (isPage) {
+    e.respondWith(
+      fetch(req, { cache: "no-store" }).then(res => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); }
+        return res;
+      }).catch(() => caches.match("index.html"))
+    );
+    return;
+  }
   e.respondWith(
-    caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
-      // Guarda también las letras (Google Fonts) para usarlas sin conexión
-      if (res.ok && (e.request.url.startsWith(self.location.origin) || e.request.url.includes("fonts.g"))) {
+    caches.match(req).then(hit => hit || fetch(req).then(res => {
+      if (res.ok && (req.url.startsWith(self.location.origin) || req.url.includes("fonts.g"))) {
         const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy));
+        caches.open(CACHE).then(c => c.put(req, copy));
       }
       return res;
     }).catch(() => caches.match("index.html")))

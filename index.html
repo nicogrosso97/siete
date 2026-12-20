@@ -275,30 +275,47 @@ $("routines").addEventListener("click",e=>{
 $("settings").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k,[a,z]=LIM[k];S[k]=Math.min(z,Math.max(a,S[k]+ +b.dataset.d));save("set",S);renderHome()});
 $("settings").addEventListener("click",e=>{if(!e.target.closest("#testS"))return;
   unlockAudio();const vb=S.beep,vv=S.voice;S.beep=true;S.voice=true;
-  beep(880);setTimeout(()=>beep(1320,.3),250);setTimeout(()=>say("Sonido funcionando. ¡A entrenar!"),600);S.beep=vb;S.voice=vv;
-  const m=[];
-  if(!window.speechSynthesis)m.push("Este navegador no tiene voz: vas a escuchar solo los pitidos.");
-  else if(!esVoice)m.push("No encontré una voz en español en tu celular: puede hablar con otra voz o no hablar. Se instala en Ajustes del celular, en Texto a voz.");
-  m.push("Si no sonó: en Android subí el volumen de multimedia (no el del timbre); en iPhone sacá el modo silencio o subí el volumen.");
-  $("testM").textContent=m.join(" ");});
+  beep(880,.15);setTimeout(()=>{S.beep=true;beep(1320,.3);S.beep=vb},250);setTimeout(()=>{S.voice=true;say("Sonido funcionando. ¡A entrenar!");S.voice=vv},600);S.beep=vb;S.voice=vv;
+  setTimeout(()=>{
+    pickVoice();const vs=window.speechSynthesis?speechSynthesis.getVoices():[],inst=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+    const m=["Versión "+VERSION+" · pitidos: "+(audioOK===true?"OK":audioOK===false?"bloqueados":"sin dato")+" · voz: "+(!window.speechSynthesis?"no disponible":esVoice?esVoice.name+" ("+esVoice.lang+")":"sin voz en español ("+vs.length+" voces)")+" · app instalada: "+(inst?"sí":"no")+"."];
+    if(!esVoice&&window.speechSynthesis)m.push("Falta una voz en español: en Android, Ajustes > Accesibilidad > Texto a voz; en iPhone, Ajustes > Accesibilidad > Contenido leído > Voces > Español.");
+    m.push("Si no sonó nada: subí el volumen con el botón del costado mientras la app está abierta.");
+    $("testM").textContent=m.join(" ");},900);});
 $("settings").addEventListener("change",e=>{const t=e.target.dataset.t;if(t){S[t]=e.target.checked;save("set",S)}});
 
 // audio y voz
-// Sonido. Los celulares solo dejan sonar después de un toque, así que se "destraba" en el primer toque.
-let ac,unlocked=false;
+// Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
+// y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
+const VERSION="5";
+function wavURL(f,d,vol=.8){
+  const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+  const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const t=i/sr,env=Math.min(1,i/200)*Math.min(1,(n-i)/(sr*.04));v.setInt16(44+i*2,Math.sin(2*Math.PI*f*t)*env*vol*32767,true)}
+  return URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));
+}
+const CLIPS={};
+function clip(f,d){const k=f+"_"+d;if(!CLIPS[k]){const a=new Audio(wavURL(f,d));a.preload="auto";a.setAttribute("playsinline","");CLIPS[k]=a}return CLIPS[k]}
+const SOUNDS=[[880,.15],[1320,.3],[660,.2],[990,.4]];
+let unlocked=false,audioOK=null;
 function unlockAudio(){
-  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){} // iPhone: suena aunque esté en silencio
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume();
-    const b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0)}catch(e){}
+  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+  SOUNDS.forEach(([f,d])=>{const a=clip(f,d);a.muted=true;const p=a.play();
+    if(p&&p.then)p.then(()=>{if(a.muted){a.pause();a.currentTime=0;a.muted=false}audioOK=true}).catch(()=>{a.muted=false;audioOK=false});else a.muted=false;});
   if(!unlocked&&window.speechSynthesis){try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}}
   unlocked=true;
 }
-["pointerdown","touchend","click"].forEach(t=>addEventListener(t,()=>{if(!unlocked||(ac&&ac.state!=="running"))unlockAudio()},{capture:true,passive:true}));
-function beep(f=880,d=.15){if(!S.beep)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.7,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+["touchend","click","keydown"].forEach(t=>addEventListener(t,()=>{if(!unlocked||audioOK===false)unlockAudio()},{capture:true,passive:true}));
+function beep(f=880,d=.15){if(!S.beep)return;try{const a=clip(f,d);a.muted=false;a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{audioOK=false})}catch(e){}}
 let esVoice=null;
 function pickVoice(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices();esVoice=vs.find(v=>/^es[-_](AR|419|US|MX)/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null}
 if(window.speechSynthesis){pickVoice();speechSynthesis.addEventListener?.("voiceschanged",pickVoice)}
-function say(t){if(!S.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();if(speechSynthesis.paused)speechSynthesis.resume();const u=new SpeechSynthesisUtterance(t);u.lang=esVoice?esVoice.lang:"es-AR";if(esVoice)u.voice=esVoice;u.rate=1.05;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
+function say(t){if(!S.voice||!window.speechSynthesis)return;try{
+  const go=()=>{const u=new SpeechSynthesisUtterance(t);if(!esVoice)pickVoice();u.lang=esVoice?esVoice.lang:"es-MX";if(esVoice)u.voice=esVoice;u.rate=1;u.volume=1;speechSynthesis.speak(u)};
+  if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,120)}else go(); // en Safari, hablar justo después de cancelar se pierde
+}catch(e){}}
 let lock;async function wake(on){try{if(on&&navigator.wakeLock)lock=await navigator.wakeLock.request("screen");else if(lock){lock.release();lock=null}}catch(e){}}
 
 // motor del entrenamiento
@@ -324,7 +341,7 @@ function enter(i,speak=true){
 function draw(){$("sec").textContent=left;$("fg").style.strokeDashoffset=C*(1-left/dur)}
 function step(){if(paused)return;left--;
   if(left<=0){if(idx+1>=plan.length)return finish();enter(idx+1);return}
-  if(left<=3)beep();
+  if(left<=3)beep(880,.15);
   if(plan[idx].t==="work"&&left===Math.floor(dur/2)&&dur>=20)say("Mitad");
   draw();}
 function start(){build();paused=false;$("pp").textContent="❚❚";show("run");enter(0);clearInterval(tick);tick=setInterval(step,1000);wake(true)}
