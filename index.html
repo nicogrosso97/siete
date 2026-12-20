@@ -108,6 +108,11 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
   .btn{padding:0 18px;border-radius:24px;background:var(--red);color:#fff;font-weight:600}
   .btn.alt{background:var(--bg);color:var(--ink)}
   .remmsg{font-size:14px;color:var(--mute);margin:10px 0 0;min-height:1.2em}
+.coaches{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:8px}
+.coach{display:flex;align-items:center;gap:8px;background:var(--bg);border:2px solid transparent;border-radius:14px;padding:8px 8px 8px 12px;cursor:pointer;min-height:60px}
+.coach.on{border-color:var(--red)}
+.coach span{flex:1}.coach small{display:block;color:var(--mute);font-size:13px;line-height:1.25}
+.coach .play{width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;font-size:16px;flex:none}
   </style>
   <div class="rem">
     <h3>Recordatorio para entrenar</h3>
@@ -330,7 +335,7 @@ function renderHome(){
   renderCal();
   const step=(k,l,min,max,st)=>`<div class="row"><span>${l}</span><div class="step"><button data-k="${k}" data-d="-${st}" aria-label="Menos">−</button><output>${S[k]}${k==="rounds"?"":" s"}</output><button data-k="${k}" data-d="${st}" aria-label="Más">+</button></div></div>`;
   const tog=(k,l)=>`<div class="row"><label for="t_${k}">${l}</label><input type="checkbox" class="sw" id="t_${k}" data-t="${k}"${S[k]?" checked":""}></div>`;
-  $("settings").innerHTML=step("work","Tiempo de ejercicio",10,90,5)+step("rest","Descanso",0,60,5)+step("rounds","Vueltas al circuito",1,5,1)+`<div class="row"><label for="coachSel">Entrenador</label><select id="coachSel" style="font:600 16px Barlow,sans-serif;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;max-width:60%">${COACHES.map(c=>`<option value="${c.id}"${c.id===coach().id?" selected":""}>${c.name}</option>`).join("")}</select></div>`+tog("voice","Voz que guía")+tog("beep","Pitidos de cuenta regresiva")+tog("mix","Escuchar junto con tu música (Spotify)")+`<p class="remmsg" style="margin:-4px 0 8px">En iPhone, con esta opción activada la app no suena si el celular está en modo silencio.</p>`+`<div class="row"><span>¿No escuchás nada?</span><button class="btn" id="testS" style="min-width:132px">Probar sonido</button></div><p class="remmsg" id="testM" aria-live="polite" style="margin:0 0 10px"></p>`;
+  $("settings").innerHTML=step("work","Tiempo de ejercicio",10,90,5)+step("rest","Descanso",0,60,5)+step("rounds","Vueltas al circuito",1,5,1)+`<div class="row" style="display:block"><b>Tu coach</b><div class="coaches">${COACHES.map(c=>`<div class="coach${c.id===coach().id?" on":""}" data-co="${c.id}"><span><b>${c.name}</b><small>${c.desc}</small></span>${c.id==="phone"?"":`<button class="play" data-pv="${c.id}" aria-label="Escuchar a ${c.name}">▶</button>`}</div>`).join("")}</div></div>`+tog("voice","Voz que guía")+tog("beep","Pitidos de cuenta regresiva")+tog("mix","Escuchar junto con tu música (Spotify)")+`<p class="remmsg" style="margin:-4px 0 8px">En iPhone, con esta opción activada la app no suena si el celular está en modo silencio.</p>`+`<div class="row"><span>¿No escuchás nada?</span><button class="btn" id="testS" style="min-width:132px">Probar sonido</button></div><p class="remmsg" id="testM" aria-live="polite" style="margin:0 0 10px"></p>`;
   const h=new Date().getHours();$("greet").textContent=h<12?"Buen día":h<20?"Buenas tardes":"Buenas noches";
 }
 const LIM={work:[10,90],rest:[0,60],rounds:[1,5]};
@@ -339,6 +344,10 @@ $("routines").addEventListener("click",e=>{
   const ed=e.target.closest("[data-e]");if(ed)return openEdit(ed.dataset.e);
   const b=e.target.closest("[data-r]");if(b){S.routine=b.dataset.r;save("set",S);renderHome()}});
 $("settings").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k,[a,z]=LIM[k];S[k]=Math.min(z,Math.max(a,S[k]+ +b.dataset.d));save("set",S);renderHome()});
+$("settings").addEventListener("click",e=>{
+  const pv=e.target.closest("[data-pv]");if(pv){unlockAudio();try{voiceEl.pause()}catch(err){}vq=[];voiceEl.src=voiceURL(pv.dataset.pv,"test");const p=voiceEl.play();if(p&&p.catch)p.catch(()=>{});return}
+  const co=e.target.closest("[data-co]");if(co){S.coach=co.dataset.co;save("set",S);warmVoices();renderHome();return}
+});
 $("settings").addEventListener("click",e=>{if(!e.target.closest("#testS"))return;
   unlockAudio();const vb=S.beep,vv=S.voice;S.beep=true;S.voice=true;
   beep(880,.15);setTimeout(()=>{S.beep=true;beep(1320,.3);S.beep=vb},250);setTimeout(()=>{S.voice=true;speak(["test"],"Sonido funcionando. ¡A entrenar!");S.voice=vv},600);S.beep=vb;S.voice=vv;
@@ -353,7 +362,7 @@ $("settings").addEventListener("change",e=>{if(e.target.dataset.t==="mix"){S.mix
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="9";
+const VERSION="10";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -382,7 +391,13 @@ let esVoice=null;
 function pickVoice(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices();esVoice=vs.find(v=>/^es[-_](AR|419|US|MX)/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null}
 if(window.speechSynthesis){pickVoice();speechSynthesis.addEventListener?.("voiceschanged",pickVoice)}
 // ---- Entrenadores: frases grabadas (funcionan en iPhone y Android). "phone" usa la voz del celular.
-const COACHES=[{id:"coach1",name:"Coach energético",desc:"Hombre, acento argentino"},{id:"phone",name:"Voz del celular",desc:"Sin grabaciones, usa la voz del teléfono"}];
+const COACHES=[{id:"coach1",name:"Coach energético",desc:"Joven, con energía y buena onda"},
+ {id:"sargento",name:"El Sargento",desc:"Órdenes a los gritos, sin piedad"},
+ {id:"sensei",name:"El Sensei",desc:"Calma, foco y sabiduría"},
+ {id:"hippy",name:"El Hippy",desc:"Tranqui, todo fluye, hermano"},
+ {id:"luna",name:"Luna",desc:"Alegre y motivadora"},
+ {id:"abuela",name:"La Abuela",desc:"Te alienta con cariño (y un tecito)"},
+ {id:"phone",name:"Voz del celular",desc:"Sin grabaciones, la voz del teléfono"}];
 const CLIPKEYS=["prep","rest","half","done","test"].concat(Object.keys(EX));
 const voiceEl=new Audio();voiceEl.setAttribute("playsinline","");voiceEl.preload="auto";
 let vq=[];
