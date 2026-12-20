@@ -44,6 +44,10 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
 .go{width:120px;height:120px;border-radius:50%;background:#fff;color:var(--red);font:800 22px "Barlow Condensed","Arial Narrow",sans-serif;padding:0;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 .go:active{transform:scale(.96)}
 .sec{margin:28px 0 10px;font-size:26px;font-weight:800}
+.exs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.ext{flex:none;width:118px;background:var(--card);border-radius:16px;padding:8px 8px 10px;scroll-snap-align:start;text-align:center;font-size:14px;line-height:1.2;color:var(--ink)}
+.ext .fig{width:100%;margin:0 0 4px;color:var(--red)}
+.ext b{display:block;font-weight:600}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .rt{background:var(--card);border-radius:18px;padding:16px;text-align:left;border:2px solid transparent;display:block;width:100%}
 .rt.on{border-color:var(--red)}
@@ -70,6 +74,8 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
     <div><h2 id="hTitle">Clásico 7 minutos</h2><p id="hSub"></p></div>
     <button class="go" id="go">EMPEZAR</button>
   </section>
+  <h2 class="sec" id="exsT">En esta rutina</h2>
+  <div class="exs" id="exs"></div>
   <h2 class="sec">Rutinas</h2>
   <div class="list" id="routines"></div>
   <h2 class="sec">Ajustes</h2>
@@ -88,14 +94,17 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
 .dots i{flex:1;height:6px;border-radius:3px;background:currentColor;opacity:.25}
 .dots i.d{opacity:1}.dots i.c{opacity:.6}
 .phase{font:800 22px "Barlow Condensed",sans-serif;opacity:.85;text-align:center}
-.ex{font-size:clamp(40px,10vw,72px);font-weight:800;text-align:center;margin:4px 0}
-.tip{text-align:center;opacity:.9;max-width:520px;margin:0 auto;min-height:3em}
-.ring{position:relative;width:min(68vw,320px);aspect-ratio:1;margin:18px auto}
+.ex{font-size:clamp(34px,9vw,64px);font-weight:800;text-align:center;margin:2px 0}
+.tip{text-align:center;opacity:.9;max-width:520px;margin:0 auto;min-height:3em;font-size:15px}
+.ring{position:relative;width:min(44vw,190px);aspect-ratio:1;margin:8px auto}
+.fig{display:block;width:min(64vw,280px);aspect-ratio:120/118;margin:2px auto}
+.fig .gl{stroke:currentColor;opacity:.25;stroke-width:1.5}
+.fig .pr{fill:currentColor;opacity:.18}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:12}
 .ring .bg{stroke:currentColor;opacity:.2}
 .ring .fg{stroke:currentColor;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
-.ring .big{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(80px,22vw,130px);font-weight:800}
+.ring .big{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(56px,15vw,88px);font-weight:800}
 .next{text-align:center;opacity:.85}
 .ctl{display:flex;justify-content:center;gap:16px;margin:auto 0 24px;padding-top:16px}
 .ctl button{width:64px;height:64px;border-radius:50%;background:rgba(127,127,127,.22);font-size:22px;font-weight:700}
@@ -108,6 +117,7 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
     <div class="dots" id="dots"></div>
     <div class="phase" id="phase"></div>
     <h2 class="ex" id="ex"></h2>
+    <svg class="fig" id="fig" viewBox="0 -8 120 118" aria-hidden="true"></svg>
     <p class="tip" id="tip"></p>
     <div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="fg" cx="60" cy="60" r="52"/></svg><div class="big" id="sec"></div></div>
     <p class="next" id="next"></p>
@@ -176,6 +186,8 @@ function renderHome(){
   $("sMin").textContent=Math.round(H.reduce((a,h)=>a+h.sec,0)/60);
   const r=rt();$("hTitle").textContent=r.name;
   $("hSub").textContent=r.ex.length*S.rounds+" ejercicios · "+fmt(totalSec(r))+" min · "+S.work+" s / "+S.rest+" s";
+  $("exsT").textContent="En esta rutina ("+r.ex.length+")";
+  $("exs").innerHTML=r.ex.map(k=>`<div class="ext"><svg class="fig" data-k="${k}" viewBox="0 -8 120 118" aria-hidden="true"></svg><b>${EX[k][0]}</b></div>`).join("");
   $("routines").innerHTML=RT.map(x=>`<button class="rt${x.id===S.routine?" on":""}" data-r="${x.id}"><h3>${x.name}</h3><p>${x.desc}</p><p>${x.ex.length} ejercicios · ${fmt(totalSec(x))}</p></button>`).join("");
   const step=(k,l,min,max,st)=>`<div class="row"><span>${l}</span><div class="step"><button data-k="${k}" data-d="-${st}" aria-label="Menos">−</button><output>${S[k]}${k==="rounds"?"":" s"}</output><button data-k="${k}" data-d="${st}" aria-label="Más">+</button></div></div>`;
   const tog=(k,l)=>`<div class="row"><label for="t_${k}">${l}</label><input type="checkbox" class="sw" id="t_${k}" data-t="${k}"${S[k]?" checked":""}></div>`;
@@ -205,6 +217,7 @@ function enter(i,speak=true){
   $("phase").textContent=p.t==="prep"?"Preparate":p.t==="rest"?"Descanso":"¡Vamos!";
   $("ex").textContent=cur?EX[cur.e][0]:"";
   $("tip").textContent=cur?EX[cur.e][1]:"";
+  $("fig").dataset.k=cur?cur.e:"rest";
   $("next").textContent=p.t==="work"?(nw?"Después: "+EX[nw.e][0]:"Último ejercicio"):"";
   const works=plan.filter(x=>x.t==="work"),wi=plan.slice(0,i+1).filter(x=>x.t==="work").length;
   $("count").textContent=(p.t==="work"?wi:Math.min(wi+1,works.length))+" / "+works.length;
@@ -232,6 +245,54 @@ $("stop").addEventListener("click",()=>{stopRun();show("home")});
 $("back").addEventListener("click",()=>show("home"));
 document.addEventListener("keydown",e=>{if($("run").hidden)return;if(e.code==="Space"){e.preventDefault();$("pp").click()}else if(e.key==="ArrowRight")$("skip").click();else if(e.key==="ArrowLeft")$("prev").click()});
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{};
+
+// Figuras animadas: cada ejercicio tiene dos posturas (a y b) y la figura va y viene entre ellas.
+// Puntos: cabeza, hombro, codo, mano, codo2, mano2, cadera, rodilla, pie, rodilla2, pie2 (el "2" es el lado de atrás, más claro).
+const STAND=[60,17,60,28,60,44,60,59,61,44,61,59,60,62,60,81,60,100,61,81,61,100];
+const PUSH=[89,64,80,69,80,85,80,100,82,85,82,100,49,84,32,92,15,100,34,92,17,100];
+const SQ=[70,41,63,50,76,48,92,46,77,49,93,47,46,80,64,82,60,100,65,83,61,100];
+const PO={
+ jj:{a:[60,17,60,28,54,43,51,58,66,43,69,58,60,62,56,81,54,100,64,81,66,100],b:[60,19,60,30,48,18,44,5,72,18,76,5,60,64,51,82,44,100,69,82,76,100],s:.9},
+ wall:{a:[38,36,38,47,44,62,56,66,45,62,57,66,38,81,57,81,57,100,58,81,58,100],b:[38,37,38,48,44,63,56,67,45,63,57,67,38,82,57,82,57,100,58,82,58,100],s:3,p:"wall"},
+ push:{a:PUSH,b:[92,85,82,88,72,93,80,100,74,93,82,100,48,93,31,96,15,100,33,96,17,100],s:1.6},
+ crunch:{a:[8,95,18,96,22,86,10,90,24,88,11,91,50,95,62,80,72,100,64,80,74,100],b:[10,76,20,81,26,72,12,71,28,74,13,73,50,95,62,80,72,100,64,80,74,100],s:1.6},
+ stepup:{a:[61,17,61,28,58,44,56,59,63,44,66,58,60,62,70,72,74,88,59,81,58,100],b:[78,5,78,16,76,32,75,47,80,32,82,47,78,50,78,69,78,88,73,68,75,84],s:1.6,p:"box"},
+ squat:{a:[60,17,60,28,64,43,66,57,65,43,67,57,60,62,60,81,60,100,61,81,61,100],b:SQ,s:1.8},
+ dips:{a:[54,47,52,58,50,69,48,80,51,69,49,80,56,90,78,82,84,100,79,83,85,100],b:[56,61,54,72,38,72,48,80,39,73,49,80,58,98,78,86,84,100,79,87,85,100],s:1.6,p:"seat"},
+ plank:{a:[91,77,82,80,82,99,96,99,84,99,98,99,50,88,33,94,15,100,35,94,17,100],b:[91,76,82,79,82,99,96,99,84,99,98,99,50,86,33,93,15,100,35,93,17,100],s:3},
+ knees:{a:[61,17,61,28,55,42,50,54,67,41,74,33,60,62,78,62,78,80,60,81,60,100],b:[61,17,61,28,67,41,74,33,55,42,50,54,60,62,60,81,60,100,78,62,78,80],s:.6},
+ lunge:{a:STAND,b:[60,35,60,46,60,62,60,77,61,62,61,77,60,80,82,82,84,100,50,97,36,100],s:2},
+ pushrot:{a:PUSH,b:[89,64,80,69,80,52,80,36,82,85,82,100,49,84,32,92,15,100,34,92,17,100],s:2},
+ side:{a:[90,68,80,72,72,82,62,80,80,98,92,98,48,82,31,91,15,100,32,90,16,98],b:[90,68,80,72,80,56,80,40,80,98,92,98,48,82,31,91,15,100,32,90,16,98],s:2.4},
+ march:{a:[61,17,61,28,57,43,54,56,65,43,69,55,60,62,72,70,70,88,60,81,60,100],b:[61,17,61,28,65,43,69,55,57,43,54,56,60,62,60,81,60,100,72,70,70,88],s:1},
+ bridge:{a:[10,95,21,96,32,98,44,99,33,98,45,99,52,95,64,80,72,100,66,80,74,100],b:[10,95,21,96,32,98,44,99,33,98,45,99,50,80,66,79,72,100,68,79,74,100],s:2},
+ bike:{a:[10,76,20,81,26,72,12,71,28,74,13,73,50,95,38,76,52,80,68,89,90,88],b:[10,77,20,82,26,73,12,72,28,75,13,74,50,95,68,89,90,88,38,76,52,80],s:1.4},
+ legs:{a:[8,95,18,96,30,98,42,99,31,98,43,99,52,96,71,92,90,88,71,93,90,89],b:[8,95,18,96,30,98,42,99,31,98,43,99,52,96,56,77,60,58,57,77,61,58],s:2.2},
+ climb:{a:[89,64,80,69,80,85,80,100,82,85,82,100,49,84,66,86,58,98,32,92,15,100],b:[89,64,80,69,80,85,80,100,82,85,82,100,49,84,32,92,15,100,66,86,58,98],s:.7},
+ calf:{a:STAND,b:[60,12,60,23,60,39,60,54,61,39,61,54,60,57,60,77,60,100,61,77,61,100],s:1.4},
+ sumo:{a:[60,17,60,28,54,42,58,52,66,42,62,52,60,62,50,81,44,100,70,81,76,100],b:[60,33,60,44,54,58,58,66,66,58,62,66,60,78,42,84,44,100,78,84,76,100],s:2},
+ sq_hold:{a:SQ,b:[70,42,63,51,76,49,92,47,77,50,93,48,46,81,64,82,60,100,65,83,61,100],s:3},
+ rest:{a:STAND,b:[60,17.6,60,28.6,61,44,61,59,62,44,62,59,60,62,60,81,60,100,61,81,61,100],s:3}
+};
+const PROP={wall:'<rect class="pr" x="22" y="18" width="8" height="82"/>',box:'<rect class="pr" x="66" y="88" width="32" height="12" rx="2"/>',seat:'<rect class="pr" x="16" y="80" width="34" height="5" rx="2"/><rect class="pr" x="18" y="85" width="4" height="15"/><rect class="pr" x="44" y="85" width="4" height="15"/>'};
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function figMarkup(k,t){
+  const d=PO[k]||PO.rest,P=d.a.map((v,i)=>v+(d.b[i]-v)*t),p=i=>P[i*2].toFixed(1)+","+P[i*2+1].toFixed(1);
+  const pl=(ids,o)=>`<polyline points="${ids.map(p).join(" ")}" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"${o?' opacity=".45"':""}/>`;
+  return `<line class="gl" x1="2" y1="101" x2="118" y2="101"/>${PROP[d.p]||""}${pl([1,4,5],1)}${pl([6,9,10],1)}${pl([1,6])}${pl([6,7,8])}${pl([1,2,3])}<circle cx="${P[0].toFixed(1)}" cy="${P[1].toFixed(1)}" r="7" fill="currentColor"/>`;
+}
+let lastF=0;
+function animate(now){
+  if(now-lastF>33){lastF=now;
+    document.querySelectorAll("svg.fig[data-k]").forEach(svg=>{
+      if(svg.offsetParent===null)return;
+      const d=PO[svg.dataset.k]||PO.rest,t=still?0:(1-Math.cos(2*Math.PI*now/1000/d.s))/2;
+      if(paused&&svg.id==="fig")return;
+      svg.innerHTML=figMarkup(svg.dataset.k,t);
+    });}
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
 renderHome();
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
