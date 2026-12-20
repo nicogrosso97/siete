@@ -130,6 +130,9 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
 .mine li em{font-style:normal;color:var(--mute);width:22px}
 .mine button{width:40px;border-radius:10px;background:var(--bg);font-weight:700}
 .empty{color:var(--mute);background:var(--card);border-radius:14px;padding:14px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px}
+.chips button{flex:none;padding:0 14px;border-radius:22px;background:var(--card);font-weight:600}
+.chips button.on{background:var(--red);color:#fff}
 .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 .pick button{background:var(--card);border-radius:14px;padding:6px 6px 10px;font-size:13px;line-height:1.2;font-weight:600}
 .pick .fig{width:100%;margin:0;color:var(--red)}
@@ -147,6 +150,7 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
   <ol class="mine" id="edL"></ol>
   <h3 class="sec">Agregar ejercicios</h3>
   <p style="color:var(--mute);margin:-4px 0 10px;font-size:14px">Tocá un ejercicio para sumarlo al final. Podés repetir.</p>
+  <div class="chips" id="edF"></div>
   <div class="pick" id="edP"></div>
   <div class="ebar"><button class="btn alt" id="edX">Cancelar</button><button class="btn alt" id="edD" hidden>Borrar</button><button class="btn" id="edS">Guardar</button></div>
 </section>
@@ -225,13 +229,64 @@ const EX={
  climb:["Escaladores","En plancha alta, llevá rodillas al pecho rápido."],
  calf:["Puntas de pie","Subí a puntas de pie y bajá controlado."],
  sumo:["Sentadilla sumo","Pies bien abiertos, puntas afuera, bajá recto."],
- sq_hold:["Sentadilla isométrica","Quedate abajo en sentadilla, sin moverte."]
+ sq_hold:["Sentadilla isométrica","Quedate abajo en sentadilla, sin moverte."],
+ burpee:["Burpees","Agachate, apoyá las manos, estirá las piernas atrás, volvé y saltá con los brazos arriba."],
+ skater:["Patinador","Saltá de costado de un pie al otro, como patinando."],
+ butt:["Talones a los glúteos","Corré en el lugar llevando los talones hacia la cola."],
+ starjump:["Saltos de estrella","Desde abajo, saltá abriendo brazos y piernas como una estrella."],
+ boxing:["Golpes al aire","Piernas firmes, lanzá golpes rectos alternando brazos."],
+ jumprope:["Soga imaginaria","Saltitos cortos en puntas de pie, girando las muñecas."],
+ tuckjump:["Saltos con rodillas al pecho","Saltá alto y llevá las rodillas al pecho. Caé suave."],
+ lathop:["Saltos laterales","Pies juntos, saltá de un lado al otro de una línea imaginaria."],
+ squatjump:["Sentadilla con salto","Bajá en sentadilla y subí con un salto explosivo."],
+ sidelunge:["Estocada lateral","Paso grande al costado, bajá sobre esa pierna con la otra estirada. Alterná."],
+ revlunge:["Estocada hacia atrás","Llevá una pierna atrás y bajá la rodilla. Alterná."],
+ glutekick:["Patada de glúteo","En cuatro apoyos, empujá una pierna hacia atrás y arriba."],
+ sideleg:["Elevación lateral de pierna","De pie, subí una pierna al costado sin inclinarte. Cambiá a la mitad."],
+ bulgarian:["Sentadilla búlgara","Pie de atrás sobre una silla, bajá con la pierna de adelante. Cambiá a la mitad."],
+ sldl:["Peso muerto a una pierna","Inclinate hacia adelante mientras la otra pierna sube atrás. Espalda recta."],
+ sbridge:["Puente a una pierna","Como el puente, pero con una pierna estirada. Cambiá a la mitad."],
+ curtsy:["Estocada cruzada","Cruzá una pierna por detrás de la otra y bajá, como una reverencia."],
+ kneepush:["Flexiones de rodillas","Rodillas en el piso, bajá el pecho con el cuerpo recto."],
+ inclinepush:["Flexiones inclinadas","Manos en una silla firme o mesa, bajá el pecho hacia el borde."],
+ pike:["Flexiones en V","Cadera arriba formando una V, bajá la cabeza hacia el piso doblando los codos."],
+ armcircles:["Círculos con los brazos","Brazos estirados al costado, hacé círculos chicos."],
+ plankup:["Plancha arriba y abajo","Pasá de plancha en antebrazos a brazos estirados, de a un brazo."],
+ shouldertap:["Toques de hombro","En plancha alta, tocá el hombro contrario sin mover la cadera."],
+ superman:["Superman","Boca abajo, levantá brazos y piernas a la vez."],
+ inchworm:["Gusano","Inclinate, caminá con las manos hasta la plancha y volvé."],
+ russian:["Giros rusos","Sentado, inclinado atrás con los pies arriba, girá el torso de lado a lado."],
+ flutter:["Patada de tijera","Boca arriba, piernas estiradas apenas arriba, alternalas rápido."],
+ deadbug:["Bicho muerto","Boca arriba, estirá un brazo y la pierna contraria sin despegar la espalda."],
+ vup:["Abdominales en V","Subí torso y piernas a la vez, tocando los pies."],
+ sideplankdip:["Plancha lateral con cadera","En plancha lateral, bajá y subí la cadera. Cambiá a la mitad."],
+ hollow:["Barquito","Boca arriba, despegá hombros y piernas del piso y aguantá."],
+ revcrunch:["Abdominales inversos","Boca arriba, llevá las rodillas al pecho levantando la cadera."],
+ birddog:["Perro de caza","En cuatro apoyos, estirá un brazo y la pierna contraria. Alterná."],
+ reach:["Estiramiento lateral","Brazos arriba, inclinate suave hacia un lado y después al otro."],
+ toetouch:["Tocar la punta de los pies","Inclinate hacia adelante con las piernas estiradas, sin rebotar."],
+ quad:["Estiramiento de cuádriceps","Agarrá un pie detrás tuyo y llevá el talón a la cola. Cambiá a la mitad."],
+ hamstring:["Estiramiento sentado","Sentado con las piernas estiradas, llevá las manos hacia los pies."],
+ catcow:["Gato y vaca","En cuatro apoyos, arqueá la espalda hacia arriba y después hacia abajo."],
+ cobra:["Cobra","Boca abajo, empujá con las manos y levantá el pecho."],
+ childpose:["Postura del niño","Sentate sobre los talones y estirá los brazos adelante en el piso. Respirá."]
 };
+const CAT={cardio:["jj","knees","march","climb","burpee","skater","butt","starjump","boxing","jumprope","tuckjump","lathop","squatjump"],
+ piernas:["wall","stepup","squat","lunge","bridge","calf","sumo","sq_hold","sidelunge","revlunge","glutekick","sideleg","bulgarian","sldl","sbridge","curtsy"],
+ brazos:["push","dips","pushrot","kneepush","inclinepush","pike","armcircles","plankup","shouldertap","inchworm"],
+ abdomen:["crunch","plank","side","bike","legs","superman","russian","flutter","deadbug","vup","sideplankdip","hollow","revcrunch","birddog"],
+ estiramiento:["reach","toetouch","quad","hamstring","catcow","cobra","childpose"]};
+const CATN={cardio:"Cardio",piernas:"Piernas",brazos:"Brazos y pecho",abdomen:"Abdomen",estiramiento:"Estiramiento"};
 const RT=[
  {id:"clasico",name:"Clásico 7 minutos",desc:"El circuito original: cuerpo completo, 12 ejercicios.",ex:["jj","wall","push","crunch","stepup","squat","dips","plank","knees","lunge","pushrot","side"]},
  {id:"abs",name:"Abdominales",desc:"Zona media y estabilidad.",ex:["crunch","plank","bike","legs","climb","side","crunch","plank"]},
  {id:"piernas",name:"Piernas y glúteos",desc:"Tren inferior sin equipamiento.",ex:["squat","lunge","bridge","wall","sumo","calf","stepup","sq_hold"]},
- {id:"silencio",name:"Sin saltos",desc:"Para departamento: nada de impacto.",ex:["march","wall","push","crunch","squat","dips","plank","bridge","lunge","side"]}
+ {id:"silencio",name:"Sin saltos",desc:"Para departamento: nada de impacto.",ex:["march","wall","push","crunch","squat","dips","plank","bridge","lunge","side"]},
+ {id:"cardio",name:"Cardio intenso",desc:"Para transpirar: saltos y ritmo alto.",ex:["burpee","skater","jj","climb","tuckjump","butt","squatjump","knees","lathop","starjump"]},
+ {id:"brazos",name:"Brazos y pecho",desc:"Flexiones de todo tipo y hombros.",ex:["kneepush","push","inclinepush","dips","pike","shouldertap","plankup","pushrot","armcircles"]},
+ {id:"core",name:"Core completo",desc:"Abdomen y espalda, sin apuro.",ex:["deadbug","vup","russian","flutter","revcrunch","birddog","hollow","sideplankdip","superman"]},
+ {id:"piernas2",name:"Piernas avanzado",desc:"Estocadas, búlgaras y glúteos.",ex:["sidelunge","revlunge","bulgarian","curtsy","glutekick","sideleg","sldl","sbridge","squatjump","wall"]},
+ {id:"estirar",name:"Estiramiento final",desc:"Para aflojar después de entrenar.",ex:["reach","toetouch","quad","hamstring","catcow","cobra","childpose"]}
 ];
 const $=i=>document.getElementById(i);
 const load=(k,d)=>{try{const v=localStorage.getItem("siete_"+k);return v?JSON.parse(v):d}catch(e){return d}};
@@ -287,7 +342,7 @@ $("settings").addEventListener("change",e=>{if(e.target.id==="coachSel"){S.coach
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="6";
+const VERSION="7";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -380,6 +435,12 @@ if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{};
 const STAND=[60,17,60,28,60,44,60,59,61,44,61,59,60,62,60,81,60,100,61,81,61,100];
 const PUSH=[89,64,80,69,80,85,80,100,82,85,82,100,49,84,32,92,15,100,34,92,17,100];
 const SQ=[70,41,63,50,76,48,92,46,77,49,93,47,46,80,64,82,60,100,65,83,61,100];
+const CROUCH=[77,51,70,60,76,79,80,98,77,80,81,98,50,84,66,78,62,100,67,79,63,100];
+const JUMPUP=[60,10,60,21,53,8,48,-4,67,8,72,-4,60,55,60,74,60,92,61,74,61,92];
+const SKA=[52,22,54,33,62,44,70,52,46,44,40,52,50,66,48,83,46,100,58,82,68,94];
+const LAT=[48,22,48,33,42,46,40,58,54,46,56,58,48,66,46,83,44,100,50,83,52,100];
+const QUAD=[86,70,76,74,76,87,76,100,78,87,78,100,44,74,44,96,26,98,46,96,28,98];
+const M=a=>a.map((v,i)=>i%2?v:120-v);
 const PO={
  jj:{a:[60,17,60,28,54,43,51,58,66,43,69,58,60,62,56,81,54,100,64,81,66,100],b:[60,19,60,30,48,18,44,5,72,18,76,5,60,64,51,82,44,100,69,82,76,100],s:.9},
  wall:{a:[38,36,38,47,44,62,56,66,45,62,57,66,38,81,57,81,57,100,58,81,58,100],b:[38,37,38,48,44,63,56,67,45,63,57,67,38,82,57,82,57,100,58,82,58,100],s:3,p:"wall"},
@@ -401,9 +462,49 @@ const PO={
  calf:{a:STAND,b:[60,12,60,23,60,39,60,54,61,39,61,54,60,57,60,77,60,100,61,77,61,100],s:1.4},
  sumo:{a:[60,17,60,28,54,42,58,52,66,42,62,52,60,62,50,81,44,100,70,81,76,100],b:[60,33,60,44,54,58,58,66,66,58,62,66,60,78,42,84,44,100,78,84,76,100],s:2},
  sq_hold:{a:SQ,b:[70,42,63,51,76,49,92,47,77,50,93,48,46,81,64,82,60,100,65,83,61,100],s:3},
+ burpee:{a:CROUCH,b:JUMPUP,s:1.3},
+ skater:{a:SKA,b:M(SKA),s:1},
+ butt:{a:[61,17,61,28,55,42,50,54,67,41,74,33,60,62,61,81,49,72,60,81,60,100],b:[61,17,61,28,67,41,74,33,55,42,50,54,60,62,60,81,60,100,61,81,49,72],s:.6},
+ starjump:{a:[60,30,60,41,56,55,56,68,64,55,64,68,60,74,52,86,50,100,68,86,70,100],b:[60,8,60,19,46,8,34,0,74,8,86,0,60,54,48,76,38,96,72,76,82,96],s:1.2},
+ boxing:{a:[62,17,62,28,74,30,88,30,66,36,66,24,60,62,64,81,68,100,56,81,52,100],b:[62,17,62,28,66,36,66,24,74,30,88,30,60,62,64,81,68,100,56,81,52,100],s:.5},
+ jumprope:{a:[60,17,60,28,64,43,68,57,56,43,52,57,60,62,60,81,60,100,61,81,61,100],b:[60,13,60,24,66,39,70,50,54,39,50,50,60,58,60,77,60,96,61,77,61,96],s:.45},
+ tuckjump:{a:[66,32,62,42,70,52,80,54,71,53,81,55,50,72,62,84,58,100,63,85,59,100],b:[60,14,60,25,66,38,72,30,67,39,73,31,58,58,72,58,70,74,73,59,71,75],s:1},
+ lathop:{a:LAT,b:LAT.map((v,i)=>i%2?v:v+24),s:.8},
+ squatjump:{a:SQ,b:JUMPUP,s:1.2},
+ sidelunge:{a:[60,17,60,28,56,42,58,52,64,42,62,52,60,62,52,81,46,100,68,81,74,100],b:[43,33,46,44,44,58,50,64,48,58,52,64,54,76,38,84,34,100,72,88,88,100],s:2},
+ revlunge:{a:STAND,b:[60,35,60,46,60,62,60,77,61,62,61,77,60,80,74,84,72,100,46,97,30,100],s:2},
+ glutekick:{a:QUAD,b:QUAD.map((v,i)=>i===14?26:i===15?66:i===16?12:i===17?54:v),s:1.4},
+ sideleg:{a:[60,17,60,28,52,42,56,58,68,42,64,58,60,62,58,81,57,100,62,81,63,100],b:[63,18,61,29,53,43,57,59,69,43,65,59,60,62,46,77,33,91,62,81,63,100],s:1.4},
+ bulgarian:{a:[60,15,60,26,60,42,60,57,61,42,61,57,60,60,64,80,64,100,50,76,36,80],b:[61,29,60,40,62,55,62,70,63,55,63,70,58,74,72,84,66,100,48,92,36,80],s:2,p:"boxL"},
+ sldl:{a:STAND,b:[98,53,88,56,88,72,88,86,90,72,90,86,58,62,59,81,60,100,40,60,22,58],s:2.4},
+ sbridge:{a:[10,95,21,96,32,98,44,99,33,98,45,99,52,95,68,88,84,80,66,80,72,100],b:[10,95,21,96,32,98,44,99,33,98,45,99,50,80,66,72,82,64,66,79,72,100],s:2},
+ curtsy:{a:STAND,b:[62,29,62,40,58,54,62,62,66,54,64,62,62,74,70,84,70,100,56,90,44,98],s:2},
+ kneepush:{a:[89,67,80,72,80,86,80,100,82,86,82,100,52,86,38,98,24,86,40,98,26,86],b:[92,87,82,90,72,94,80,100,74,94,82,100,52,94,38,99,24,88,40,99,26,88],s:1.6},
+ inclinepush:{a:[86,52,78,58,80,69,82,80,82,69,84,80,47,79,31,90,15,100,33,90,17,100],b:[90,65,82,70,72,76,82,80,74,77,84,80,48,86,31,94,15,100,33,94,17,100],s:1.6,p:"box2"},
+ pike:{a:[78,89,74,80,76,90,78,100,78,90,80,100,54,58,42,79,30,100,44,79,32,100],b:[76,96,72,88,64,94,78,100,66,95,80,100,52,64,41,82,30,100,43,82,32,100],s:1.8},
+ armcircles:{a:[60,17,60,28,48,28,36,27,72,28,84,27,60,62,57,81,56,100,63,81,64,100],b:[60,17,60,28,48,24,36,18,72,24,84,18,60,62,57,81,56,100,63,81,64,100],s:.6},
+ plankup:{a:[91,77,82,80,82,99,96,99,84,99,98,99,50,88,33,94,15,100,35,94,17,100],b:PUSH,s:1.8},
+ shouldertap:{a:PUSH,b:PUSH.map((v,i)=>i===4?74:i===5?80:i===6?82:i===7?72:v),s:.8},
+ superman:{a:[100,94,88,96,100,97,112,97,100,98,112,98,54,97,36,98,18,98,36,99,18,99],b:[100,86,88,90,100,86,112,82,100,87,112,83,54,97,37,93,20,86,37,94,20,87],s:1.6},
+ inchworm:{a:[84,96,78,84,79,92,80,100,81,92,82,100,56,58,57,79,58,100,58,79,59,100],b:PUSH,s:2.4},
+ russian:{a:[33,56,38,66,50,74,62,76,48,76,60,80,50,96,66,80,80,92,67,81,81,93],b:[33,56,38,66,44,80,52,90,42,82,50,92,50,96,66,80,80,92,67,81,81,93],s:1},
+ flutter:{a:[8,95,18,96,30,98,42,99,31,98,43,99,52,96,70,88,88,82,70,93,88,93],b:[8,95,18,96,30,98,42,99,31,98,43,99,52,96,70,93,88,93,70,88,88,82],s:.5},
+ deadbug:{a:[8,95,18,96,10,88,2,92,20,82,20,68,52,96,52,78,66,78,70,90,88,86],b:[8,95,18,96,20,82,20,68,10,88,2,92,52,96,70,90,88,86,52,78,66,78],s:2},
+ vup:{a:[8,95,18,96,8,97,0,97,9,98,1,98,52,96,70,97,88,97,70,98,88,98],b:[26,62,32,72,44,62,58,54,45,63,59,55,52,96,64,80,74,62,65,81,75,63],s:1.6},
+ sideplankdip:{a:[90,72,80,76,80,60,80,44,80,98,92,98,48,90,31,96,15,100,32,95,16,98],b:[90,66,80,70,80,54,80,38,80,98,92,98,48,78,31,89,15,100,32,88,16,98],s:1.4},
+ hollow:{a:[22,80,30,86,20,82,10,80,21,83,11,81,52,96,70,90,88,84,70,91,88,85],b:[22,79,30,85,20,81,10,79,21,82,11,80,52,96,70,89,88,83,70,90,88,84],s:3},
+ revcrunch:{a:[8,95,18,96,30,98,42,99,31,98,43,99,52,96,62,80,76,84,63,81,77,85],b:[8,95,18,96,30,98,42,99,31,98,43,99,50,92,40,74,54,68,41,75,55,69],s:1.6},
+ birddog:{a:QUAD,b:QUAD.map((v,i)=>i===4?90:i===5?72:i===6?104:i===7?70:i===18?28:i===19?72:i===20?12:i===21?70:v),s:2},
+ reach:{a:[60,17,60,28,58,12,57,-2,62,12,63,-2,60,62,58,81,57,100,62,81,63,100],b:[51,19,54,29,46,14,38,2,50,13,40,1,60,62,58,81,57,100,62,81,63,100],s:4},
+ toetouch:{a:[60,17,60,28,58,12,57,-2,62,12,63,-2,60,62,60,81,60,100,61,81,61,100],b:[78,99,72,92,68,97,64,100,69,97,65,100,58,62,59,81,60,100,60,81,61,100],s:4},
+ quad:{a:[60,17,60,28,54,52,50,68,68,40,76,36,60,62,60,81,50,70,61,81,61,100],b:[60,16,60,27,54,51,50,67,68,39,76,35,60,61,60,80,50,69,61,80,61,100],s:4},
+ hamstring:{a:[46,51,44,62,52,74,62,80,53,75,63,81,40,96,60,97,80,97,61,98,81,98],b:[80,80,70,80,76,90,82,94,77,91,83,95,40,96,60,97,80,97,61,98,81,98],s:4},
+ catcow:{a:QUAD.map((v,i)=>i===0?82:i===1?84:v),b:QUAD.map((v,i)=>i===0?88:i===1?64:i===3?77:v),s:3},
+ cobra:{a:[98,94,86,96,80,92,88,100,81,92,89,100,54,97,36,98,18,98,36,99,18,99],b:[94,68,86,76,87,88,88,100,88,88,89,100,54,97,36,98,18,98,36,99,18,99],s:4},
+ childpose:{a:[80,96,70,92,86,98,100,98,87,99,101,99,40,88,56,98,38,99,57,99,39,100],b:[80,94,70,90,86,97,100,98,87,98,101,99,40,87,56,98,38,99,57,99,39,100],s:4},
  rest:{a:STAND,b:[60,17.6,60,28.6,61,44,61,59,62,44,62,59,60,62,60,81,60,100,61,81,61,100],s:3}
 };
-const PROP={wall:'<rect class="pr" x="22" y="18" width="8" height="82"/>',box:'<rect class="pr" x="66" y="88" width="32" height="12" rx="2"/>',seat:'<rect class="pr" x="16" y="80" width="34" height="5" rx="2"/><rect class="pr" x="18" y="85" width="4" height="15"/><rect class="pr" x="44" y="85" width="4" height="15"/>'};
+const PROP={boxL:'<rect class="pr" x="14" y="80" width="30" height="20" rx="2"/>',box2:'<rect class="pr" x="72" y="80" width="28" height="20" rx="2"/>',wall:'<rect class="pr" x="22" y="18" width="8" height="82"/>',box:'<rect class="pr" x="66" y="88" width="32" height="12" rx="2"/>',seat:'<rect class="pr" x="16" y="80" width="34" height="5" rx="2"/><rect class="pr" x="18" y="85" width="4" height="15"/><rect class="pr" x="44" y="85" width="4" height="15"/>'};
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function figMarkup(k,t){
   const d=PO[k]||PO.rest,P=d.a.map((v,i)=>v+(d.b[i]-v)*t),p=i=>P[i*2].toFixed(1)+","+P[i*2+1].toFixed(1);
@@ -447,13 +548,20 @@ function openEdit(id){
   ED={id:r?r.id:null,ex:r?r.ex.slice():[]};
   $("edT").textContent=r?"Editar rutina":"Nueva rutina";
   $("edN").value=r?r.name:"";$("edD").hidden=!r;
-  $("edP").innerHTML=Object.keys(EX).map(k=>`<button data-a="${k}"><svg class="fig" data-k="${k}" viewBox="0 -8 120 118" aria-hidden="true"></svg>${EX[k][0]}</button>`).join("");
+  edCat="todos";renderPick();
   renderEdit();show("edit");
+}
+let edCat="todos";
+function renderPick(){
+  $("edF").innerHTML=[["todos","Todos ("+Object.keys(EX).length+")"]].concat(Object.keys(CAT).map(c=>[c,CATN[c]+" ("+CAT[c].length+")"])).map(([c,l])=>`<button data-c="${c}" class="${c===edCat?"on":""}">${l}</button>`).join("");
+  const ks=edCat==="todos"?Object.keys(EX):CAT[edCat];
+  $("edP").innerHTML=ks.map(k=>`<button data-a="${k}"><svg class="fig" data-k="${k}" viewBox="0 -8 120 118" aria-hidden="true"></svg>${EX[k][0]}</button>`).join("");
 }
 function renderEdit(){
   $("edC").textContent="Tu rutina ("+ED.ex.length+(ED.ex.length?" · "+fmt(ED.ex.length*S.work+(ED.ex.length-1)*S.rest):"")+")";
   $("edL").innerHTML=ED.ex.length?ED.ex.map((k,i)=>`<li><em>${i+1}</em><span>${EX[k][0]}</span><button data-u="${i}" aria-label="Subir">↑</button><button data-dn="${i}" aria-label="Bajar">↓</button><button data-x="${i}" aria-label="Quitar">✕</button></li>`).join(""):'<li class="empty">Todavía no agregaste ejercicios.</li>';
 }
+$("edF").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){edCat=b.dataset.c;renderPick()}});
 $("edP").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&ED.ex.length<30){ED.ex.push(b.dataset.a);renderEdit()}});
 $("edL").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const x=ED.ex;
   if(b.dataset.x!=null)x.splice(+b.dataset.x,1);
