@@ -76,12 +76,81 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
   </section>
   <h2 class="sec" id="exsT">En esta rutina</h2>
   <div class="exs" id="exs"></div>
+  <style>
+  .cal{background:var(--card);border-radius:18px;padding:14px}
+  .calh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .calh b{font:800 22px "Barlow Condensed",sans-serif}
+  .calh button{width:44px;border-radius:12px;background:var(--bg);font-size:18px;font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px;text-align:center}
+  .grid span{font-size:13px;color:var(--mute);padding:4px 0}
+  .grid i{font-style:normal;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font-size:15px}
+  .grid i.y{background:var(--red);color:#fff;font-weight:700}
+  .grid i.t{box-shadow:inset 0 0 0 2px var(--red)}
+  .calf{margin:10px 0 0;color:var(--mute);font-size:14px}
+  .rt .tag{display:inline-block;margin-top:6px;font-size:13px;color:var(--red);font-weight:600}
+  .new{border:2px dashed var(--line);background:none;color:var(--red);font:800 22px "Barlow Condensed",sans-serif;min-height:96px}
+  </style>
+  <h2 class="sec">Tu calendario</h2>
+  <div class="cal"><div class="calh"><button id="calP" aria-label="Mes anterior">‹</button><b id="calT"></b><button id="calN" aria-label="Mes siguiente">›</button></div><div class="grid" id="calG"></div><p class="calf" id="calF"></p></div>
   <h2 class="sec">Rutinas</h2>
   <div class="list" id="routines"></div>
   <h2 class="sec">Ajustes</h2>
   <div class="set" id="settings"></div>
-  <p class="note">Calentá un par de minutos antes de empezar y frená si sentís dolor o mareo. Las rutinas son de ejemplo, para ir ajustándolas.</p>
+  <style>
+  .rem{background:var(--card);border-radius:18px;padding:16px;margin-top:12px}
+  .rem h3{font-size:22px;font-weight:800}
+  .rem p{margin:4px 0 12px;color:var(--mute);font-size:14px}
+  .days{display:flex;gap:4px;margin:10px 0}
+  .days button{flex:1;max-width:44px;aspect-ratio:1;border-radius:50%;background:var(--bg);font-weight:600;padding:0}
+  .days button.on{background:var(--red);color:#fff}
+  .rem input[type=time]{font:600 20px Barlow,sans-serif;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .btn{padding:0 18px;border-radius:24px;background:var(--red);color:#fff;font-weight:600}
+  .btn.alt{background:var(--bg);color:var(--ink)}
+  .remmsg{font-size:14px;color:var(--mute);margin:10px 0 0;min-height:1.2em}
+  </style>
+  <div class="rem">
+    <h3>Recordatorio para entrenar</h3>
+    <p>Se agrega como evento que se repite en el calendario de tu celular, con aviso a la hora elegida.</p>
+    <label for="remT">Hora</label> <input type="time" id="remT" value="19:00">
+    <div class="days" id="remD"></div>
+    <div class="btns"><button class="btn" id="remG">Google Calendar</button><button class="btn alt" id="remI">Otro calendario (iPhone)</button></div>
+    <p class="remmsg" id="remM" aria-live="polite"></p>
+  </div>
+  <p class="note">Calentá un par de minutos antes de empezar y frená si sentís dolor o mareo. Las rutinas de fábrica son de ejemplo; podés armar las tuyas.</p>
 </main>
+
+<style>
+#edit h2{font-size:34px;font-weight:800;margin:8px 0 12px}
+#edit label{font-weight:600;display:block;margin-bottom:6px}
+#edit input[type=text]{width:100%;font:600 18px Barlow,sans-serif;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+.mine{list-style:none;padding:0;margin:8px 0}
+.mine li{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:4px 6px 4px 12px;margin-bottom:6px}
+.mine li span{flex:1;font-weight:600}
+.mine li em{font-style:normal;color:var(--mute);width:22px}
+.mine button{width:40px;border-radius:10px;background:var(--bg);font-weight:700}
+.empty{color:var(--mute);background:var(--card);border-radius:14px;padding:14px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.pick button{background:var(--card);border-radius:14px;padding:6px 6px 10px;font-size:13px;line-height:1.2;font-weight:600}
+.pick .fig{width:100%;margin:0;color:var(--red)}
+.ebar{position:sticky;bottom:0;display:flex;gap:8px;padding:12px 0 max(12px,env(safe-area-inset-bottom));background:var(--bg)}
+.ebar .btn{flex:1}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg div{background:var(--card);border-radius:20px;padding:20px;max-width:360px}
+.dlg h3{font-size:24px;font-weight:800}
+</style>
+<section id="edit" class="wrap" hidden>
+  <h2 id="edT">Nueva rutina</h2>
+  <label for="edN">Nombre</label>
+  <input type="text" id="edN" maxlength="40" placeholder="Por ejemplo: Mañana rápida">
+  <h3 class="sec" id="edC">Tu rutina</h3>
+  <ol class="mine" id="edL"></ol>
+  <h3 class="sec">Agregar ejercicios</h3>
+  <p style="color:var(--mute);margin:-4px 0 10px;font-size:14px">Tocá un ejercicio para sumarlo al final. Podés repetir.</p>
+  <div class="pick" id="edP"></div>
+  <div class="ebar"><button class="btn alt" id="edX">Cancelar</button><button class="btn alt" id="edD" hidden>Borrar</button><button class="btn" id="edS">Guardar</button></div>
+</section>
+<div class="dlg" id="dlg" hidden><div><h3 id="dlgT"></h3><p id="dlgM"></p><div class="btns"><button class="btn alt" id="dlgN">Cancelar</button><button class="btn" id="dlgY">Borrar</button></div></div></div>
 
 <style>
 #run{min-height:100vh;display:flex;flex-direction:column;transition:background .3s}
@@ -177,7 +246,10 @@ function streak(){
   for(;;){const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(days.has(k)){n++;d.setDate(d.getDate()-1)}else break}
   return n;
 }
-const rt=()=>RT.find(r=>r.id===S.routine)||RT[0];
+let MY=load("mine",[]);
+const ALL=()=>RT.concat(MY);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const rt=()=>ALL().find(r=>r.id===S.routine)||RT[0];
 const totalSec=r=>{const n=r.ex.length*S.rounds;return n*S.work+(n-1)*S.rest};
 const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 
@@ -188,14 +260,18 @@ function renderHome(){
   $("hSub").textContent=r.ex.length*S.rounds+" ejercicios · "+fmt(totalSec(r))+" min · "+S.work+" s / "+S.rest+" s";
   $("exsT").textContent="En esta rutina ("+r.ex.length+")";
   $("exs").innerHTML=r.ex.map(k=>`<div class="ext"><svg class="fig" data-k="${k}" viewBox="0 -8 120 118" aria-hidden="true"></svg><b>${EX[k][0]}</b></div>`).join("");
-  $("routines").innerHTML=RT.map(x=>`<button class="rt${x.id===S.routine?" on":""}" data-r="${x.id}"><h3>${x.name}</h3><p>${x.desc}</p><p>${x.ex.length} ejercicios · ${fmt(totalSec(x))}</p></button>`).join("");
+  $("routines").innerHTML=ALL().map(x=>`<button class="rt${x.id===S.routine?" on":""}" data-r="${x.id}"><h3>${esc(x.name)}</h3><p>${esc(x.desc)}</p><p>${x.ex.length} ejercicios · ${fmt(totalSec(x))}</p>${x.mine?'<span class="tag" data-e="'+x.id+'">Editar</span>':""}</button>`).join("")+`<button class="rt new" id="newR">+ Crear rutina</button>`;
+  renderCal();
   const step=(k,l,min,max,st)=>`<div class="row"><span>${l}</span><div class="step"><button data-k="${k}" data-d="-${st}" aria-label="Menos">−</button><output>${S[k]}${k==="rounds"?"":" s"}</output><button data-k="${k}" data-d="${st}" aria-label="Más">+</button></div></div>`;
   const tog=(k,l)=>`<div class="row"><label for="t_${k}">${l}</label><input type="checkbox" class="sw" id="t_${k}" data-t="${k}"${S[k]?" checked":""}></div>`;
   $("settings").innerHTML=step("work","Tiempo de ejercicio",10,90,5)+step("rest","Descanso",0,60,5)+step("rounds","Vueltas al circuito",1,5,1)+tog("voice","Voz que guía")+tog("beep","Pitidos de cuenta regresiva");
   const h=new Date().getHours();$("greet").textContent=h<12?"Buen día":h<20?"Buenas tardes":"Buenas noches";
 }
 const LIM={work:[10,90],rest:[0,60],rounds:[1,5]};
-$("routines").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(b){S.routine=b.dataset.r;save("set",S);renderHome()}});
+$("routines").addEventListener("click",e=>{
+  if(e.target.closest("#newR"))return openEdit(null);
+  const ed=e.target.closest("[data-e]");if(ed)return openEdit(ed.dataset.e);
+  const b=e.target.closest("[data-r]");if(b){S.routine=b.dataset.r;save("set",S);renderHome()}});
 $("settings").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k,[a,z]=LIM[k];S[k]=Math.min(z,Math.max(a,S[k]+ +b.dataset.d));save("set",S);renderHome()});
 $("settings").addEventListener("change",e=>{const t=e.target.dataset.t;if(t){S[t]=e.target.checked;save("set",S)}});
 
@@ -236,7 +312,7 @@ function stopRun(){clearInterval(tick);try{speechSynthesis.cancel()}catch(e){}wa
 function finish(){stopRun();const sec=plan.filter(p=>p.t!=="prep").reduce((a,p)=>a+p.s,0);H.push({day:today(),at:Date.now(),r:S.routine,sec});save("hist",H);
   beep(660,.2);setTimeout(()=>beep(990,.4),220);say("¡Terminaste! Muy bien.");
   $("doneTxt").textContent=rt().name+" · "+fmt(sec)+" · racha de "+streak()+(streak()===1?" día":" días");show("done")}
-function show(v){["home","run","done"].forEach(x=>$(x).hidden=x!==v);if(v==="home")renderHome();scrollTo(0,0)}
+function show(v){["home","run","done","edit"].forEach(x=>$(x).hidden=x!==v);if(v==="home")renderHome();scrollTo(0,0)}
 $("go").addEventListener("click",()=>{beep(1,.01);start()});
 $("pp").addEventListener("click",()=>{paused=!paused;$("pp").textContent=paused?"▶":"❚❚";$("phase").textContent=paused?"En pausa":({prep:"Preparate",rest:"Descanso",work:"¡Vamos!"})[plan[idx].t];if(paused)try{speechSynthesis.cancel()}catch(e){}});
 $("skip").addEventListener("click",()=>{if(idx+1>=plan.length)finish();else enter(idx+1)});
@@ -293,6 +369,80 @@ function animate(now){
   requestAnimationFrame(animate);
 }
 requestAnimationFrame(animate);
+
+// ---- Calendario de días entrenados
+let calM=new Date();calM.setDate(1);
+const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function renderCal(){
+  const y=calM.getFullYear(),m=calM.getMonth(),days=new Set(H.map(h=>h.day)),tk=today();
+  const mt=calM.toLocaleDateString("es-AR",{month:"long",year:"numeric"});$("calT").textContent=mt.charAt(0).toUpperCase()+mt.slice(1);
+  const first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
+  let g=["L","M","M","J","V","S","D"].map(d=>`<span>${d}</span>`).join("")+"<i></i>".repeat(first);
+  let cnt=0;
+  for(let d=1;d<=n;d++){const k=dkey(new Date(y,m,d)),on=days.has(k);if(on)cnt++;g+=`<i class="${on?"y":""}${k===tk?" t":""}" aria-label="${d}${on?", entrenaste":""}">${d}</i>`}
+  $("calG").innerHTML=g;
+  const ses=H.filter(h=>h.day.startsWith(y+"-"+String(m+1).padStart(2,"0"))).length;
+  $("calF").textContent=cnt?`Entrenaste ${cnt} ${cnt===1?"día":"días"} este mes${ses>cnt?" ("+ses+" entrenamientos)":""}.`:"Todavía no entrenaste este mes. ¡Hoy es un buen día!";
+}
+$("calP").addEventListener("click",()=>{calM.setMonth(calM.getMonth()-1);renderCal()});
+$("calN").addEventListener("click",()=>{calM.setMonth(calM.getMonth()+1);renderCal()});
+
+// ---- Crear y editar rutinas propias
+let ED=null;
+function openEdit(id){
+  const r=id?MY.find(x=>x.id===id):null;
+  ED={id:r?r.id:null,ex:r?r.ex.slice():[]};
+  $("edT").textContent=r?"Editar rutina":"Nueva rutina";
+  $("edN").value=r?r.name:"";$("edD").hidden=!r;
+  $("edP").innerHTML=Object.keys(EX).map(k=>`<button data-a="${k}"><svg class="fig" data-k="${k}" viewBox="0 -8 120 118" aria-hidden="true"></svg>${EX[k][0]}</button>`).join("");
+  renderEdit();show("edit");
+}
+function renderEdit(){
+  $("edC").textContent="Tu rutina ("+ED.ex.length+(ED.ex.length?" · "+fmt(ED.ex.length*S.work+(ED.ex.length-1)*S.rest):"")+")";
+  $("edL").innerHTML=ED.ex.length?ED.ex.map((k,i)=>`<li><em>${i+1}</em><span>${EX[k][0]}</span><button data-u="${i}" aria-label="Subir">↑</button><button data-dn="${i}" aria-label="Bajar">↓</button><button data-x="${i}" aria-label="Quitar">✕</button></li>`).join(""):'<li class="empty">Todavía no agregaste ejercicios.</li>';
+}
+$("edP").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&ED.ex.length<30){ED.ex.push(b.dataset.a);renderEdit()}});
+$("edL").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const x=ED.ex;
+  if(b.dataset.x!=null)x.splice(+b.dataset.x,1);
+  else if(b.dataset.u!=null){const i=+b.dataset.u;if(i>0)[x[i-1],x[i]]=[x[i],x[i-1]]}
+  else if(b.dataset.dn!=null){const i=+b.dataset.dn;if(i<x.length-1)[x[i+1],x[i]]=[x[i],x[i+1]]}
+  renderEdit()});
+$("edX").addEventListener("click",()=>show("home"));
+$("edS").addEventListener("click",()=>{
+  const name=$("edN").value.trim();
+  if(!name){$("edN").focus();$("edN").placeholder="Poné un nombre";return}
+  if(ED.ex.length<2){$("edC").textContent="Agregá al menos 2 ejercicios";return}
+  const r={id:ED.id||"m"+Date.now(),name,desc:"Rutina propia",ex:ED.ex,mine:true};
+  const i=MY.findIndex(x=>x.id===r.id);if(i>=0)MY[i]=r;else MY.push(r);
+  save("mine",MY);S.routine=r.id;save("set",S);show("home")});
+$("edD").addEventListener("click",()=>{$("dlgT").textContent="¿Borrar esta rutina?";$("dlgM").textContent="Se borra "+$("edN").value+". Tus días entrenados no se pierden.";$("dlg").hidden=false});
+$("dlgN").addEventListener("click",()=>$("dlg").hidden=true);
+$("dlgY").addEventListener("click",()=>{MY=MY.filter(x=>x.id!==ED.id);save("mine",MY);if(S.routine===ED.id){S.routine="clasico";save("set",S)}$("dlg").hidden=true;show("home")});
+
+// ---- Recordatorio: evento repetido en el calendario del celular
+const DN=[["MO","L"],["TU","M"],["WE","M"],["TH","J"],["FR","V"],["SA","S"],["SU","D"]];
+if(!S.remD)S.remD=["MO","WE","FR"];
+if(S.remT)$("remT").value=S.remT;
+function renderRem(){$("remD").innerHTML=DN.map(([c,l])=>`<button class="${S.remD.includes(c)?"on":""}" data-d="${c}" aria-pressed="${S.remD.includes(c)}" aria-label="${c}">${l}</button>`).join("")}
+renderRem();
+$("remD").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;const c=b.dataset.d;S.remD=S.remD.includes(c)?S.remD.filter(x=>x!==c):S.remD.concat(c);save("set",S);renderRem()});
+$("remT").addEventListener("change",()=>{S.remT=$("remT").value;save("set",S)});
+function remStart(){
+  const [hh,mm]=($("remT").value||"19:00").split(":").map(Number),d=new Date();d.setHours(hh,mm,0,0);if(d<new Date())d.setDate(d.getDate()+1);
+  const JS=["SU","MO","TU","WE","TH","FR","SA"];for(let i=0;i<7&&!S.remD.includes(JS[d.getDay()]);i++)d.setDate(d.getDate()+1);
+  const p=n=>String(n).padStart(2,"0"),f=x=>x.getFullYear()+p(x.getMonth()+1)+p(x.getDate())+"T"+p(x.getHours())+p(x.getMinutes())+"00";
+  const e=new Date(d.getTime()+10*60000);return [f(d),f(e)];
+}
+const remOk=()=>{if(!S.remD.length){$("remM").textContent="Elegí al menos un día.";return false}return true};
+$("remG").addEventListener("click",()=>{if(!remOk())return;const [a,b]=remStart();
+  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const u="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Entrenar con Siete")+"&details="+encodeURIComponent("Hora de tu entrenamiento de 7 minutos: "+location.href)+"&dates="+a+"/"+b+"&ctz="+encodeURIComponent(tz)+"&recur="+encodeURIComponent("RRULE:FREQ=WEEKLY;BYDAY="+S.remD.join(","));
+  const w=window.open(u,"_blank");if(!w)location.href=u;
+  $("remM").textContent="Se abrió Google Calendar: tocá Guardar ahí.";});
+$("remI").addEventListener("click",()=>{if(!remOk())return;const [a,b]=remStart();
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Siete//ES","BEGIN:VEVENT","UID:siete-"+Date.now()+"@siete","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","DTSTART:"+a,"DTEND:"+b,"RRULE:FREQ=WEEKLY;BYDAY="+S.remD.join(","),"SUMMARY:Entrenar con Siete","DESCRIPTION:Hora de tu entrenamiento de 7 minutos","URL:"+location.href,"BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY","DESCRIPTION:Entrenar con Siete","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  try{const url=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));const a2=document.createElement("a");a2.href=url;a2.download="recordatorio-siete.ics";document.body.appendChild(a2);a2.click();a2.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    $("remM").textContent="Se descargó el recordatorio: abrilo y tocá Agregar.";}catch(err){$("remM").textContent="No se pudo descargar el archivo en este navegador.";}});
 renderHome();
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
