@@ -46,7 +46,7 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
 .sec{margin:28px 0 10px;font-size:26px;font-weight:800}
 .exs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
 .ext{flex:none;width:118px;background:var(--card);border-radius:16px;padding:8px 8px 10px;scroll-snap-align:start;text-align:center;font-size:14px;line-height:1.2;color:var(--ink)}
-.ext .fig{width:100%;margin:0 0 4px;color:var(--red)}
+.ext .fig{width:100%;margin:0 0 4px}
 .ext b{display:block;font-weight:600}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .rt{background:var(--card);border-radius:18px;padding:16px;text-align:left;border:2px solid transparent;display:block;width:100%}
@@ -135,7 +135,7 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
 .chips button.on{background:var(--red);color:#fff}
 .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 .pick button{background:var(--card);border-radius:14px;padding:6px 6px 10px;font-size:13px;line-height:1.2;font-weight:600}
-.pick .fig{width:100%;margin:0;color:var(--red)}
+.pick .fig{width:100%;margin:0 0 4px}
 .ebar{position:sticky;bottom:0;display:flex;gap:8px;padding:12px 0 max(12px,env(safe-area-inset-bottom));background:var(--bg)}
 .ebar .btn{flex:1}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:9}
@@ -166,33 +166,44 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
 .dots{display:flex;gap:4px;margin:14px 0}
 .dots i{flex:1;height:6px;border-radius:3px;background:currentColor;opacity:.25}
 .dots i.d{opacity:1}.dots i.c{opacity:.6}
-.phase{font:800 22px "Barlow Condensed",sans-serif;opacity:.85;text-align:center}
-.ex{font-size:clamp(34px,9vw,64px);font-weight:800;text-align:center;margin:2px 0}
-.tip{text-align:center;opacity:.9;max-width:520px;margin:0 auto;min-height:3em;font-size:15px}
-.ring{position:relative;width:min(44vw,190px);aspect-ratio:1;margin:8px auto}
-.fig{display:block;width:min(64vw,280px);aspect-ratio:120/118;margin:2px auto}
-.fig .gl{stroke:currentColor;opacity:.25;stroke-width:1.5}
-.fig .pr{fill:currentColor;opacity:.18}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:12}
-.ring .bg{stroke:currentColor;opacity:.2}
-.ring .fg{stroke:currentColor;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
-.ring .big{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(56px,15vw,88px);font-weight:800}
-.next{text-align:center;opacity:.85}
-.ctl{display:flex;justify-content:center;gap:16px;margin:auto 0 24px;padding-top:16px}
+.runw{display:grid;grid-template-areas:"top" "dots" "phase" "ex" "stage" "sec" "tip" "next" "ctl";grid-template-rows:auto auto auto auto auto auto auto auto 1fr;min-height:100vh;min-height:100dvh;align-items:center}
+.top{grid-area:top}.dots{grid-area:dots}
+.phase{grid-area:phase;font:800 20px "Barlow Condensed",sans-serif;opacity:.85;text-align:center}
+.ex{grid-area:ex;font-size:clamp(30px,8vw,56px);font-weight:800;text-align:center;margin:0}
+.stage{grid-area:stage;position:relative;width:min(84vw,46vh,420px);aspect-ratio:1;margin:10px auto 4px}
+.stage .ringS{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ringS circle{fill:none;stroke-width:9}
+.ringS .bg{stroke:currentColor;opacity:.25}
+.ringS .fg{stroke:currentColor;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.disc{position:absolute;inset:7.5%;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+#run.prep .disc{background:var(--card)}
+.disc .fig{width:86%;margin:0;background:none}
+.sec{grid-area:sec;text-align:center;font:800 clamp(54px,15vw,84px)/1 "Barlow Condensed",sans-serif;margin:2px 0}
+.tip{grid-area:tip;text-align:center;opacity:.9;max-width:520px;margin:4px auto 0;min-height:2.6em;font-size:15px;line-height:1.35}
+.fig{display:block;width:100%;aspect-ratio:120/118;background:#fff;border-radius:14px}
+@media (orientation:landscape) and (max-height:600px){
+  .runw{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto auto auto auto 1fr;column-gap:20px;
+    grid-template-areas:"top top" "dots dots" "stage phase" "stage ex" "stage sec" "stage tip" "stage next" "stage ctl"}
+  .stage{width:min(44vw,calc(100dvh - 90px));margin:0 auto}
+  .ex{font-size:clamp(26px,4.5vw,44px)}.sec{font-size:clamp(44px,8vw,72px)}
+  .ctl{margin:6px 0 10px!important;padding-top:6px!important}
+  .dots{margin:6px 0!important}
+}
+.next{grid-area:next;text-align:center;opacity:.85;margin:4px 0}
+.ctl{grid-area:ctl;align-self:end;display:flex;justify-content:center;gap:16px;margin:0 0 max(20px,env(safe-area-inset-bottom));padding-top:12px}
 .ctl button{width:64px;height:64px;border-radius:50%;background:rgba(127,127,127,.22);font-size:22px;font-weight:700}
 .ctl #pp{width:84px;height:84px;background:#fff;color:#1f0f0d}
 #run.prep .ctl #pp{background:var(--red);color:#fff}
 </style>
 <section id="run" class="prep" hidden>
-  <div class="wrap" style="display:flex;flex-direction:column;flex:1;width:100%">
+  <div class="wrap runw">
     <div class="top"><button id="stop">✕ Salir</button><span id="count" class="big" style="font-size:22px"></span></div>
     <div class="dots" id="dots"></div>
     <div class="phase" id="phase"></div>
     <h2 class="ex" id="ex"></h2>
-    <svg class="fig" id="fig" viewBox="0 -8 120 118" aria-hidden="true"></svg>
+    <div class="stage"><svg class="ringS" viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="95"/><circle class="fg" id="fg" cx="100" cy="100" r="95"/></svg><div class="disc"><svg class="fig" id="fig" viewBox="0 -8 120 118" aria-hidden="true"></svg></div></div>
+    <div class="sec" id="sec"></div>
     <p class="tip" id="tip"></p>
-    <div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="fg" cx="60" cy="60" r="52"/></svg><div class="big" id="sec"></div></div>
     <p class="next" id="next"></p>
     <div class="ctl"><button id="prev" aria-label="Anterior">◀◀</button><button id="pp" aria-label="Pausa">❚❚</button><button id="skip" aria-label="Siguiente">▶▶</button></div>
   </div>
@@ -342,7 +353,7 @@ $("settings").addEventListener("change",e=>{if(e.target.id==="coachSel"){S.coach
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="7";
+const VERSION="8";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -391,7 +402,7 @@ let lock;async function wake(on){try{if(on&&navigator.wakeLock)lock=await naviga
 
 // motor del entrenamiento
 let plan=[],idx=0,left=0,dur=1,paused=false,tick=null;
-const C=2*Math.PI*52;$("fg").style.strokeDasharray=C;
+const C=2*Math.PI*95;$("fg").style.strokeDasharray=C;
 function build(){const r=rt();plan=[{t:"prep",s:10}];for(let k=0;k<S.rounds;k++)r.ex.forEach((e,i)=>{plan.push({t:"work",s:S.work,e});const last=k===S.rounds-1&&i===r.ex.length-1;if(!last&&S.rest>0)plan.push({t:"rest",s:S.rest})});}
 const nextWork=i=>{for(let j=i+1;j<plan.length;j++)if(plan[j].t==="work")return plan[j];return null};
 function enter(i,talk=true){
@@ -504,19 +515,49 @@ const PO={
  childpose:{a:[80,96,70,92,86,98,100,98,87,99,101,99,40,88,56,98,38,99,57,99,39,100],b:[80,94,70,90,86,97,100,98,87,98,101,99,40,87,56,98,38,99,57,99,39,100],s:4},
  rest:{a:STAND,b:[60,17.6,60,28.6,61,44,61,59,62,44,62,59,60,62,60,81,60,100,61,81,61,100],s:3}
 };
-const PROP={boxL:'<rect class="pr" x="14" y="80" width="30" height="20" rx="2"/>',box2:'<rect class="pr" x="72" y="80" width="28" height="20" rx="2"/>',wall:'<rect class="pr" x="22" y="18" width="8" height="82"/>',box:'<rect class="pr" x="66" y="88" width="32" height="12" rx="2"/>',seat:'<rect class="pr" x="16" y="80" width="34" height="5" rx="2"/><rect class="pr" x="18" y="85" width="4" height="15"/><rect class="pr" x="44" y="85" width="4" height="15"/>'};
+const PROP={boxL:'<rect fill="#cfd5df" x="14" y="80" width="30" height="20" rx="2"/>',box2:'<rect fill="#cfd5df" x="72" y="80" width="28" height="20" rx="2"/>',wall:'<rect fill="#cfd5df" x="22" y="18" width="8" height="82"/>',box:'<rect fill="#cfd5df" x="66" y="88" width="32" height="12" rx="2"/>',seat:'<rect fill="#cfd5df" x="16" y="80" width="34" height="5" rx="2"/><rect fill="#cfd5df" x="18" y="85" width="4" height="15"/><rect fill="#cfd5df" x="44" y="85" width="4" height="15"/>'};
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Muñeco con cuerpo: piel, remera, short y zapatillas. El lado de atrás va más oscuro.
+const COL={skin:"#f2c29b",skinB:"#d9a37a",shirt:"#ff3b2f",shirtB:"#c9261d",shorts:"#27324d",shortsB:"#1a2236",hair:"#5b3a26",shoe:"#2b2b2b",shoeB:"#1d1d1d"};
+const ARROW={};
+function arrowFor(k){
+  if(ARROW[k]!==undefined)return ARROW[k];
+  const d=PO[k];if(!d||d.s>=3){ARROW[k]="";return ""}
+  let best=-1,bd=0;[3,5,8,10,0,6].forEach(j=>{const dx=d.b[j*2]-d.a[j*2],dy=d.b[j*2+1]-d.a[j*2+1],m=Math.hypot(dx,dy);if(m>bd+2){bd=m;best=j}});
+  if(bd<14){ARROW[k]="";return ""}
+  const ax=d.a[best*2],ay=d.a[best*2+1],bx=d.b[best*2],by=d.b[best*2+1],mx=(ax+bx)/2,my=(ay+by)/2;
+  const hx=(d.a[12]+d.b[12])/2,hy=(d.a[13]+d.b[13])/2;let nx=-(by-ay)/bd,ny=(bx-ax)/bd;if((mx-hx)*nx+(my-hy)*ny<0){nx=-nx;ny=-ny}
+  const o=9,c=10,cX=v=>Math.min(114,Math.max(6,v)),cY=v=>Math.min(95,Math.max(-4,v)),sx=cX(ax+nx*o),sy=cY(ay+ny*o),ex=cX(bx+nx*o),ey=cY(by+ny*o),cx=cX(mx+nx*(o+c)),cy=cY(my+ny*(o+c));
+  const sh=(px,py,qx,qy)=>{const L=Math.hypot(qx-px,qy-py)||1,ux=(qx-px)/L,uy=(qy-py)/L;return `M${(qx-ux*5-uy*3).toFixed(1)},${(qy-uy*5+ux*3).toFixed(1)} L${qx.toFixed(1)},${qy.toFixed(1)} L${(qx-ux*5+uy*3).toFixed(1)},${(qy-uy*5-ux*3).toFixed(1)}`};
+  ARROW[k]=`<g fill="none" stroke="#ff3b2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"><path d="M${sx.toFixed(1)},${sy.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}" stroke-dasharray="3 3"/><path d="${sh(cx,cy,ex,ey)}"/><path d="${sh(cx,cy,sx,sy)}"/></g>`;
+  return ARROW[k];
+}
 function figMarkup(k,t){
-  const d=PO[k]||PO.rest,P=d.a.map((v,i)=>v+(d.b[i]-v)*t),p=i=>P[i*2].toFixed(1)+","+P[i*2+1].toFixed(1);
-  const pl=(ids,o)=>`<polyline points="${ids.map(p).join(" ")}" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"${o?' opacity=".45"':""}/>`;
-  return `<line class="gl" x1="2" y1="101" x2="118" y2="101"/>${PROP[d.p]||""}${pl([1,4,5],1)}${pl([6,9,10],1)}${pl([1,6])}${pl([6,7,8])}${pl([1,2,3])}<circle cx="${P[0].toFixed(1)}" cy="${P[1].toFixed(1)}" r="7" fill="currentColor"/>`;
+  const d=PO[k]||PO.rest,P=d.a.map((v,i)=>v+(d.b[i]-v)*t),X=i=>P[i*2],Y=i=>P[i*2+1],f=n=>n.toFixed(1);
+  const ln=(x1,y1,x2,y2,w,c)=>`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const at=(i,j,r)=>[X(i)+(X(j)-X(i))*r,Y(i)+(Y(j)-Y(i))*r];
+  const leg=(h,kn,ft,back)=>{const sk=back?COL.skinB:COL.skin,sh=back?COL.shortsB:COL.shorts,[mx,my]=at(h,kn,.62);
+    return ln(X(kn),Y(kn),X(ft),Y(ft),7,sk)+ln(X(h),Y(h),X(kn),Y(kn),8.5,sk)+ln(X(h),Y(h),mx,my,10,sh)+`<circle cx="${f(X(ft))}" cy="${f(Y(ft))}" r="4" fill="${back?COL.shoeB:COL.shoe}"/>`};
+  const arm=(e,hd,back)=>{const sk=back?COL.skinB:COL.skin,[mx,my]=at(1,e,.4);
+    return ln(X(e),Y(e),X(hd),Y(hd),5.5,sk)+ln(X(1),Y(1),X(e),Y(e),6.5,sk)+ln(X(1),Y(1),mx,my,8,back?COL.shirtB:COL.shirt)+`<circle cx="${f(X(hd))}" cy="${f(Y(hd))}" r="3.2" fill="${sk}"/>`};
+  const nx=X(0)-X(1),ny=Y(0)-Y(1),nl=Math.hypot(nx,ny)||1,ux=nx/nl,uy=ny/nl;
+  const fx=Math.min(X(8),X(10),X(6)),gx=Math.max(X(8),X(10),X(6));
+  const shadow=`<ellipse cx="${f((fx+gx)/2)}" cy="101.5" rx="${f(Math.max(12,(gx-fx)/2+10))}" ry="3" fill="#000" opacity=".1"/>`;
+  return `<line x1="2" y1="101" x2="118" y2="101" stroke="#d8dce4" stroke-width="1.5"/>`+(PROP[d.p]||"")+shadow+arrowFor(k)
+   +leg(6,9,10,1)+arm(4,5,1)
+   +ln(X(1),Y(1),X(1)+ux*5,Y(1)+uy*5,5,COL.skin)
+   +ln(X(1),Y(1),X(6),Y(6),15,COL.shirt)+`<circle cx="${f(X(6))}" cy="${f(Y(6))}" r="7.2" fill="${COL.shorts}"/>`
+   +leg(6,7,8,0)
+   +`<circle cx="${f(X(0))}" cy="${f(Y(0))}" r="7.6" fill="${COL.hair}"/><circle cx="${f(X(0)-ux*1.5)}" cy="${f(Y(0)-uy*1.5)}" r="6.6" fill="${COL.skin}"/>`
+   +arm(2,3,0);
 }
 let lastF=0;
 function animate(now){
   if(now-lastF>33){lastF=now;
     document.querySelectorAll("svg.fig[data-k]").forEach(svg=>{
       if(svg.offsetParent===null)return;
-      const d=PO[svg.dataset.k]||PO.rest,t=still?0:(1-Math.cos(2*Math.PI*now/1000/d.s))/2;
+      const r=svg.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)return;
+      const d=PO[svg.dataset.k]||PO.rest,ph=(now/1000/d.s)%1,tri=ph<.5?ph*2:2-ph*2,u=Math.min(1,Math.max(0,(tri-.08)/.84)),t=still?0:.5-.5*Math.cos(Math.PI*u);
       if(paused&&svg.id==="fig")return;
       svg.innerHTML=figMarkup(svg.dataset.k,t);
     });}
