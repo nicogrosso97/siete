@@ -264,7 +264,7 @@ function renderHome(){
   renderCal();
   const step=(k,l,min,max,st)=>`<div class="row"><span>${l}</span><div class="step"><button data-k="${k}" data-d="-${st}" aria-label="Menos">−</button><output>${S[k]}${k==="rounds"?"":" s"}</output><button data-k="${k}" data-d="${st}" aria-label="Más">+</button></div></div>`;
   const tog=(k,l)=>`<div class="row"><label for="t_${k}">${l}</label><input type="checkbox" class="sw" id="t_${k}" data-t="${k}"${S[k]?" checked":""}></div>`;
-  $("settings").innerHTML=step("work","Tiempo de ejercicio",10,90,5)+step("rest","Descanso",0,60,5)+step("rounds","Vueltas al circuito",1,5,1)+tog("voice","Voz que guía")+tog("beep","Pitidos de cuenta regresiva")+`<div class="row"><span>¿No escuchás nada?</span><button class="btn" id="testS" style="min-width:132px">Probar sonido</button></div><p class="remmsg" id="testM" aria-live="polite" style="margin:0 0 10px"></p>`;
+  $("settings").innerHTML=step("work","Tiempo de ejercicio",10,90,5)+step("rest","Descanso",0,60,5)+step("rounds","Vueltas al circuito",1,5,1)+`<div class="row"><label for="coachSel">Entrenador</label><select id="coachSel" style="font:600 16px Barlow,sans-serif;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;max-width:60%">${COACHES.map(c=>`<option value="${c.id}"${c.id===coach().id?" selected":""}>${c.name}</option>`).join("")}</select></div>`+tog("voice","Voz que guía")+tog("beep","Pitidos de cuenta regresiva")+`<div class="row"><span>¿No escuchás nada?</span><button class="btn" id="testS" style="min-width:132px">Probar sonido</button></div><p class="remmsg" id="testM" aria-live="polite" style="margin:0 0 10px"></p>`;
   const h=new Date().getHours();$("greet").textContent=h<12?"Buen día":h<20?"Buenas tardes":"Buenas noches";
 }
 const LIM={work:[10,90],rest:[0,60],rounds:[1,5]};
@@ -275,19 +275,19 @@ $("routines").addEventListener("click",e=>{
 $("settings").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k,[a,z]=LIM[k];S[k]=Math.min(z,Math.max(a,S[k]+ +b.dataset.d));save("set",S);renderHome()});
 $("settings").addEventListener("click",e=>{if(!e.target.closest("#testS"))return;
   unlockAudio();const vb=S.beep,vv=S.voice;S.beep=true;S.voice=true;
-  beep(880,.15);setTimeout(()=>{S.beep=true;beep(1320,.3);S.beep=vb},250);setTimeout(()=>{S.voice=true;say("Sonido funcionando. ¡A entrenar!");S.voice=vv},600);S.beep=vb;S.voice=vv;
+  beep(880,.15);setTimeout(()=>{S.beep=true;beep(1320,.3);S.beep=vb},250);setTimeout(()=>{S.voice=true;speak(["test"],"Sonido funcionando. ¡A entrenar!");S.voice=vv},600);S.beep=vb;S.voice=vv;
   setTimeout(()=>{
     pickVoice();const vs=window.speechSynthesis?speechSynthesis.getVoices():[],inst=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-    const m=["Versión "+VERSION+" · pitidos: "+(audioOK===true?"OK":audioOK===false?"bloqueados":"sin dato")+" · voz: "+(!window.speechSynthesis?"no disponible":esVoice?esVoice.name+" ("+esVoice.lang+")":"sin voz en español ("+vs.length+" voces)")+" · app instalada: "+(inst?"sí":"no")+"."];
+    const m=["Versión "+VERSION+" · pitidos: "+(audioOK===true?"OK":audioOK===false?"bloqueados":"sin dato")+" · entrenador: "+coach().name+" · voz del celular: "+(!window.speechSynthesis?"no disponible":esVoice?esVoice.name+" ("+esVoice.lang+")":"sin voz en español ("+vs.length+" voces)")+" · app instalada: "+(inst?"sí":"no")+"."];
     if(!esVoice&&window.speechSynthesis)m.push("Falta una voz en español: en Android, Ajustes > Accesibilidad > Texto a voz; en iPhone, Ajustes > Accesibilidad > Contenido leído > Voces > Español.");
     m.push("Si no sonó nada: subí el volumen con el botón del costado mientras la app está abierta.");
     $("testM").textContent=m.join(" ");},900);});
-$("settings").addEventListener("change",e=>{const t=e.target.dataset.t;if(t){S[t]=e.target.checked;save("set",S)}});
+$("settings").addEventListener("change",e=>{if(e.target.id==="coachSel"){S.coach=e.target.value;save("set",S);warmVoices();unlocked=false;return}const t=e.target.dataset.t;if(t){S[t]=e.target.checked;save("set",S)}});
 
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="5";
+const VERSION="6";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -305,6 +305,7 @@ function unlockAudio(){
   SOUNDS.forEach(([f,d])=>{const a=clip(f,d);a.muted=true;const p=a.play();
     if(p&&p.then)p.then(()=>{if(a.muted){a.pause();a.currentTime=0;a.muted=false}audioOK=true}).catch(()=>{a.muted=false;audioOK=false});else a.muted=false;});
   if(!unlocked&&window.speechSynthesis){try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+  if(!unlocked&&coach().id!=="phone"){try{voiceEl.src=voiceURL(coach().id,"test");voiceEl.muted=true;const p=voiceEl.play();if(p&&p.then)p.then(()=>{if(voiceEl.muted){voiceEl.pause();voiceEl.currentTime=0}voiceEl.muted=false}).catch(()=>{voiceEl.muted=false});else voiceEl.muted=false}catch(e){}}
   unlocked=true;
 }
 ["touchend","click","keydown"].forEach(t=>addEventListener(t,()=>{if(!unlocked||audioOK===false)unlockAudio()},{capture:true,passive:true}));
@@ -312,6 +313,21 @@ function beep(f=880,d=.15){if(!S.beep)return;try{const a=clip(f,d);a.muted=false
 let esVoice=null;
 function pickVoice(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices();esVoice=vs.find(v=>/^es[-_](AR|419|US|MX)/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null}
 if(window.speechSynthesis){pickVoice();speechSynthesis.addEventListener?.("voiceschanged",pickVoice)}
+// ---- Entrenadores: frases grabadas (funcionan en iPhone y Android). "phone" usa la voz del celular.
+const COACHES=[{id:"coach1",name:"Coach energético",desc:"Hombre, acento argentino"},{id:"phone",name:"Voz del celular",desc:"Sin grabaciones, usa la voz del teléfono"}];
+const CLIPKEYS=["prep","rest","half","done","test"].concat(Object.keys(EX));
+const voiceEl=new Audio();voiceEl.setAttribute("playsinline","");voiceEl.preload="auto";
+let vq=[];
+function coach(){return COACHES.find(c=>c.id===S.coach)||COACHES[0]}
+function voiceURL(c,k){return "voices/"+c+"/"+k+".mp3"}
+function playNext(){if(!vq.length)return;const k=vq.shift();voiceEl.src=voiceURL(coach().id,k);const p=voiceEl.play();if(p&&p.catch)p.catch(()=>{vq=[]})}
+voiceEl.addEventListener("ended",()=>setTimeout(playNext,60));
+function speak(keys,text){
+  if(!S.voice)return;
+  if(coach().id==="phone"||location.protocol==="file:")return say(text);
+  try{voiceEl.pause()}catch(e){}vq=keys.slice();playNext();
+}
+function warmVoices(){if(coach().id==="phone")return;CLIPKEYS.forEach(k=>{try{fetch(voiceURL(coach().id,k)).catch(()=>{})}catch(e){}})} // quedan guardadas para usar sin internet
 function say(t){if(!S.voice||!window.speechSynthesis)return;try{
   const go=()=>{const u=new SpeechSynthesisUtterance(t);if(!esVoice)pickVoice();u.lang=esVoice?esVoice.lang:"es-MX";if(esVoice)u.voice=esVoice;u.rate=1;u.volume=1;speechSynthesis.speak(u)};
   if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,120)}else go(); // en Safari, hablar justo después de cancelar se pierde
@@ -323,7 +339,7 @@ let plan=[],idx=0,left=0,dur=1,paused=false,tick=null;
 const C=2*Math.PI*52;$("fg").style.strokeDasharray=C;
 function build(){const r=rt();plan=[{t:"prep",s:10}];for(let k=0;k<S.rounds;k++)r.ex.forEach((e,i)=>{plan.push({t:"work",s:S.work,e});const last=k===S.rounds-1&&i===r.ex.length-1;if(!last&&S.rest>0)plan.push({t:"rest",s:S.rest})});}
 const nextWork=i=>{for(let j=i+1;j<plan.length;j++)if(plan[j].t==="work")return plan[j];return null};
-function enter(i,speak=true){
+function enter(i,talk=true){
   idx=i;const p=plan[i];left=dur=p.s;
   const nw=nextWork(i),cur=p.t==="work"?p:nw;
   $("run").className=p.t;
@@ -335,19 +351,19 @@ function enter(i,speak=true){
   const works=plan.filter(x=>x.t==="work"),wi=plan.slice(0,i+1).filter(x=>x.t==="work").length;
   $("count").textContent=(p.t==="work"?wi:Math.min(wi+1,works.length))+" / "+works.length;
   $("dots").innerHTML=works.map((_,k)=>`<i class="${k<wi-(p.t==="work"?1:0)?"d":k===wi-(p.t==="work"?1:0)?"c":""}"></i>`).join("");
-  if(speak){if(p.t==="work"){beep(1320,.3);say(EX[p.e][0])}else if(p.t==="rest")say("Descanso. Sigue: "+EX[nw.e][0]);else say("Preparate. Primero: "+EX[nw.e][0])}
+  if(talk){if(p.t==="work"){beep(1320,.3);speak([p.e],EX[p.e][0])}else if(p.t==="rest")speak(["rest",nw.e],"Descanso. Sigue: "+EX[nw.e][0]);else speak(["prep",nw.e],"Preparate. Primero: "+EX[nw.e][0])}
   draw();
 }
 function draw(){$("sec").textContent=left;$("fg").style.strokeDashoffset=C*(1-left/dur)}
 function step(){if(paused)return;left--;
   if(left<=0){if(idx+1>=plan.length)return finish();enter(idx+1);return}
   if(left<=3)beep(880,.15);
-  if(plan[idx].t==="work"&&left===Math.floor(dur/2)&&dur>=20)say("Mitad");
+  if(plan[idx].t==="work"&&left===Math.floor(dur/2)&&dur>=20)speak(["half"],"Mitad");
   draw();}
 function start(){build();paused=false;$("pp").textContent="❚❚";show("run");enter(0);clearInterval(tick);tick=setInterval(step,1000);wake(true)}
 function stopRun(){clearInterval(tick);try{speechSynthesis.cancel()}catch(e){}wake(false)}
 function finish(){stopRun();const sec=plan.filter(p=>p.t!=="prep").reduce((a,p)=>a+p.s,0);H.push({day:today(),at:Date.now(),r:S.routine,sec});save("hist",H);
-  beep(660,.2);setTimeout(()=>beep(990,.4),220);say("¡Terminaste! Muy bien.");
+  beep(660,.2);setTimeout(()=>beep(990,.4),220);speak(["done"],"¡Terminaste! Muy bien.");
   $("doneTxt").textContent=rt().name+" · "+fmt(sec)+" · racha de "+streak()+(streak()===1?" día":" días");show("done")}
 function show(v){["home","run","done","edit"].forEach(x=>$(x).hidden=x!==v);if(v==="home")renderHome();scrollTo(0,0)}
 $("go").addEventListener("click",()=>{unlockAudio();start()});
@@ -481,6 +497,7 @@ $("remI").addEventListener("click",()=>{if(!remOk())return;const [a,b]=remStart(
   try{const url=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));const a2=document.createElement("a");a2.href=url;a2.download="recordatorio-siete.ics";document.body.appendChild(a2);a2.click();a2.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
     $("remM").textContent="Se descargó el recordatorio: abrilo y tocá Agregar.";}catch(err){$("remM").textContent="No se pudo descargar el archivo en este navegador.";}});
 renderHome();
+warmVoices();
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
 </script>
