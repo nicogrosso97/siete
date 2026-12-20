@@ -264,7 +264,7 @@ function renderHome(){
   renderCal();
   const step=(k,l,min,max,st)=>`<div class="row"><span>${l}</span><div class="step"><button data-k="${k}" data-d="-${st}" aria-label="Menos">−</button><output>${S[k]}${k==="rounds"?"":" s"}</output><button data-k="${k}" data-d="${st}" aria-label="Más">+</button></div></div>`;
   const tog=(k,l)=>`<div class="row"><label for="t_${k}">${l}</label><input type="checkbox" class="sw" id="t_${k}" data-t="${k}"${S[k]?" checked":""}></div>`;
-  $("settings").innerHTML=step("work","Tiempo de ejercicio",10,90,5)+step("rest","Descanso",0,60,5)+step("rounds","Vueltas al circuito",1,5,1)+tog("voice","Voz que guía")+tog("beep","Pitidos de cuenta regresiva");
+  $("settings").innerHTML=step("work","Tiempo de ejercicio",10,90,5)+step("rest","Descanso",0,60,5)+step("rounds","Vueltas al circuito",1,5,1)+tog("voice","Voz que guía")+tog("beep","Pitidos de cuenta regresiva")+`<div class="row"><span>¿No escuchás nada?</span><button class="btn" id="testS" style="min-width:132px">Probar sonido</button></div><p class="remmsg" id="testM" aria-live="polite" style="margin:0 0 10px"></p>`;
   const h=new Date().getHours();$("greet").textContent=h<12?"Buen día":h<20?"Buenas tardes":"Buenas noches";
 }
 const LIM={work:[10,90],rest:[0,60],rounds:[1,5]};
@@ -273,12 +273,32 @@ $("routines").addEventListener("click",e=>{
   const ed=e.target.closest("[data-e]");if(ed)return openEdit(ed.dataset.e);
   const b=e.target.closest("[data-r]");if(b){S.routine=b.dataset.r;save("set",S);renderHome()}});
 $("settings").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k,[a,z]=LIM[k];S[k]=Math.min(z,Math.max(a,S[k]+ +b.dataset.d));save("set",S);renderHome()});
+$("settings").addEventListener("click",e=>{if(!e.target.closest("#testS"))return;
+  unlockAudio();const vb=S.beep,vv=S.voice;S.beep=true;S.voice=true;
+  beep(880);setTimeout(()=>beep(1320,.3),250);setTimeout(()=>say("Sonido funcionando. ¡A entrenar!"),600);S.beep=vb;S.voice=vv;
+  const m=[];
+  if(!window.speechSynthesis)m.push("Este navegador no tiene voz: vas a escuchar solo los pitidos.");
+  else if(!esVoice)m.push("No encontré una voz en español en tu celular: puede hablar con otra voz o no hablar. Se instala en Ajustes del celular, en Texto a voz.");
+  m.push("Si no sonó: en Android subí el volumen de multimedia (no el del timbre); en iPhone sacá el modo silencio o subí el volumen.");
+  $("testM").textContent=m.join(" ");});
 $("settings").addEventListener("change",e=>{const t=e.target.dataset.t;if(t){S[t]=e.target.checked;save("set",S)}});
 
 // audio y voz
-let ac;
-function beep(f=880,d=.12){if(!S.beep)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.3,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-function say(t){if(!S.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="es-AR";const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith("es"));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+// Sonido. Los celulares solo dejan sonar después de un toque, así que se "destraba" en el primer toque.
+let ac,unlocked=false;
+function unlockAudio(){
+  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){} // iPhone: suena aunque esté en silencio
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume();
+    const b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0)}catch(e){}
+  if(!unlocked&&window.speechSynthesis){try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+  unlocked=true;
+}
+["pointerdown","touchend","click"].forEach(t=>addEventListener(t,()=>{if(!unlocked||(ac&&ac.state!=="running"))unlockAudio()},{capture:true,passive:true}));
+function beep(f=880,d=.15){if(!S.beep)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.7,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+let esVoice=null;
+function pickVoice(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices();esVoice=vs.find(v=>/^es[-_](AR|419|US|MX)/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null}
+if(window.speechSynthesis){pickVoice();speechSynthesis.addEventListener?.("voiceschanged",pickVoice)}
+function say(t){if(!S.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();if(speechSynthesis.paused)speechSynthesis.resume();const u=new SpeechSynthesisUtterance(t);u.lang=esVoice?esVoice.lang:"es-AR";if(esVoice)u.voice=esVoice;u.rate=1.05;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
 let lock;async function wake(on){try{if(on&&navigator.wakeLock)lock=await navigator.wakeLock.request("screen");else if(lock){lock.release();lock=null}}catch(e){}}
 
 // motor del entrenamiento
@@ -313,7 +333,7 @@ function finish(){stopRun();const sec=plan.filter(p=>p.t!=="prep").reduce((a,p)=
   beep(660,.2);setTimeout(()=>beep(990,.4),220);say("¡Terminaste! Muy bien.");
   $("doneTxt").textContent=rt().name+" · "+fmt(sec)+" · racha de "+streak()+(streak()===1?" día":" días");show("done")}
 function show(v){["home","run","done","edit"].forEach(x=>$(x).hidden=x!==v);if(v==="home")renderHome();scrollTo(0,0)}
-$("go").addEventListener("click",()=>{beep(1,.01);start()});
+$("go").addEventListener("click",()=>{unlockAudio();start()});
 $("pp").addEventListener("click",()=>{paused=!paused;$("pp").textContent=paused?"▶":"❚❚";$("phase").textContent=paused?"En pausa":({prep:"Preparate",rest:"Descanso",work:"¡Vamos!"})[plan[idx].t];if(paused)try{speechSynthesis.cancel()}catch(e){}});
 $("skip").addEventListener("click",()=>{if(idx+1>=plan.length)finish();else enter(idx+1)});
 $("prev").addEventListener("click",()=>{let j=idx;if(dur-left<3)j=Math.max(0,idx-1);while(j>0&&plan[j].t==="rest")j--;enter(j)});
