@@ -362,7 +362,7 @@ $("settings").addEventListener("change",e=>{if(e.target.dataset.t==="mix"){S.mix
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="12";
+const VERSION="13";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -396,7 +396,7 @@ const COACHES=[{id:"coach1",name:"Coach energético",desc:"Joven, con energía y
  {id:"sensei",name:"El Sensei",desc:"Calma, foco y sabiduría"},
  {id:"hippy",name:"El Hippy",desc:"Tranqui, todo fluye, hermano"},
  {id:"luna",name:"Luna",desc:"Porrista: ¡dale, dale, vos podés!"},
- {id:"abuela",name:"La Abuela",desc:"Te alienta con cariño (y un tecito)"},
+ {id:"heroe",name:"Capitán Poder",desc:"Superhéroe con voz de locutor"},
  {id:"phone",name:"Voz del celular",desc:"Sin grabaciones, la voz del teléfono"}];
 const CLIPKEYS=["prep","rest","half","done","test"].concat(Object.keys(EX));
 const voiceEl=new Audio();voiceEl.setAttribute("playsinline","");voiceEl.preload="auto";
