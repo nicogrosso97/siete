@@ -24,28 +24,29 @@ export async function makeFigure(canvas,url,opt={}){
   const names=head.bones,ix=Object.fromEntries(names.map((n,i)=>[n,i]));
   const bones=names.map(()=>new Bone()),inv=names.map(n=>new Matrix4().makeTranslation(-J[n].x,-J[n].y,-J[n].z));
   const skel=new Skeleton(bones,inv),scene=new Scene(),man=new Group();bones.forEach(b=>man.add(b));scene.add(man);
-  const mats={},col={...COLORS,...opt.colors};
+  const styles={},mats={},col={...COLORS,...opt.colors};
   for(const p of head.parts){
-    const g=new BufferGeometry(),q=new Int16Array(buf,o+p.p,p.nv*3),f=new Float32Array(p.nv*3);for(let i=0;i<f.length;i++)f[i]=q[i]/16000;
+    const hst=p.name.startsWith('hair_')?p.name.slice(5):null;if(hst)p.name='hair';
+    const g=new BufferGeometry();let m;const q=new Int16Array(buf,o+p.p,p.nv*3),f=new Float32Array(p.nv*3);for(let i=0;i<f.length;i++)f[i]=q[i]/16000;
     g.setAttribute('position',new BufferAttribute(f,3));
     g.setAttribute('skinIndex',new BufferAttribute(new Uint8Array(buf,o+p.i,p.nv*4),4));
     g.setAttribute('skinWeight',new BufferAttribute(new Uint8Array(buf,o+p.w,p.nv*4),4,true));
     g.setIndex(new BufferAttribute(new Uint16Array(buf.slice(o+p.t,o+p.t+p.nt*6)),1));g.computeVertexNormals();
-    const eye=p.name.startsWith('eye'),m=new MeshStandardMaterial({color:eye?0xffffff:col[p.name],roughness:eye?.25:p.name==='skin'?.62:.85,side:/shirt|shorts/.test(p.name)?DoubleSide:0});
+    const eye=p.name.startsWith('eye');m=new MeshStandardMaterial({color:eye?0xffffff:col[p.name],roughness:eye?.25:p.name==='skin'?.62:.85,side:/shirt|shorts/.test(p.name)?DoubleSide:0});
     const bias={shirt:.022,shorts:.012,sock:.008,shoe:.014,sole:.02,hair:.012,brow:.01}[p.name];
     if(bias)m.onBeforeCompile=sh=>{ // la ropa siempre gana por milímetros a lo que tiene debajo
       sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRest;').replace('#include <project_vertex>','#include <project_vertex>\nvRest=position;vec4 pb=projectionMatrix*vec4(mvPosition.xyz-normalize(mvPosition.xyz)*'+bias.toFixed(4)+',1.);gl_Position.z=pb.z/pb.w*gl_Position.w;');
       sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRest;');
-      if(p.name==='hair')sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat hs=sin(vRest.x*520.+sin(vRest.z*60.)*1.6)*.5+sin(vRest.x*230.+vRest.y*40.)*.5;diffuseColor.rgb*=1.12+.30*hs;');
+      if(p.name==='hair')sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat hs=sin(vRest.x*520.+sin(vRest.z*60.)*1.6)*.5+sin(vRest.x*230.+vRest.y*40.)*.5;diffuseColor.rgb*=1.1+.22*hs;');
     };m.customProgramCacheKey=()=>p.name;
     if(eye){ // iris y pupila pintados por posición
       const c=new Float32Array(p.nv*3),mid=V(0,0,0);let zm=-9;for(let i=0;i<p.nv;i++){mid.x+=f[i*3]/p.nv;mid.y+=f[i*3+1]/p.nv;zm=Math.max(zm,f[i*3+2])}
       for(let i=0;i<p.nv;i++){const d=Math.hypot(f[i*3]-mid.x,f[i*3+1]-mid.y),front=f[i*3+2]>zm-.012;const v=front&&d<.0075?[.05,.03,.02]:[.95,.95,.95];c.set(v,i*3)}
       g.setAttribute('color',new BufferAttribute(c,3));m.vertexColors=true}
-    mats[p.name]=m;const s=new SkinnedMesh(g,m);s.bind(skel,new Matrix4());s.frustumCulled=false;s.castShadow=true;s.receiveShadow=true;man.add(s);
+    if(hst==='rapado'){p.name='buzz';m.color.set(col.hair).lerp(m.color.clone().set(col.skin),.28)}else if(hst&&mats.hair)m=mats.hair;mats[p.name]=m;const s=new SkinnedMesh(g,m);s.bind(skel,new Matrix4());s.frustumCulled=false;s.castShadow=true;s.receiveShadow=true;man.add(s);if(hst){s.visible=hst===(opt.hair||'corto');styles[hst]=s}
   }
   scene.add(new HemisphereLight(0xffffff,0xc9ccd6,2.1));
-  const sun=new DirectionalLight(0xffffff,2.3);sun.position.set(1.6,3.6,2.6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=4;sun.shadow.normalBias=.02;sun.shadow.bias=-.0005;
+  const sun=new DirectionalLight(0xffffff,2.3);sun.position.set(1.6,3.6,2.6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=4;sun.shadow.normalBias=.03;sun.shadow.bias=-.0005;
   Object.assign(sun.shadow.camera,{left:-1.5,right:1.5,top:1.6,bottom:-1.6,near:.5,far:8});scene.add(sun);
   const floor=new Mesh(new CircleGeometry(6,40),new ShadowMaterial({opacity:.16}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
   const ren=new WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:!!opt.keep});ren.outputColorSpace=SRGBColorSpace;ren.shadowMap.enabled=true;ren.shadowMap.type=PCFShadowMap;ren.setPixelRatio(Math.min(2,devicePixelRatio||1));
@@ -79,11 +80,11 @@ export async function makeFigure(canvas,url,opt={}){
       const A=P['arm'+s],lift=A?Math.max(0,A.abd-70)*.32:0;
       put('clav'+s,child('chest','clav'+s),Q.chest.clone().multiply(rot(0,P.plank?-6*sg:0,lift*sg)));pos['uarm'+s]=child('clav'+s,'uarm'+s);
       if(A){ // brazo por ángulos: apertura, adelante y codo
-        const q=Q.chest.clone();if(A.fwd>30||P.level)q.copy(rot(0,0,0).slerp(Q.chest,.0)).slerp(Q.chest,1-Math.min(1,A.fwd/60));
+        const fw=Math.min(1,Math.max(0,A.fwd/70)),fs=fw*fw*(3-2*fw),q=Q.chest.clone().slerp(new Quaternion(),fs); // al ir adelante, el brazo se guía por el piso y no por el torso
         const base=V(Math.sin(A.abd*R)*sg*Math.cos(A.fwd*R),-Math.cos(A.abd*R)*Math.cos(A.fwd*R),Math.sin(A.fwd*R));
         const up=base.clone().applyQuaternion(q).normalize();
         // el codo dobla hacia adelante con el brazo abajo y hacia la cabeza con el brazo arriba
-        const k=Math.min(1,Math.max(0,(A.abd-30)/90)),bendTo=V(-sg*.15*(1-k)-sg*.6*k,k*.8+(A.fwd>30?.8:0),1-k*.75).applyQuaternion(q);bendTo.addScaledVector(up,-bendTo.dot(up)).normalize();
+        const k=Math.min(1,Math.max(0,(A.abd-30)/90)),bendTo=V(-sg*.15*(1-k)-sg*.6*k,k*.8+fs*.8,1-k*.75).applyQuaternion(q);bendTo.addScaledVector(up,-bendTo.dot(up)).normalize();
         const l1=seg('uarm'+s,'farm'+s).length(),l2=seg('farm'+s,'hand'+s).length(),el=pos['uarm'+s].clone().addScaledVector(up,l1),fd=up.clone().multiplyScalar(Math.cos(A.bend*R)).addScaledVector(bendTo,Math.sin(A.bend*R));
         const h=limb('uarm'+s,'farm'+s,'hand'+s,el.addScaledVector(fd,l2),bendTo.negate());
         put('hand'+s,h,Q['farm'+s].clone());curl(s,22);
@@ -93,11 +94,11 @@ export async function makeFigure(canvas,url,opt={}){
         put('hand'+s,h,turn(seg('hand'+s,'tip'+s),palm0[s],V(.12*sg,-.10,1),V(0,-1,-.10)));curl(s,-6)}
     }}
   let hz=null;const handZ=()=>{if(hz===null){hz=pos.uarmL.z+.02}return hz};
-  let cur=null,yaw=0,W=0,H=0;
+  let cur=null,yaw=0,W=0,H=0,near=false;
   function set(k){cur=MOVES[k];yaw=0;hz=null;if(cur)apply(cur.pose(0,J));}
   function render(t){if(!cur)return;const w=canvas.clientWidth,h=canvas.clientHeight;if(w!==W||h!==H){W=w;H=h;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
     apply(cur.pose(t,J));const a=(cur.view[0]+yaw)*R,e=cur.view[1]*R,d=cur.dist;
-    cam.position.set(Math.sin(a)*Math.cos(e)*d,cur.y+Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d);cam.lookAt(0,cur.y,0);ren.render(scene,cam)}
+    cam.position.set(Math.sin(a)*Math.cos(e)*d,cur.y+Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d);if(near){const c=pos.head.clone();c.y+=.07;cam.position.set(Math.sin(a)*1.5,.12,Math.cos(a)*1.5).add(c);cam.lookAt(c)}else cam.lookAt(0,cur.y,0);ren.render(scene,cam)}
   const phase=now=>{if(!cur)return 0;const p=(now/1000/cur.s)%1,tri=p<.5?p*2:2-p*2,u=Math.min(1,Math.max(0,(tri-.06)/.88));return .5-.5*Math.cos(Math.PI*u)};
-  return {set,render,phase,color(k,c){mats[k]&&mats[k].color.set(c);if(k==='hair')mats.brow.color.set(c)},spin(d){yaw+=d},cam:(y,d)=>{cur={...cur,y,dist:d}},ready:true};
+  return {set,render,phase,color(k,c){col[k]=c;mats[k]&&mats[k].color.set(c);if(mats.buzz)mats.buzz.color.set(col.hair).lerp(mats.skin.color,.28);if(k==='hair')mats.brow.color.set(c)},hair(k){for(const x in styles)styles[x].visible=x===k},close(v){near=v},joint:n=>pos[n].toArray(),spin(d){yaw+=d},cam:(y,d)=>{cur={...cur,y,dist:d}},ready:true};
 }

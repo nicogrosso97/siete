@@ -2,23 +2,24 @@
 <style>
 *{box-sizing:border-box;margin:0}body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;background:#f2f3f7;color:#1c2233;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;align-items:center;gap:14px}
 h1{font-size:22px}p{font-size:15px;color:#596079;text-align:center;max-width:34ch}
-.stage{position:relative;width:min(92vw,56dvh,460px);aspect-ratio:1;border-radius:50%;background:#fff;border:10px solid #ff3b2f;overflow:hidden;box-shadow:0 8px 28px rgba(20,28,60,.13)}
+.stage{position:sticky;top:8px;z-index:2;flex:none;width:min(86vw,44dvh,460px);aspect-ratio:1;border-radius:50%;background:#fff;border:10px solid #ff3b2f;overflow:hidden;box-shadow:0 8px 28px rgba(20,28,60,.13)}
 canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:40px;color:#596079}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 button{font:inherit;border:0;cursor:pointer}
 .tab{padding:12px 16px;border-radius:14px;background:#fff;font-weight:600;color:#1c2233}.tab[aria-pressed=true]{background:#d92b20;color:#fff}
-.opt{display:grid;grid-template-columns:76px auto;align-items:center;gap:8px 10px;font-size:15px}
+.opt{display:grid;grid-template-columns:70px auto;align-items:center;gap:8px 10px;font-size:15px}
 .sw{width:44px;height:44px;border-radius:50%;border:4px solid #f2f3f7;outline:2px solid transparent}.sw[aria-pressed=true]{outline-color:#1c2233}
 button:focus-visible{outline:3px solid #2b62d9}
 #fps{font-size:13px}
 @media(orientation:landscape) and (max-height:560px){body{display:grid;grid-template-columns:auto 1fr;align-content:center}.stage{width:min(44vw,86dvh);grid-row:1/span 6}}
+.pk{padding:10px 12px;min-height:44px;border-radius:12px;background:#fff;font-size:15px;color:#1c2233}.pk[aria-pressed=true]{background:#1c2233;color:#fff}#opts .row{gap:6px}
 </style></head><body>
 <h1 id="name">Saltos de tijera</h1>
 <div class="stage"><canvas id="c" role="img" aria-label="Personaje 3D haciendo el ejercicio"></canvas><div id="msg">Cargando personaje…</div></div>
 <p>Deslizá el dedo sobre el personaje para girarlo.</p>
-<div class="row" id="tabs"></div><div class="opt" id="opts"></div><p id="fps"></p>
-<script src="fig3d.js?v=1"></script><script>
+<button class="pk" id="zoom" aria-pressed="false">Ver la cara de cerca</button><div class="row" id="tabs"></div><div class="opt" id="opts"></div><p id="fps"></p>
+<script src="fig3d.js?v=2"></script><script>
 const $=i=>document.getElementById(i),N={jj:"Saltos de tijera",squat:"Sentadillas",push:"Flexiones"};
 const O=[["skin","Piel",["#f3c7a5","#e0a57c","#a9713f","#5f3b22"]],["hair","Pelo",["#3d2517","#15120f","#b98a4a","#8c3a1c"]],["shirt","Remera",["#ff3b2f","#2b62d9","#1f9d63","#ffffff"]]];
 const hex=n=>"#"+n.toString(16).padStart(6,"0");let f,k="jj";
@@ -26,8 +27,11 @@ function pick(x){k=x;$("name").textContent=N[x];document.querySelectorAll(".tab"
 for(const x in N){const b=document.createElement("button");b.className="tab";b.dataset.k=x;b.textContent=N[x];b.onclick=()=>pick(x);$("tabs").append(b)}
 for(const [id,t,cs] of O){const s=document.createElement("span");s.textContent=t;const r=document.createElement("div");r.className="row";r.style.justifyContent="flex-start";
  cs.forEach((c,i)=>{const b=document.createElement("button");b.className="sw";b.style.background=c;b.setAttribute("aria-label",t+" "+(i+1));b.setAttribute("aria-pressed",c===hex(Fig3D.COLORS[id]));b.onclick=()=>{f&&f.color(id,c);r.querySelectorAll(".sw").forEach(q=>q.setAttribute("aria-pressed",q===b))};r.append(b)});$("opts").append(s,r)}
+{const s=document.createElement("span");s.textContent="Peinado";const r=document.createElement("div");r.className="row";r.style.justifyContent="flex-start";
+ for(const [id,t] of [["corto","Corto"],["costado","Al costado"],["rulos","Rulos"],["rapado","Rapado"]]){const b=document.createElement("button");b.className="pk";b.textContent=t;b.setAttribute("aria-pressed",id==="corto");b.onclick=()=>{f&&f.hair(id);r.querySelectorAll(".pk").forEach(q=>q.setAttribute("aria-pressed",q===b))};r.append(b)}$("opts").prepend(s,r)}
+$("zoom").onclick=()=>{const v=$("zoom").getAttribute("aria-pressed")!=="true";$("zoom").setAttribute("aria-pressed",v);f&&f.close(v)};
 pick(k);
-Fig3D.makeFigure($("c"),"male.bin?v=1").then(F=>{f=F;$("msg").remove();f.set(k);let n=0,t0=performance.now();
+Fig3D.makeFigure($("c"),"male.bin?v=2").then(F=>{f=F;$("msg").remove();f.set(k);let n=0,t0=performance.now();
  const loop=now=>{f.render(f.phase(now));n++;if(now-t0>2000){$("fps").textContent="Fluidez: "+Math.round(n*1000/(now-t0))+" cuadros por segundo";n=0;t0=now}requestAnimationFrame(loop)};requestAnimationFrame(loop)}).catch(e=>{$("msg").textContent="No se pudo mostrar el 3D: "+e.message});
 let x0=null;const c=$("c");c.onpointerdown=e=>{x0=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(x0!==null&&f){f.spin((x0-e.clientX)*.6);x0=e.clientX}};c.onpointerup=c.onpointercancel=()=>x0=null;
 </script></body></html>

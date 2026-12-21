@@ -153,16 +153,83 @@ def sub(P,WW,T):
         x,y,z=md(a,b),md(b,d),md(d,a);o+=[[a,x,z],[x,b,y],[z,y,d],[x,y,z]]
     return np.array(P),np.array(WW),o
 # pelo
-hd=B.index('head');hv=lambda P:P[:,1]-(7.62+(P[:,2]+.55)*.62)-.10*np.cos(P[:,0]*9)*np.clip(P[:,2],0,1)
-sm=smooth(V,bf,(V[:,1]>7.2)&(w[:,hd]>.5)&(np.abs(V[:,0])>.0)&(hv(V)>-.5),25);sn=normals(sm,bf)
-hvv=hv(V);th=np.clip(hvv/.55,0,1);th=th*th*(3-2*th)
-top=np.clip((V[:,1]-8.3)/.9,0,1);fr=np.clip((V[:,2]-.6)/.8,0,1)
-P=V+(sm-V)*th[:,None]+sn*(1-.65*np.exp(-((V[:,2]-.45)/.5)**2)*np.clip((8.9-V[:,1])/.4,0,1))[:,None]*(.03+th*(.24+.22*top+.34*top*fr))[:,None]
-ok=(w[:,hd]>.5)&(V[:,1]>7.2)
-T=[t for t in BT if all(ok[i] for i in t)]
-P=smooth(P,[bf[i] for i in range(len(bf)) if all(ok[j] for j in bf[i])],ok&(hvv>.3),4)
-P,Wx,T=sub(P,np.c_[w,hvv],T);Wh=Wx[:,:-1];hvv=Wx[:,-1]
-P2,W2,T=clip(P,Wh,T,hvv);put('hair',P2,W2,T)
+hd=B.index('head')
+from scipy.spatial import cKDTree
+sm=smooth(V,bf,(V[:,1]>7.2)&(w[:,hd]>.5),4);sn=normals(sm,bf)
+ear=np.exp(-((V[:,2]-.35)/.35)**2)*np.clip((8.75-V[:,1])/.3,0,1)*(np.abs(V[:,0])>.55)
+def hv(P):
+    side=np.clip((np.abs(P[:,0])-.45)/.2,0,1)
+    return P[:,1]-(7.62+(P[:,2]+.55)*.62)-.08*np.cos(P[:,0]*9)*np.clip(P[:,2],0,1)+.42*side*np.exp(-((P[:,2]-.72)/.17)**2)
+ok=(w[:,hd]>.5)&(V[:,1]>7.2);bfh=[f for f in bf if all(ok[j] for j in f)]
+hvv=hv(V)-.28*ear;Th=tri(bfh);WH=np.zeros((1,len(B)));WH[0,hd]=1
+def cap(off):  # base pegada a la cabeza
+    th=np.clip(hvv/.45,0,1);th=th*th*(3-2*th)
+    topw=np.clip((V[:,1]-8.35)/.6,0,1)
+    P=V+(sm-V)*(th*(1-ear))[:,None]+sn*((.025+th*(off[0]+(off[1]-off[0])*topw))*(1-.75*ear))[:,None]
+    P,Wx,T=sub(P,np.c_[w,hvv],Th);P,W2,T=clip(P,Wx[:,:-1],T,Wx[:,-1]);u,inv=np.unique(np.array(T),return_inverse=True)
+    return P[u],inv.reshape(-1,3)
+sc=np.where(ok&(hvv>-.3)&(ear<.3))[0];kd=cKDTree(sm[sc])
+def surf(p):
+    d,i=kd.query(p,8);k=1/(d+.05)**2;k/=k.sum();n=k@sn[sc[i]];n/=np.linalg.norm(n);q=k@sm[sc[i]]
+    return p-n*((p-q)@n),n
+def roots(n,cond,seed,mind):
+    r=np.random.default_rng(seed);fa=np.array([t for t in Th if min(hvv[t])>0.02]);A=np.linalg.norm(np.cross(sm[fa[:,1]]-sm[fa[:,0]],sm[fa[:,2]]-sm[fa[:,0]]),axis=1);o=[]
+    for f in r.choice(len(fa),40*n,p=A/A.sum()):
+        a,b_=r.random(2)
+        if a+b_>1:a,b_=1-a,1-b_
+        p=sm[fa[f][0]]*(1-a-b_)+sm[fa[f][1]]*a+sm[fa[f][2]]*b_
+        if cond(p) and all(np.linalg.norm(p-q)>mind for q in o):o.append(p)
+        if len(o)>=n:break
+    return o
+def lock(p,flow,L,wd,lift,seg=6,thick=.55):  # un mechón que se afina en la punta
+    L=L*np.clip((p[1]-8.5)/.45,.4,1);P=[];T=[];q,n=surf(p);NS=6
+    for k in range(seg+1):
+        s_=k/seg;f=flow(q,n);f=f-n*(f@n);f/=np.linalg.norm(f)+1e-9;x=np.cross(n,f)
+        c=q+n*lift(s_);r=wd*(np.sin(np.pi*(.22+.78*s_))**.8 if s_<1 else .02)
+        for a in range(NS):
+            an=2*np.pi*a/NS;P.append(c+x*np.cos(an)*r+n*np.sin(an)*r*thick)
+        if k<seg:q,n=surf(q+f*L/seg)
+    for k in range(seg):
+        for a in range(NS):
+            i0=k*NS+a;i1=k*NS+(a+1)%NS;T+=[[i0,i0+NS,i1],[i1,i0+NS,i1+NS]]
+    return np.array(P),np.array(T)
+def style(name,items):
+    P=[];T=[];o=0
+    for p,t in items:P.append(p);T.append(t+o);o+=len(p)
+    P=np.vstack(P);put('hair_'+name,P,np.repeat(WH,len(P),0),np.vstack(T))
+rg=np.random.default_rng(5)
+U=lambda a,b_:rg.uniform(a,b_)
+isT=lambda p:p[1]>8.78-.1*max(0,-p[2]) and abs(p[0])<.72
+# 1) corto con mechones hacia adelante y un poco parado al frente
+it=[cap((.07,.16))]
+for p in roots(120,isT,1,.155):
+    j=U(-.45,.45);fr=np.clip((p[2]-.7)/.6,0,1);up=.16+.10*U(0,1)
+    it.append(lock(p,lambda q,n,j=j,fr=fr:np.array([j*(1-.5*fr)+.10,.15,1.-.45*fr]),U(.42,.6)*(1-.42*fr),U(.105,.14),lambda s,up=up,fr=fr:up*(.7+.5*s)+fr*.24*s**1.3))
+style('corto',it)
+# 2) peinado al costado, con raya
+it=[cap((.08,.17))];px=.42
+for p in roots(150,lambda p:p[1]>8.72,2,.13):
+    sd=-1 if p[0]<px else 1;fr=np.clip((p[2]-.6)/.6,0,1)
+    it.append(lock(p,lambda q,n,sd=sd,j=U(-.15,.15),fr=fr:np.array([sd*1.,.3,-.6+j+.15*fr]),U(.5,.68) if sd<0 else .3,U(.11,.15),lambda s,u=U(.15,.2),fr=fr,sd=sd:u+(.20*fr+.08)*np.sin(np.pi*min(1,s*1.0))*(sd<0)))
+style('costado',it)
+# 3) rulos
+it=[cap((.10,.16))]
+def curl(p,r):
+    q,n=surf(p);a=np.cross(n,[0,1,.3]);a/=np.linalg.norm(a);b_=np.cross(n,a);P=[];T=[];N1,N2=8,5;ph=U(0,6.28);tl=n+a*U(-.6,.6)+b_*U(-.6,.6);tl/=np.linalg.norm(tl);a=np.cross(tl,b_);a/=np.linalg.norm(a);b2=np.cross(tl,a);c=q+n*(r*.75+.05)
+    for i in range(N1):
+        t=2*np.pi*i/N1+ph;d=a*np.cos(t)+b2*np.sin(t)
+        for k in range(N2):
+            u=2*np.pi*k/N2;P.append(c+d*(r*.62+r*.5*np.cos(u))+tl*r*.5*np.sin(u))
+    for i in range(N1):
+        for k in range(N2):
+            A,B_,C,D_=i*N2+k,((i+1)%N1)*N2+k,i*N2+(k+1)%N2,((i+1)%N1)*N2+(k+1)%N2;T+=[[A,B_,C],[C,B_,D_]]
+    T=np.array(T);P=np.array(P);v=P[T[0]];nn=np.cross(v[1]-v[0],v[2]-v[0]);
+    if nn@(v.mean(0)-(c+(lambda e:e-tl*(e@tl))(v.mean(0)-c)/max(1e-6,np.linalg.norm(v.mean(0)-c))*r*.62))<0:T=T[:,::-1]
+    return P,T
+for p in roots(135,lambda p:p[1]>8.52,3,.165):it.append(curl(p,U(.15,.20)))
+style('rulos',it)
+# 4) rapado
+style('rapado',[cap((.03,.05))])
 # ojos
 for s in 'lr':
     f=F[f'helper-{s}-eye'];put('eye'+s,V,w,tri(f))
