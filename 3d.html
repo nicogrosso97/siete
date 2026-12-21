@@ -19,7 +19,7 @@ button:focus-visible{outline:3px solid #2b62d9}
 <div class="stage"><canvas id="c" role="img" aria-label="Personaje 3D haciendo el ejercicio"></canvas><div id="msg">Cargando personaje…</div></div>
 <p>Deslizá el dedo sobre el personaje para girarlo.</p>
 <button class="pk" id="zoom" aria-pressed="false">Ver la cara de cerca</button><div class="row" id="tabs"></div><div class="opt" id="opts"></div><p id="fps"></p>
-<script src="fig3d.js?v=2"></script><script>
+<script src="fig3d.js?v=3"></script><script>
 const $=i=>document.getElementById(i),N={jj:"Saltos de tijera",squat:"Sentadillas",push:"Flexiones"};
 const O=[["skin","Piel",["#f3c7a5","#e0a57c","#a9713f","#5f3b22"]],["hair","Pelo",["#3d2517","#15120f","#b98a4a","#8c3a1c"]],["shirt","Remera",["#ff3b2f","#2b62d9","#1f9d63","#ffffff"]]];
 const hex=n=>"#"+n.toString(16).padStart(6,"0");let f,k="jj";
@@ -31,7 +31,7 @@ for(const [id,t,cs] of O){const s=document.createElement("span");s.textContent=t
  for(const [id,t] of [["corto","Corto"],["costado","Al costado"],["rulos","Rulos"],["rapado","Rapado"]]){const b=document.createElement("button");b.className="pk";b.textContent=t;b.setAttribute("aria-pressed",id==="corto");b.onclick=()=>{f&&f.hair(id);r.querySelectorAll(".pk").forEach(q=>q.setAttribute("aria-pressed",q===b))};r.append(b)}$("opts").prepend(s,r)}
 $("zoom").onclick=()=>{const v=$("zoom").getAttribute("aria-pressed")!=="true";$("zoom").setAttribute("aria-pressed",v);f&&f.close(v)};
 pick(k);
-Fig3D.makeFigure($("c"),"male.bin?v=2").then(F=>{f=F;$("msg").remove();f.set(k);let n=0,t0=performance.now();
+Fig3D.makeFigure($("c"),"male.bin?v=3").then(F=>{f=F;$("msg").remove();f.set(k);let n=0,t0=performance.now();
  const loop=now=>{f.render(f.phase(now));n++;if(now-t0>2000){$("fps").textContent="Fluidez: "+Math.round(n*1000/(now-t0))+" cuadros por segundo";n=0;t0=now}requestAnimationFrame(loop)};requestAnimationFrame(loop)}).catch(e=>{$("msg").textContent="No se pudo mostrar el 3D: "+e.message});
 let x0=null;const c=$("c");c.onpointerdown=e=>{x0=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(x0!==null&&f){f.spin((x0-e.clientX)*.6);x0=e.clientX}};c.onpointerup=c.onpointercancel=()=>x0=null;
 </script></body></html>

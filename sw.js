@@ -1,8 +1,8 @@
 // Guarda la app en el celular para que funcione sin internet.
 // La página se busca primero en internet (así las versiones nuevas llegan enseguida)
 // y, si no hay conexión, se usa la copia guardada.
-const CACHE = "siete-v14";
-const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
+const CACHE = "siete-v15";
+const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "fig3d.js?v=3", "male.bin?v=3"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

@@ -97,6 +97,14 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
   <h2 class="sec">Ajustes</h2>
   <div class="set" id="settings"></div>
   <style>
+  .pj .row{align-items:center}.pjv{position:relative;width:min(100%,300px);aspect-ratio:1;margin:12px auto 4px;border-radius:50%;background:#fff;overflow:hidden}
+  .pjo{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .pjo .sc{width:44px;height:44px;border-radius:50%;border:4px solid var(--card);outline:2px solid var(--line)}.pjo .sc.on{outline:3px solid var(--red)}
+  .pjo .hp{padding:0 14px;border-radius:22px;background:var(--bg);font-weight:600}.pjo .hp.on{background:var(--red);color:#fff}
+  </style>
+  <div class="set pj" id="pj"><div class="row"><label for="t_3d"><b>Personaje 3D</b></label><input type="checkbox" class="sw" id="t_3d"></div>
+  <div id="pjB"><div class="pjv"><div class="c3" id="pj3"></div></div><p class="remmsg" id="pjM" style="text-align:center">Deslizá el dedo hacia los costados para girarlo.</p><div id="pjO"></div></div></div>
+  <style>
   .rem{background:var(--card);border-radius:18px;padding:16px;margin-top:12px}
   .rem h3{font-size:22px;font-weight:800}
   .rem p{margin:4px 0 12px;color:var(--mute);font-size:14px}
@@ -183,6 +191,8 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
 .disc{position:absolute;inset:7.5%;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.12)}
 #run.prep .disc{background:var(--card)}
 .disc .fig{width:86%;margin:0;background:none}
+.c3{position:absolute;inset:0}.c3 canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#run.prep .disc{background:#fff}
 .sec{grid-area:sec;text-align:center;font:800 clamp(54px,15vw,84px)/1 "Barlow Condensed",sans-serif;margin:2px 0}
 .tip{grid-area:tip;text-align:center;opacity:.9;max-width:520px;margin:4px auto 0;min-height:2.6em;font-size:15px;line-height:1.35}
 .fig{display:block;width:100%;aspect-ratio:120/118;background:#fff;border-radius:14px}
@@ -206,7 +216,7 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
     <div class="dots" id="dots"></div>
     <div class="phase" id="phase"></div>
     <h2 class="ex" id="ex"></h2>
-    <div class="stage"><svg class="ringS" viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="95"/><circle class="fg" id="fg" cx="100" cy="100" r="95"/></svg><div class="disc"><svg class="fig" id="fig" viewBox="0 -8 120 118" aria-hidden="true"></svg></div></div>
+    <div class="stage"><svg class="ringS" viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="95"/><circle class="fg" id="fg" cx="100" cy="100" r="95"/></svg><div class="disc"><svg class="fig" id="fig" viewBox="0 -8 120 118" aria-hidden="true"></svg><div class="c3" id="run3" hidden></div></div></div>
     <div class="sec" id="sec"></div>
     <p class="tip" id="tip"></p>
     <p class="next" id="next"></p>
@@ -362,7 +372,7 @@ $("settings").addEventListener("change",e=>{if(e.target.dataset.t==="mix"){S.mix
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="14";
+const VERSION="15";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -429,7 +439,7 @@ function enter(i,talk=true){
   $("phase").textContent=p.t==="prep"?"Preparate":p.t==="rest"?"Descanso":"¡Vamos!";
   $("ex").textContent=cur?EX[cur.e][0]:"";
   $("tip").textContent=cur?EX[cur.e][1]:"";
-  $("fig").dataset.k=cur?cur.e:"rest";
+  $("fig").dataset.k=cur?cur.e:"rest";use3D(cur?cur.e:null);
   $("next").textContent=p.t==="work"?(nw?"Después: "+EX[nw.e][0]:"Último ejercicio"):"";
   const works=plan.filter(x=>x.t==="work"),wi=plan.slice(0,i+1).filter(x=>x.t==="work").length;
   $("count").textContent=(p.t==="work"?wi:Math.min(wi+1,works.length))+" / "+works.length;
@@ -581,6 +591,43 @@ function animate(now){
   requestAnimationFrame(animate);
 }
 requestAnimationFrame(animate);
+
+// ---- Personaje 3D: un solo dibujo que se muda entre la vista previa y el entrenamiento
+const PJ=Object.assign({on:true,hair:"corto",skin:"#e0a57c",hairC:"#3d2517",shirt:"#ff3b2f"},load("pj",{}));
+let F3=null,f3state="",f3key="",canvas3=null,vis3=true,t3=0,last3=0;
+const PJO=[["skin","Piel",["#f3c7a5","#e0a57c","#a9713f","#5f3b22"]],["hairC","Color de pelo",["#3d2517","#15120f","#b98a4a","#8c3a1c"]],["shirt","Remera",["#ff3b2f","#2b62d9","#1f9d63","#ffffff"]]];
+const HAIRS=[["corto","Corto"],["costado","Al costado"],["rulos","Rulos"],["rapado","Rapado"]];
+function dress3(){if(!F3)return;F3.color("skin",PJ.skin);F3.color("hair",PJ.hairC);F3.color("shirt",PJ.shirt);F3.hair(PJ.hair)}
+function renderPJ(){
+  $("t_3d").checked=PJ.on;$("pjB").hidden=!PJ.on;
+  $("pjO").innerHTML=`<div class="row"><span>Peinado</span><div class="pjo">${HAIRS.map(([i,n])=>`<button class="hp${PJ.hair===i?" on":""}" data-h="${i}" aria-pressed="${PJ.hair===i}">${n}</button>`).join("")}</div></div>`+PJO.map(([k,n,cs])=>`<div class="row"><span>${n}</span><div class="pjo">${cs.map((c,i)=>`<button class="sc${PJ[k]===c?" on":""}" data-p="${k}" data-c="${c}" style="background:${c}" aria-label="${n} ${i+1}" aria-pressed="${PJ[k]===c}"></button>`).join("")}</div></div>`).join("");
+}
+$("pjO").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.h)PJ.hair=b.dataset.h;else PJ[b.dataset.p]=b.dataset.c;save("pj",PJ);renderPJ();dress3()});
+$("t_3d").addEventListener("change",e=>{PJ.on=e.target.checked;save("pj",PJ);renderPJ();if(PJ.on)load3D()});
+function load3D(){
+  if(f3state==="cargando"||F3||!PJ.on)return;f3state="cargando";
+  const s=document.createElement("script");s.src="fig3d.js?v=3";
+  const fail=e=>{f3state="error";s.remove();$("pjM").textContent="No se pudo cargar el personaje 3D. La app sigue con el muñeco de siempre."};
+  s.onerror=fail;
+  s.onload=()=>{canvas3=document.createElement("canvas");canvas3.setAttribute("aria-hidden","true");
+    canvas3.addEventListener("webglcontextlost",e=>{e.preventDefault();vis3=false;use3D(null)});canvas3.addEventListener("webglcontextrestored",()=>{vis3=true;if(!$("run").hidden)use3D($("fig").dataset.k)});
+    let x0=null;canvas3.onpointerdown=e=>{x0=e.clientX;canvas3.setPointerCapture(e.pointerId)};canvas3.onpointermove=e=>{if(x0!==null&&F3){F3.spin((x0-e.clientX)*.6);x0=e.clientX}};canvas3.onpointerup=canvas3.onpointercancel=()=>x0=null;
+    Fig3D.makeFigure(canvas3,"male.bin?v=3").then(f=>{F3=f;f3state="listo";dress3();if(!$("run").hidden)use3D($("fig").dataset.k)}).catch(fail)};
+  document.head.append(s);
+}
+function use3D(k){ // si el ejercicio todavía no está en 3D, queda el muñeco de siempre
+  const ok=!!(PJ.on&&F3&&vis3&&k&&Fig3D.has(k));$("run3").hidden=!ok;$("fig").style.display=ok?"none":"";
+  if(ok){if(canvas3.parentNode!==$("run3"))$("run3").append(canvas3);if(f3key!==k){f3key=k;F3.set(k);t3=0}}
+}
+function loop3(now){
+  requestAnimationFrame(loop3);const dt=Math.min(100,now-last3);last3=now;if(!F3||!vis3||!PJ.on)return;
+  if(!$("run").hidden){if($("run3").hidden)return;if(!paused)t3+=dt;F3.render(still?.5:F3.phase(t3));return}
+  if($("pjB").hidden||$("pj3").offsetParent===null)return;
+  const r=$("pj3").getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+  if(canvas3.parentNode!==$("pj3")){$("pj3").append(canvas3);f3key="squat";F3.set("squat");t3=0}
+  t3+=dt;F3.render(still?0:F3.phase(t3));
+}
+renderPJ();load3D();requestAnimationFrame(loop3);
 
 // ---- Calendario de días entrenados
 let calM=new Date();calM.setDate(1);
