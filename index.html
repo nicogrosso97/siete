@@ -439,7 +439,7 @@ $("settings").addEventListener("change",e=>{if(e.target.dataset.t==="mix"){S.mix
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="22";
+const VERSION="23";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -734,7 +734,7 @@ function load3D(){
   if(f3state==="cargando"||F3||!PJ.on)return;f3state="cargando";$("pjM").textContent="Cargando personaje…";
   const fail=()=>{f3state="error";$("pjM").textContent="No se pudo cargar el personaje 3D. La app sigue con el muñeco de siempre."};
   if(window.Fig3D)return make3D(fail);
-  const s=document.createElement("script");s.src="fig3d.js?v=8";s.onerror=()=>{s.remove();fail()};s.onload=()=>make3D(fail);document.head.append(s);
+  const s=document.createElement("script");s.src="fig3d.js?v=9";s.onerror=()=>{s.remove();fail()};s.onload=()=>make3D(fail);document.head.append(s);
 }
 function make3D(fail){
   const cv=document.createElement("canvas"),sex=PJ.sex;cv.setAttribute("aria-hidden","true");let x0=null;
@@ -760,7 +760,7 @@ function loop3(now){
 renderPJ();load3D();requestAnimationFrame(loop3);
 
 // ---- Coach en 3D: saluda al empezar, arenga a la mitad y cierra el entrenamiento. Los ejercicios los muestra siempre el muñeco.
-const COACH3={sargento:{bin:"sargento.bin?v=1"}};
+const COACH3={sargento:{bin:"sargento.bin?v=2"}};
 let CF=null,cfId="",cfCv=null,cfBusy="",cT=0,cG="",cOnce=0,cLast=0,cUntil=0;
 const hasC=()=>PJ.on&&CF&&cfId===coach().id;
 function loadC(){const id=coach().id,m=COACH3[id];if(!PJ.on||!m||cfId===id||cfBusy===id)return;
@@ -775,12 +775,12 @@ function coachMoment(p){ // cuánto se queda en pantalla antes de dejarle el lug
   let s=0;if(hasC()){if(p.t==="prep"&&idx===0){s=Math.min(6,p.s-3);gest("hola")}else if(isMid(idx)){s=Math.max(3,Math.min(6,p.s-4));gest("mitad")}}
   cUntil=s?dur-s:Infinity;placeC(s?$("runC"):null)}
 function placeC(el){const on=el===$("runC");$("runC").hidden=!on;$("run3").style.opacity=on?"0":"";$("fig").style.opacity=on?"0":"";if(el&&cfCv&&cfCv.parentNode!==el)el.append(cfCv)}
-function doneCoach(n){const ok=hasC();$("doneC").hidden=!ok;if(ok){$("doneC").append(cfCv);CF.spin(0);gest(n>0?"medalla":n<0?"idle":"fin")}}
+function doneCoach(n){const ok=hasC();$("doneC").hidden=!ok;if(ok){$("doneC").append(cfCv);CF.spin(0);gest(n>0?"medalla":"fin")}}
 function loopC(now){requestAnimationFrame(loopC);const dt=Math.min(100,now-cLast);cLast=now;if(!hasC())return;
   const run=!$("run").hidden,dn=!$("done").hidden;let el=null;
   if(run){if($("runC").hidden)return;if(left<=cUntil){placeC(null);return}el=$("runC")}else if(dn)el=$("doneC");else{el=$("ch3");if(!el||$("home").hidden)return;const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return}
   if(cfCv.parentNode!==el)el.append(cfCv);
-  if(!(run&&paused))cT+=dt;if(!run&&!dn&&cG!=="hola"&&cG!=="idle")gest("idle");if(cOnce&&cT>cOnce)gest("idle");
+  if(!(run&&paused))cT+=dt;if(!run&&!dn&&cG!=="hola"&&cG!=="idle")gest("idle");if(cOnce&&cT>cOnce)gest("idle");if(dn&&cG==="medalla"&&cT>6000)gest("fin");
   const talking=!voiceEl.paused&&!voiceEl.ended&&voiceEl.currentTime>.02,q=now/1000;CF.talk(talking?1.5+7.5*Math.abs(Math.sin(q*11)*Math.sin(q*6.3+1)):0);
   if(run||dn)CF.shot(1.24,3.45);else CF.shot(0,0);
   CF.render(still?.5:CF.phase(cT))}

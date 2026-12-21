@@ -13,6 +13,17 @@ rp("m=.30 if FEM else .55","m=CFG['musc']")
 rp("tgt('mouth-corner-puller',.55,'expression/units/caucasian/')","ag=CFG['age']\nfor n_,s_ in(('caucasian-male-young',-ag),('caucasian-male-old',ag),('universal-male-young-averagemuscle-averageweight',-ag*(1-m)),('universal-male-young-maxmuscle-averageweight',-ag*m),('universal-male-old-averagemuscle-averageweight',ag*(1-m)),('universal-male-old-maxmuscle-averageweight',ag*m)):tgt(n_,s_)\ntgt('mouth-corner-puller',.12,'expression/units/caucasian/')")
 A,E_=src.split('# --- exportar')
 exec(A)
+# juntar los dedos (saludo, palmas)
+for s in 'LR':
+    kn={f:bh(f'finger{f}-1.{s}') for f in(2,3,4,5)};tp={f:bt(f'finger{f}-3.{s}') for f in(2,3,4,5)}
+    nr=np.cross(kn[2]-kn[5],(tp[3]+tp[4])/2-(kn[3]+kn[4])/2);nr/=np.linalg.norm(nr);fl=lambda v:v-nr*(v@nr)
+    m_=fl(tp[3]-kn[3])/np.linalg.norm(fl(tp[3]-kn[3]))+fl(tp[4]-kn[4])/np.linalg.norm(fl(tp[4]-kn[4]));m_/=np.linalg.norm(m_)
+    for f in(2,3,4,5):
+        d=fl(tp[f]-kn[f]);d/=np.linalg.norm(d);an=np.arctan2(np.cross(d,m_)@nr,d@m_)*.92
+        wf=np.zeros(len(V))
+        for k_ in(1,2,3):
+            for v_,x_ in W[f'finger{f}-{k_}.{s}']:wf[v_]+=x_
+        q=V-kn[f];a_=an*np.clip(wf,0,1)[:,None];ro=q*np.cos(a_)+np.cross(nr,q)*np.sin(a_)+nr*(q@nr)[:,None]*(1-np.cos(a_));I_=wf>0;V[I_]=(kn[f]+ro)[I_]
 keep={k:parts[k] for k in('eyel','eyer')};parts.clear();COL={};BIAS={};PAT={}
 hf=open('hair_f.py').read();exec(hf[:hf.index("def back(")])
 def part(name,P,WW,T,col,bias=.0,pat=None):
@@ -98,34 +109,42 @@ for sg in(-1,1):
         st.append(path(pts,.062,lambda c:[0,.2,1],.75,NS=6,tip=.25,root=.55))
 rigid('mustache',st,'head','#4a3a2c',.012)
 mp_,mt_=ball(np.array([0,0,0]),1.,12);rigid('mouth',[(mp_*[.25,.085,.13]+[0,7.485,1.345],mt_)],'head','#2c0f0d')
-# boina ladeada
-N=36;rings=[];C0=np.array([0,0,.42]);tilt=lambda f:8.83+.10*np.cos(f)-.03*np.sin(f)
-for lv in range(9):
+# boina de tela: ajustada en la frente, parada del lado del escudo y caída hacia la derecha
+N=56;C0=np.array([0,0,.42]);tilt=lambda f:8.74+.07*np.cos(f)+.05*np.sin(f);FA=2*np.pi*np.arange(N)/N
+top=max(V[i,1] for i in np.unique(np.array(BT)) if abs(V[i,0])<.1);apex=np.array([-.10,top,.30])
+def ring(y,off):
     R_=[]
-    for k in range(N):
-        f=2*np.pi*k/N;e=np.array([np.sin(f),0,np.cos(f)]);b0=C0+e*[.78,1,.98];b0[1]=tilt(f)
-        s,n=surf(b0);s=s+n*.07;s[1]=tilt(f)
-        rt_=max(0,-np.sin(f))  # cae hacia la derecha del personaje
-        if lv==0:q=s-[0,.02,0]
-        elif lv==1:q=s+e*.05+[0,.02,0]
-        elif lv==2:q=s+e*.05+[0,.16,0]
-        else:
-            u=(lv-2)/6;rr=np.array([1.02,1,1.0]);ex=e*(np.sin(np.pi*min(1,u*1.0+.0)*.62+.35)*0+[0,.20,.27,.18,-.10,-.45,-.98][lv-2]) 
-            hgt=[.16,.23,.34,.46,.55,.60,.61][lv-2]
-            q=s+ex*[.8,1,.98]+[0,hgt,0]
-            q=q+np.array([-.42*rt_*np.sin(np.pi*u),-.42*rt_*np.sin(np.pi*min(1,u*1.15)),0]) 
-            q=q+np.array([-.10*u,0,-.05*u])
-        R_.append(q)
-    rings.append(R_)
+    for f in FA:
+        e=np.array([np.sin(f),0,np.cos(f)]);b0=C0+e*[.78,1,.98];b0[1]=y(f);s,n=surf(b0);h=n*[1,0,1];h/=np.linalg.norm(h);s=s+h*off;s[1]=y(f);R_.append(s)
+    return np.array(R_)
 def tube(rs):
     P=np.array(rs).reshape(-1,3);T=[]
     for a in range(len(rs)-1):
         for k in range(N):
             i0=a*N+k;i1=a*N+(k+1)%N;T+=[[i0,i1,i0+N],[i1,i1+N,i0+N]]
     return P,np.array(T)
-last=np.array(rings[-1]);rings.append([list(last.mean(0)+[0,.01,0])]*N)
-rigid('band',[tube(rings[:3])],'head','#17180f',.03);rigid('beret',[tube(rings[2:])],'head','#7d1f22',.03)
-i=np.array(rings[3][3]);rigid('badge',[ball(np.array(rings[2][3])+[.02,.12,.06],.105,10)],'head','#e3bf55',.036)
+bd=[ring(lambda f:tilt(f)-.02,.05),ring(lambda f:tilt(f),.085),ring(lambda f:tilt(f)+.10,.09),ring(lambda f:tilt(f)+.125,.07)]
+base=ring(lambda f:tilt(f)+.10,.075);M_=18;R=[base]
+ang_=(FA+np.pi)%(2*np.pi)-np.pi
+rt=np.clip(.5-.5*np.sin(FA+.25),0,1)**1.7;lf=np.exp(-((ang_-.55)/.75)**2)  # derecha del personaje / frente izquierdo (escudo)
+for a in range(1,M_+1):
+    u=a/M_;L_=[]
+    for k,f in enumerate(FA):
+        e=np.array([np.sin(f),0,np.cos(f)]);p=base[k]*(1-u)+apex*u;p[1]+=.30*np.sin(np.pi*u)**1.0*.5;s,n=surf(p)
+        pf=.09+.15*np.sin(np.pi*min(1,u*1.05))**.8+.13*lf[k]*np.sin(np.pi*min(1,u*2.1))+.012*np.sin(5*f+1)*np.sin(np.pi*u)
+        q=s+n*pf;ov=rt[k]*np.sin(np.pi*min(1,u/.72))**1.15;q=q+e*.25*ov+np.array([0,-.33*ov,0]);L_.append(q)
+    R.append(np.array(L_))
+R=np.array(R)
+for _ in range(5):  # suavizar como tela
+    Q_=R.copy();Q_[1:-1]=.5*R[1:-1]+.125*(R[2:]+R[:-2]+np.roll(R[1:-1],1,1)+np.roll(R[1:-1],-1,1));Q_[-1]=R[-2].mean(0)*.5+R[-1].mean(0)*.5;R=Q_
+rigid('band',[tube(bd)],'head','#1b1a17',.026);rigid('beret',[tube(R)],'head','#6e1a20',.03)
+k=int(round(.42/(2*np.pi)*N));p0=R[3][k];nn=np.cross(R[3][(k+1)%N]-R[3][k-1],R[5][k]-R[1][k]);nn/=np.linalg.norm(nn);nn=nn if nn[2]>0 else -nn
+ux=np.cross([0,1,0],nn);ux/=np.linalg.norm(ux);uy=np.cross(nn,ux);sh=[(0,.13),(.10,.10),(.10,-.02),(0,-.13),(-.10,-.02),(-.10,.10)]
+def plate(sc,o,c):
+    P=[p0+nn*o];P+=[p0+nn*(o-.012)+ux*x*sc+uy*y*sc for x,y in sh];T=[[0,1+(i+1)%6,1+i] for i in range(6)];P=np.array(P);v=P[T[0]]
+    if np.cross(v[1]-v[0],v[2]-v[0])@nn<0:T=[t[::-1] for t in T]
+    return P,np.array(T)
+rigid('badge',[plate(1.05,.034,0)],'head','#d9b24a',.037);rigid('badge2',[plate(.62,.046,0)],'head','#27324d',.040)
 # exportar
 NAMEOUT=NAME;SEX=NAME
 E_=E_.replace("'parts':[]}","'parts':[],'colors':COL,'bias':BIAS,'pat':PAT}",1)

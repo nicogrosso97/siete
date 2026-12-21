@@ -152,7 +152,7 @@ Object.assign(MOVES,{
  sargento_idle:{s:4,dist:4.75,y:.95,view:[14,4],pose:t=>std({spine:[-2-1.5*t,0,0],neck:[1,0,0],...arms(atBack)})},
  sargento_hola:{s:3.4,cyc:true,once:.5,dist:4.75,y:.95,view:[14,4],pose:p=>{const e=ss(.10,.24,p)*(1-ss(.74,.90,p));return std({...feet(x=>F(.07*x,.12,16)),spine:[-3-2*e,0,0],neck:[-1,0,0],armL:dnL,armR:lerpP(dnR,salR,e)})}},
  sargento_mitad:{s:1.5,cyc:true,dist:4.75,y:.95,view:[20,4],pose:p=>{const c=.5-.5*C(2*PI*p);return std({hip:[0,.945-.012*c,.03*c],hipR:[4+3*c,0,0],spine:[3+3*c,14,0],neck:[-4,-14,0],...feet(x=>F(.17*x,.12+(x<0?.10:0),14)),armL:onHip(1),armR:{ch:[-.25,mix(.22,.36,c),mix(.33,.38,c)],at:[0,0,0],e:1,pole:[-.5,-1,-.1],loc:1,fing:[.1,.75,.6],palm:[.9,-.2,.2],curl:mix(84,88,c)}})}},
- sargento_fin:{s:1.0,cyc:true,dist:4.75,y:.95,view:[14,4],pose:p=>{const c=.5-.5*C(2*PI*p);return std({spine:[2+2*c,0,0],neck:[-2+5*c,0,0],armL:{ch:[mix(.020,.10,c),.16,.30],at:[0,0,0],e:1,pole:[1,-.75,-.15],loc:1,fing:[0,.86,.5],palm:[-1,0,.1],curl:4},armR:{ch:[-mix(.020,.10,c),.16,.30],at:[0,0,0],e:1,pole:[-1,-.75,-.15],loc:1,fing:[0,.86,.5],palm:[1,0,.1],curl:4}})}},
+ sargento_fin:{s:7,cyc:true,dist:4.75,y:.95,view:[14,4],pose:p=>{const e=ss(.03,.11,p)*(1-ss(.80,.88,p)),n=ss(.40,.45,p)*(1-ss(.50,.56,p));return std({...feet(x=>F(.07*x,.12,16)),spine:[-3-2*e,0,0],neck:[-1+9*n,0,0],armL:dnL,armR:lerpP(dnR,salR,e)})}},
  sargento_medalla:{s:3.4,dist:4.75,y:.95,view:[12,4],prop:'medal',pose:t=>std({hipR:[3+3*t,0,0],spine:[2+3*t,0,0],neck:[-3+3*t,0,0],...arms(x=>({ch:[.085*x,.16,mix(.36,.43,t)],at:[0,0,0],e:1,pole:[.8*x,-1,-.2],loc:1,fing:[-.25*x,.10,1],palm:[-.55*x,.85,.1],curl:34}))})}
 });
 export const has=k=>!!MOVES[k];
