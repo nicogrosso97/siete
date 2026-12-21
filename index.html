@@ -101,6 +101,20 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
   <div class="list" id="routines"></div>
   <h2 class="sec">Tu calendario</h2>
   <div class="cal"><div class="calh"><button id="calP" aria-label="Mes anterior">‹</button><b id="calT"></b><button id="calN" aria-label="Mes siguiente">›</button></div><div class="grid" id="calG"></div><p class="calf" id="calF"></p></div>
+  <h2 class="sec">Logros</h2>
+  <style>
+  .recs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  .rec{background:var(--card);border-radius:16px;padding:12px 14px}.rec b{display:block;font:800 26px/1.1 "Barlow Condensed",sans-serif;overflow-wrap:anywhere}.rec span{color:var(--mute);font-size:14px}
+  .med{background:var(--card);border-radius:18px;padding:16px}
+  .nxt{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:6px}.nxt svg{width:64px;flex:none}.nxt div{flex:1}
+  .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--red);border-radius:4px}
+  .med h3{font-size:20px;font-weight:800;margin:14px 0 6px}
+  .mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px 6px}
+  .mg button{padding:6px 2px;border-radius:12px;font-size:13px;line-height:1.2;text-align:center}.mg svg{width:66px;display:block;margin:0 auto 4px}.mg .no{color:var(--mute)}
+  .mdet{text-align:center}.mdet svg{width:130px;margin:0 auto 8px;display:block}.mdet p{margin:6px 0;color:var(--mute)}
+  </style>
+  <div class="recs" id="recs"></div>
+  <div class="med" id="med"></div>
   <h2 class="sec">Ajustes</h2>
   <div class="set" id="settings"></div>
   <style>
@@ -174,6 +188,7 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
   <div class="pick" id="edP"></div>
   <div class="ebar"><button class="btn alt" id="edX">Cancelar</button><button class="btn alt" id="edD" hidden>Borrar</button><button class="btn" id="edS">Guardar</button></div>
 </section>
+<div class="dlg" id="mdlg" hidden><div class="mdet" role="dialog" aria-modal="true" aria-labelledby="mdT"><div id="mdS" style="padding:0;background:none"></div><h3 id="mdT"></h3><p id="mdP"></p><button class="btn" id="mdX">Cerrar</button></div></div>
 <div class="dlg" id="dlg" hidden><div><h3 id="dlgT"></h3><p id="dlgM"></p><div class="btns"><button class="btn alt" id="dlgN">Cancelar</button><button class="btn" id="dlgY">Borrar</button></div></div></div>
 
 <style>
@@ -236,10 +251,14 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
 <style>
 #done{min-height:100vh;display:grid;place-items:center;text-align:center;background:var(--red);color:#fff}
 #done h2{font-size:clamp(48px,12vw,84px);font-weight:800}
+.newm{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:18px auto 0;max-width:460px}
+.newm figure{margin:0;background:#fff;color:#1f0f0d;border-radius:20px;padding:14px 16px 12px;width:160px;animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}.newm svg{width:104px;display:block;margin:0 auto 6px}.newm b{display:block;font:800 21px/1.1 "Barlow Condensed",sans-serif}.newm small{font-size:14px;color:#6b4f49}
+@keyframes pop{from{transform:scale(.3) rotate(-14deg);opacity:0}}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden}.conf i{position:absolute;top:-20px;width:10px;height:16px;animation:fall linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(900deg)}}
 #done button{margin-top:24px;padding:0 32px;border-radius:30px;background:#fff;color:var(--red);font:800 22px "Barlow Condensed",sans-serif}
 </style>
 <section id="done" hidden>
-  <div class="wrap"><h2>¡Listo!</h2><p id="doneTxt" style="font-size:20px"></p><button id="back">Volver al inicio</button></div>
+  <div class="conf" id="conf" aria-hidden="true"></div><div class="wrap"><h2 id="doneH">¡Listo!</h2><p id="doneTxt" style="font-size:20px"></p><div id="newM" class="newm" aria-live="polite"></div><button id="back">Volver al inicio</button></div>
 </section>
 
 <script>
@@ -375,7 +394,7 @@ function renderHome(){
   $("exsT").textContent="En esta rutina ("+r.ex.length+")";
   $("exs").innerHTML=r.ex.map(k=>`<div class="ext">${thumb(k)}<b>${EX[k][0]}</b></div>`).join("");
   renderRoutines();
-  renderCal();
+  renderCal();renderMedals();
   const step=(k,l,min,max,st)=>`<div class="row"><span>${l}</span><div class="step"><button data-k="${k}" data-d="-${st}" aria-label="Menos">−</button><output>${tm[k]}${k==="rounds"?"":" s"}</output><button data-k="${k}" data-d="${st}" aria-label="Más">+</button></div></div>`;
   const tog=(k,l)=>`<div class="row"><label for="t_${k}">${l}</label><input type="checkbox" class="sw" id="t_${k}" data-t="${k}"${S[k]?" checked":""}></div>`;
   $("settings").innerHTML=`<p class="remmsg" style="margin:8px 0 0">${r.w?`Tiempos de <b>${esc(r.name)}</b>${S.t&&S.t[r.id]?` · <button id="tmR" class="lnk">Volver a los recomendados</button>`:" (recomendados)"}`:"Tiempos generales"}</p>`+step("work","Tiempo de ejercicio",10,90,5)+step("rest","Descanso",0,60,5)+step("rounds","Vueltas al circuito",1,5,1)+`<div class="row" style="display:block"><b>Tu coach</b><div class="coaches">${COACHES.map(c=>`<div class="coach${c.id===coach().id?" on":""}" data-co="${c.id}"><span><b>${c.name}</b><small>${c.desc}</small></span>${c.id==="phone"?"":`<button class="play" data-pv="${c.id}" aria-label="Escuchar a ${c.name}">▶</button>`}</div>`).join("")}</div></div>`+tog("voice","Voz que guía")+tog("beep","Pitidos de cuenta regresiva")+tog("mix","Escuchar junto con tu música (Spotify)")+`<p class="remmsg" style="margin:-4px 0 8px">En iPhone, con esta opción activada la app no suena si el celular está en modo silencio.</p>`+`<div class="row"><span>¿No escuchás nada?</span><button class="btn" id="testS" style="min-width:132px">Probar sonido</button></div><p class="remmsg" id="testM" aria-live="polite" style="margin:0 0 10px"></p>`;
@@ -418,7 +437,7 @@ $("settings").addEventListener("change",e=>{if(e.target.dataset.t==="mix"){S.mix
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="20";
+const VERSION="21";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -454,7 +473,7 @@ const COACHES=[{id:"coach1",name:"Coach energético",desc:"Joven, con energía y
  {id:"luna",name:"Luna",desc:"Porrista: ¡dale, dale, vos podés!"},
  {id:"heroe",name:"Capitán Poder",desc:"Superhéroe con voz de locutor"},
  {id:"phone",name:"Voz del celular",desc:"Sin grabaciones, la voz del teléfono"}];
-const CLIPKEYS=["prep","rest","half","flip","done","test"].concat(Object.keys(EX));
+const CLIPKEYS=["prep","rest","half","flip","done","medal","test"].concat(Object.keys(EX));
 const voiceEl=new Audio();voiceEl.setAttribute("playsinline","");voiceEl.preload="auto";
 let vq=[];
 function coach(){return COACHES.find(c=>c.id===S.coach)||COACHES[0]}
@@ -498,19 +517,70 @@ function draw(){$("sec").textContent=left;$("fg").style.strokeDashoffset=C*(1-le
 const ONESIDE=new Set(["side","sideplankdip","glutekick","sideleg","bulgarian","sldl","sbridge","quad"]);
 let flipT=0;
 function setSide(v){if(F3)F3.side(v);$("fig").style.transform=v?"scaleX(-1)":""}
-function changeSide(){beep(990,.2);setTimeout(()=>{if(!paused)speak(["flip"],"Mitad. Cambiá de lado")},260);
+function changeSide(){beep(990,.2);setTimeout(()=>{if(!paused&&!$("run").hidden)speak(["flip"],"Mitad. Cambiá de lado")},260);
   const d=document.querySelector(".disc"),p=$("phase");d.classList.add("flip");setTimeout(()=>setSide(true),220);setTimeout(()=>d.classList.remove("flip"),240);
   p.textContent="¡Cambiá de lado!";p.classList.add("cl");clearTimeout(flipT);flipT=setTimeout(()=>{p.classList.remove("cl");if(!paused&&plan[idx].t==="work")p.textContent="Otro lado"},3500)}
-function step(){if(paused)return;left--;
+let moved=0;
+function step(){if(paused)return;left--;if(plan[idx].t!=="prep")moved++;
   if(left<=0){if(idx+1>=plan.length)return finish();enter(idx+1);return}
   if(left<=3)beep(880,.15);
   if(plan[idx].t==="work"&&left===Math.floor(dur/2)){if(ONESIDE.has(plan[idx].e))changeSide();else if(dur>=20)speak(["half"],"Mitad")}
   draw();}
-function start(){build();paused=false;$("pp").textContent="❚❚";show("run");enter(0);clearInterval(tick);tick=setInterval(step,1000);wake(true)}
+function start(){moved=0;build();paused=false;$("pp").textContent="❚❚";show("run");enter(0);clearInterval(tick);tick=setInterval(step,1000);wake(true)}
 function stopRun(){clearInterval(tick);try{speechSynthesis.cancel()}catch(e){}wake(false)}
-function finish(){stopRun();const sec=plan.filter(p=>p.t!=="prep").reduce((a,p)=>a+p.s,0);H.push({day:today(),at:Date.now(),r:S.routine,sec});save("hist",H);
-  beep(660,.2);setTimeout(()=>beep(990,.4),220);speak(["done"],"¡Terminaste! Muy bien.");
-  $("doneTxt").textContent=rt().name+" · "+fmt(sec)+" · racha de "+streak()+(streak()===1?" día":" días");show("done")}
+function finish(){stopRun();
+  const full=plan.filter(p=>p.t!=="prep").reduce((a,p)=>a+p.s,0),ok=moved>=full*.5;$("newM").innerHTML=$("conf").innerHTML="";
+  if(!ok){ // si se salteó más de la mitad, no suma al historial ni a las medallas
+    $("doneH").textContent="Fin";$("doneTxt").textContent="Salteaste más de la mitad de la rutina, así que esta vez no la sumamos a tu historial. ¡La próxima sale!";show("done");return}
+  const before=medals(H);H.push({day:today(),at:Date.now(),r:S.routine,sec:Math.min(full,moved),c:coach().id});save("hist",H);
+  const got=medals(H).filter((m,i)=>m.day&&!before[i].day);
+  beep(660,.2);setTimeout(()=>beep(990,.4),220);speak(got.length?["done","medal"]:["done"],"¡Terminaste! Muy bien."+(got.length?" ¡Ganaste una medalla!":""));
+  $("doneH").textContent=got.length?(got.length>1?"¡Medallas nuevas!":"¡Medalla nueva!"):"¡Listo!";
+  $("doneTxt").textContent=rt().name+" · "+fmt(Math.min(full,moved))+" · racha de "+streak()+(streak()===1?" día":" días");
+  $("newM").innerHTML=got.map((m,i)=>`<figure style="animation-delay:${.25+i*.25}s">${medalSVG(m,true)}<b>${m.n}</b><small>${m.d}</small></figure>`).join("");
+  if(got.length&&!still)$("conf").innerHTML=Array.from({length:46},(_,i)=>`<i style="left:${Math.random()*100}%;background:${["#fff","#ffd23f","#5cc8dc","#27324d"][i%4]};animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;animation-delay:${(Math.random()*.9).toFixed(2)}s"></i>`).join("");
+  show("done")}
+
+// ---- Logros: se calculan siempre a partir del historial, así lo ya entrenado también cuenta
+const dayN=d=>{const [y,m,x]=d.split("-").map(Number);return Math.round(Date.UTC(y,m-1,x)/864e5)};
+const PRE=new Set(RT.map(r=>r.id)),LVOF=Object.fromEntries(RT.map(r=>[r.id,r.lv]));
+function facts(hs){ // recorre el historial en orden y anota cómo iba cada marca después de cada entrenamiento
+  const out=[],days=[],rs=new Set(),cs=new Set(),lvs=new Set(),per={},wk={};let run=0,best=0,min=0,early=0,late=0,dbl=0,wkd=0,back=0,maxS=0;
+  for(const x of hs){const n=dayN(x.day),last=days[days.length-1];
+    if(last!==n){if(last!==undefined&&n-last>=8)back=1;run=last!==undefined&&n-last===1?run+1:1;days.push(n)}
+    best=Math.max(best,run);min+=(x.sec||0)/60;maxS=Math.max(maxS,x.sec||0);per[n]=(per[n]||0)+1;if(per[n]>=2)dbl=1;
+    const w=Math.floor((n+3)/7);wk[w]=(wk[w]||0)+(x.sec||0)/60;const dow=(n+3)%7;if(dow===6&&per[n-1])wkd=1;
+    if(x.at){const hr=new Date(x.at).getHours();if(hr>=4&&hr<8)early=1;if(hr>=22||hr<4)late=1}
+    if(PRE.has(x.r)){rs.add(x.r);if(LVOF[x.r])lvs.add(LVOF[x.r])}if(x.c&&x.c!=="phone")cs.add(x.c);
+    out.push({day:x.day,best,tot:out.length+1,min,rut:rs.size,niv:lvs.size,co:cs.size,early,late,dbl,wkd,back,wkBest:Math.max(...Object.values(wk)),maxS})}
+  return out}
+const MED=[["Racha","best",[[3,"En marcha"],[7,"Una semana"],[14,"Dos semanas"],[30,"Un mes entero"],[60,"Imparable"],[100,"Leyenda"]],n=>n+" días seguidos","días"],
+ ["Entrenamientos","tot",[[1,"El primero"],[10,"Diez"],[25,"Constancia"],[50,"Medio centenar"],[100,"Centenario"],[200,"Máquina"]],n=>n===1?"Tu primer entrenamiento":n+" entrenamientos","veces"],
+ ["Tiempo total","min",[[60,"Una hora"],[300,"Cinco horas"],[600,"Diez horas"],[1500,"Veinticinco horas"],[3000,"Cincuenta horas"]],n=>n/60===1?"1 hora entrenada":n/60+" horas entrenadas","horas"],
+ ["Exploración","rut",[[3,"Curiosidad"],[8,"Variedad"],[15,"Todo terreno"],[RT.length,"Las hice todas"]],n=>n+" rutinas distintas","rutinas"],
+ ["Especiales","",[["early","Madrugador","Entrená entre las 4 y las 8 de la mañana","☀"],["late","Búho","Entrená después de las 22","☾"],["dbl","Doble turno","Dos entrenamientos en el mismo día","×2"],["wkd","Finde activo","Entrená sábado y domingo","S D"],["back","Volví","Retomá después de una semana sin entrenar","↺"],["niv","Tres niveles","Hacé una rutina de cada nivel","I II III",3],["co","Equipo completo","Entrená con los "+(COACHES.length-1)+" coaches",COACHES.length-1+"/"+(COACHES.length-1),COACHES.length-1]]]];
+function medals(hs){const f=facts(hs),z=f[f.length-1]||{},out=[];
+  for(const [cat,key,list,txt,u] of MED)list.forEach((m,i)=>{const sp=!key,k=sp?m[0]:key,goal=sp?m[4]||1:m[0],hit=f.find(x=>x[k]>=goal);
+    out.push({cat,n:m[1],d:sp?m[2]:txt(goal),goal,now:Math.min(goal,z[k]||0),day:hit?hit.day:null,tier:sp?4:Math.min(3,Math.floor(i*4/list.length)),lab:sp?m[3]:key==="min"?goal/60:goal,sub:sp?"":u,one:goal/(key==="min"?60:1)===1,sp})});
+  return out}
+const TIER=[["#d8955f","#a5622f"],["#d5dbe4","#94a0b0"],["#ffd65a","#d99a10"],["#9fe3f0","#2f93a8"],["#ff9a8f","#d92b20"]];
+function medalSVG(m,on){const [a,b]=on?TIER[m.tier]:["#d9d9de","#b4b4bc"],t=String(m.lab),fs=t.length>4?15:t.length>2?21:28,pts=Array.from({length:32},(_,i)=>{const r=i%2?37:41,q=i*Math.PI/16;return (50+r*Math.sin(q)).toFixed(1)+","+(62-r*Math.cos(q)).toFixed(1)}).join(" ");
+  return `<svg viewBox="0 0 100 106" aria-hidden="true"${on?"":' opacity=".6"'}><path d="M28 0h18l10 30-16 8z" fill="${on?"#27324d":"#b4b4bc"}"/><path d="M72 0H54L44 30l16 8z" fill="${on?"#ff3b2f":"#c6c6cc"}"/><polygon points="${pts}" fill="${b}"/><circle cx="50" cy="62" r="32" fill="${a}"/><circle cx="50" cy="62" r="27" fill="none" stroke="${b}" stroke-width="1.5"/><text x="50" y="${m.sub?63+fs*.18:62+fs*.35}" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="${fs}" fill="#1f1a18">${t}</text>${m.sub?`<text x="50" y="80" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="600" font-size="9" fill="#1f1a18">${m.one?({veces:"vez",horas:"hora"})[m.sub]||m.sub:m.sub}</text>`:""}</svg>`}
+let ML=[],allM=false;
+const fecha=d=>{const [y,m,x]=d.split("-").map(Number);return new Date(y,m-1,x).toLocaleDateString("es-AR",{day:"numeric",month:"long",year:"numeric"})};
+function renderMedals(){
+  const f=facts(H),z=f[f.length-1];ML=medals(H);const got=ML.filter(m=>m.day).length;
+  const fav={};H.forEach(x=>fav[x.r]=(fav[x.r]||0)+1);const fk=Object.keys(fav).sort((a,b)=>fav[b]-fav[a]).map(k=>ALL().find(r=>r.id===k)).find(Boolean);
+  $("recs").innerHTML=[[z?z.best+(z.best===1?" día":" días"):"0 días","Mejor racha"],[z?Math.round(z.wkBest)+" min":"0 min","Mejor semana"],[z?fmt(z.maxS):"0:00","Entrenamiento más largo"],[fk?esc(fk.name):"Todavía ninguna","Rutina favorita"]].map(([b,s])=>`<div class="rec"><b>${b}</b><span>${s}</span></div>`).join("");
+  const nx=ML.filter(m=>!m.day&&!m.sp).sort((a,b)=>b.now/b.goal-a.now/a.goal||a.goal-b.goal)[0],left=nx?nx.goal-nx.now:0,lt=nx?(nx.sub==="horas"?Math.ceil(left)+" min":left+" "+(nx.sub==="días"?(left===1?"día":"días"):nx.sub==="rutinas"?(left===1?"rutina":"rutinas"):left===1?"entrenamiento":"entrenamientos")):"";
+  const cell=m=>`<button data-m="${ML.indexOf(m)}" class="${m.day?"":"no"}" aria-label="${m.n}: ${m.day?"ganada":"sin ganar"}">${medalSVG(m,!!m.day)}${m.n}</button>`;
+  $("med").innerHTML=(nx?`<div class="nxt">${medalSVG(nx,true)}<div><b>Próxima: ${nx.n}</b><br><span style="color:var(--mute);font-size:14px">${nx.d} · te ${left===1&&nx.sub!=="horas"?"falta":"faltan"} ${lt}</span><div class="bar"><i style="width:${Math.max(3,100*nx.now/nx.goal)}%"></i></div></div></div>`:"")+
+   `<h3>Tenés ${got} de ${ML.length} medallas</h3>`+(allM?MED.map(([c])=>`<h3>${c}</h3><div class="mg">${ML.filter(m=>m.cat===c).map(cell).join("")}</div>`).join(""):`<div class="mg">${ML.filter(m=>m.day).concat(ML.filter(m=>!m.day)).slice(0,Math.max(6,Math.min(9,got))).map(cell).join("")}</div>`)+
+   `<button class="btn alt" id="moreM" style="margin-top:12px;width:100%">${allM?"Ver menos":"Ver todas las medallas"}</button><p class="remmsg">Para la racha también cuentan los días de movilidad: un estiramiento corto alcanza y te deja descansar.</p>`;
+}
+$("med").addEventListener("click",e=>{if(e.target.id==="moreM"){allM=!allM;renderMedals();return}const b=e.target.closest("[data-m]");if(!b)return;const m=ML[+b.dataset.m],hrs=m.sub==="horas";
+  $("mdS").innerHTML=medalSVG(m,!!m.day);$("mdT").textContent=m.n;$("mdP").textContent=m.d+". "+(m.day?"La ganaste el "+fecha(m.day)+".":m.goal>1?"Vas "+(hrs?Math.floor(m.now)+" de "+m.goal+" minutos.":m.now+" de "+m.goal+"."):"Todavía no la ganaste.");$("mdlg").hidden=false;$("mdX").focus()});
+$("mdX").addEventListener("click",()=>$("mdlg").hidden=true);$("mdlg").addEventListener("click",e=>{if(e.target.id==="mdlg")$("mdlg").hidden=true});
 function show(v){["home","run","done","edit"].forEach(x=>$(x).hidden=x!==v);if(v==="home")renderHome();scrollTo(0,0)}
 $("go").addEventListener("click",()=>{unlockAudio();start()});
 $("pp").addEventListener("click",()=>{paused=!paused;$("pp").textContent=paused?"▶":"❚❚";$("phase").textContent=paused?"En pausa":({prep:"Preparate",rest:"Descanso",work:"¡Vamos!"})[plan[idx].t];if(paused)try{speechSynthesis.cancel()}catch(e){}});
