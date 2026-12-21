@@ -1,4 +1,4 @@
-import {BoxGeometry,WebGLRenderer,Scene,PerspectiveCamera,Group,Bone,Skeleton,SkinnedMesh,Mesh,BufferGeometry,BufferAttribute,MeshStandardMaterial,HemisphereLight,DirectionalLight,CircleGeometry,ShadowMaterial,Vector3,Quaternion,Matrix4,Euler,PCFShadowMap,DoubleSide,SRGBColorSpace} from 'three';
+import {CylinderGeometry,BoxGeometry,WebGLRenderer,Scene,PerspectiveCamera,Group,Bone,Skeleton,SkinnedMesh,Mesh,BufferGeometry,BufferAttribute,MeshStandardMaterial,HemisphereLight,DirectionalLight,CircleGeometry,ShadowMaterial,Vector3,Quaternion,Matrix4,Euler,PCFShadowMap,DoubleSide,SRGBColorSpace} from 'three';
 const V=(x,y,z)=>new Vector3(x,y,z),R=Math.PI/180,mix=(a,b,t)=>a+(b-a)*t;
 const rot=(x=0,y=0,z=0)=>new Quaternion().setFromEuler(new Euler(x*R,y*R,z*R,'YXZ'));
 const basis=(d,h)=>{const y=d.clone().normalize(),z=h.clone().addScaledVector(y,-h.dot(y)).normalize(),x=y.clone().cross(z);return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x,y,z))};
@@ -145,6 +145,16 @@ Object.assign(MOVES,{
  childpose:{s:5,view:[74,14],pose:t=>({fit:false,hip:joint(.255-.006*t,-.42,80),hipR:[80,0,0],spine:[21+2*t,0,0],neck:[-26,0,0],...arms(x=>({at:[.20*x,.05,.56+.015*t],pole:[x,.35,0],fing:[-.05*x,-.02,1],palm:[0,-1,0],curl:-4})),...legs(x=>LEG([.17*x,-.40,.90],[-.09*x,-.05,-1],70))})}
 });
 
+// ---- gestos de los coaches (nunca hacen ejercicios)
+const cl=(ch,pole,fing,palm,curl)=>({ch,at:[0,0,0],e:1,loc:1,pole,fing,palm,curl}),atBack=x=>cl([.065*x,-.155,-.135],[x,.1,-.55],[-.8*x,-.5,0],[0,.1,-1],35),onHip=x=>cl([.215*x,-.125,.035],[x,.15,-.35],[-.12*x,-.55,.8],[-x,-.15,-.15],25),std=o=>({hip:[0,.99,0],hipR:[0,0,0],spine:[0,0,0],neck:[0,0,0],...feet(x=>F(.15*x,.12,12)),...o});
+const salR={ch:[-.205,.462,.150],at:[0,0,0],e:1,pole:[-1,-.35,.15],loc:1,fing:[.80,.52,.22],palm:[.25,-.75,.62],curl:-3},dnR={ch:[-.26,-.245,.06],at:[0,0,0],e:1,pole:[-.5,0,-1],loc:1,fing:[0,-1,.1],palm:[1,0,0],curl:18},dnL=mir({armR:dnR}).armL;
+Object.assign(MOVES,{
+ sargento_idle:{s:4,dist:4.75,y:.95,view:[14,4],pose:t=>std({spine:[-2-1.5*t,0,0],neck:[1,0,0],...arms(atBack)})},
+ sargento_hola:{s:3.4,cyc:true,once:.5,dist:4.75,y:.95,view:[14,4],pose:p=>{const e=ss(.10,.24,p)*(1-ss(.74,.90,p));return std({...feet(x=>F(.07*x,.12,16)),spine:[-3-2*e,0,0],neck:[-1,0,0],armL:dnL,armR:lerpP(dnR,salR,e)})}},
+ sargento_mitad:{s:1.5,cyc:true,dist:4.75,y:.95,view:[20,4],pose:p=>{const c=.5-.5*C(2*PI*p);return std({hip:[0,.945-.012*c,.03*c],hipR:[4+3*c,0,0],spine:[3+3*c,14,0],neck:[-4,-14,0],...feet(x=>F(.17*x,.12+(x<0?.10:0),14)),armL:onHip(1),armR:{ch:[-.25,mix(.22,.36,c),mix(.33,.38,c)],at:[0,0,0],e:1,pole:[-.5,-1,-.1],loc:1,fing:[.1,.75,.6],palm:[.9,-.2,.2],curl:mix(84,88,c)}})}},
+ sargento_fin:{s:1.0,cyc:true,dist:4.75,y:.95,view:[14,4],pose:p=>{const c=.5-.5*C(2*PI*p);return std({spine:[2+2*c,0,0],neck:[-2+5*c,0,0],armL:{ch:[mix(.020,.10,c),.16,.30],at:[0,0,0],e:1,pole:[1,-.75,-.15],loc:1,fing:[0,.86,.5],palm:[-1,0,.1],curl:4},armR:{ch:[-mix(.020,.10,c),.16,.30],at:[0,0,0],e:1,pole:[-1,-.75,-.15],loc:1,fing:[0,.86,.5],palm:[1,0,.1],curl:4}})}},
+ sargento_medalla:{s:3.4,dist:4.75,y:.95,view:[12,4],prop:'medal',pose:t=>std({hipR:[3+3*t,0,0],spine:[2+3*t,0,0],neck:[-3+3*t,0,0],...arms(x=>({ch:[.085*x,.16,mix(.36,.43,t)],at:[0,0,0],e:1,pole:[.8*x,-1,-.2],loc:1,fing:[-.25*x,.10,1],palm:[-.55*x,.85,.1],curl:34}))})}
+});
 export const has=k=>!!MOVES[k];
 export async function makeFigure(canvas,url,opt={}){
   const buf=await fetch(url).then(r=>{if(!r.ok)throw Error('no se pudo bajar el modelo');return r.arrayBuffer()});
@@ -153,7 +163,7 @@ export async function makeFigure(canvas,url,opt={}){
   const names=head.bones,ix=Object.fromEntries(names.map((n,i)=>[n,i]));
   const bones=names.map(()=>new Bone()),inv=names.map(n=>new Matrix4().makeTranslation(-J[n].x,-J[n].y,-J[n].z));
   const skel=new Skeleton(bones,inv),scene=new Scene(),man=new Group();bones.forEach(b=>man.add(b));scene.add(man);
-  const styles={},mats={},col={...COLORS,...opt.colors};
+  const styles={},mats={},col={...COLORS,...head.colors,...opt.colors};
   for(const p of head.parts){
     const hst=p.name.startsWith('hair_')?p.name.slice(5):null;if(hst)p.name='hair';
     const g=new BufferGeometry();let m;const q=new Int16Array(buf,o+p.p,p.nv*3),f=new Float32Array(p.nv*3);for(let i=0;i<f.length;i++)f[i]=q[i]/16000;
@@ -161,13 +171,18 @@ export async function makeFigure(canvas,url,opt={}){
     g.setAttribute('skinIndex',new BufferAttribute(new Uint8Array(buf,o+p.i,p.nv*4),4));
     g.setAttribute('skinWeight',new BufferAttribute(new Uint8Array(buf,o+p.w,p.nv*4),4,true));
     g.setIndex(new BufferAttribute(new Uint16Array(buf.slice(o+p.t,o+p.t+p.nt*6)),1));g.computeVertexNormals();
-    const eye=p.name.startsWith('eye');m=new MeshStandardMaterial({color:eye?0xffffff:col[p.name],roughness:eye?.25:p.name==='skin'?.62:.85,side:/shirt|shorts/.test(p.name)?DoubleSide:0});
-    const bias={shirt:.022,shorts:.012,sock:.008,shoe:.014,sole:.02,hair:.012,brow:.01}[p.name];
-    if(bias)m.onBeforeCompile=sh=>{ // la ropa siempre gana por milímetros a lo que tiene debajo
-      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRest;').replace('#include <project_vertex>','#include <project_vertex>\nvRest=position;vec4 pb=projectionMatrix*vec4(mvPosition.xyz-normalize(mvPosition.xyz)*'+bias.toFixed(4)+',1.);gl_Position.z=pb.z/pb.w*gl_Position.w;');
+    const eye=p.name.startsWith('eye');m=new MeshStandardMaterial({color:eye?0xffffff:col[p.name],roughness:eye?.25:p.name==='skin'?.62:.85,side:/shirt|shorts|pants|cuff|beret|band|belt/.test(p.name)?DoubleSide:0});
+    const bias={shirt:.022,shorts:.012,sock:.008,shoe:.014,sole:.02,hair:.012,brow:.01}[p.name];const bs=head.bias?head.bias[p.name]:bias,pat=head.pat&&head.pat[p.name];
+    if(bs)m.onBeforeCompile=sh=>{ // la ropa siempre gana por milímetros a lo que tiene debajo
+      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRest;').replace('#include <project_vertex>','#include <project_vertex>\nvRest=position;vec4 pb=projectionMatrix*vec4(mvPosition.xyz-normalize(mvPosition.xyz)*'+bs.toFixed(4)+',1.);gl_Position.z=pb.z/pb.w*gl_Position.w;');
       sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRest;');
+      if(pat==='camo')sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+float hsh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+float nz(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hsh(i),hsh(i+vec3(1,0,0)),f.x),mix(hsh(i+vec3(0,1,0)),hsh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hsh(i+vec3(0,0,1)),hsh(i+vec3(1,0,1)),f.x),mix(hsh(i+vec3(0,1,1)),hsh(i+vec3(1,1,1)),f.x),f.y),f.z);}`).replace('#include <color_fragment>',`#include <color_fragment>
+vec3 cp=vRest*vec3(11.,15.,11.);float c1=nz(cp)*.7+nz(cp*2.3)*.3,c2=nz(cp*1.15+17.)*.7+nz(cp*2.6+5.)*.3,c3=nz(cp*1.3+41.)*.7+nz(cp*3.+9.)*.3;
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.135,.052),smoothstep(.53,.55,c1));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.155,.085,.042),smoothstep(.58,.60,c2));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.028,.032,.020),smoothstep(.645,.66,c3));`);
       if(p.name==='hair')sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat hs=sin(vRest.x*520.+sin(vRest.z*60.)*1.6)*.5+sin(vRest.x*230.+vRest.y*40.)*.5;diffuseColor.rgb*=1.1+.22*hs;');
-    };m.customProgramCacheKey=()=>p.name;
+    };m.customProgramCacheKey=()=>p.name+(pat||'')+(bs||0);
     if(eye){ // iris y pupila pintados por posición
       const c=new Float32Array(p.nv*3),mid=V(0,0,0);let zm=-9;for(let i=0;i<p.nv;i++){mid.x+=f[i*3]/p.nv;mid.y+=f[i*3+1]/p.nv;zm=Math.max(zm,f[i*3+2])}
       for(let i=0;i<p.nv;i++){const d=Math.hypot(f[i*3]-mid.x,f[i*3+1]-mid.y),front=f[i*3+2]>zm-.012;const v=front&&d<.0075?[.05,.03,.02]:[.95,.95,.95];c.set(v,i*3)}
@@ -183,10 +198,14 @@ export async function makeFigure(canvas,url,opt={}){
   const cam=new PerspectiveCamera(26,1,.1,20);
 
   const props={},pm=new MeshStandardMaterial({color:0xc6ccd8,roughness:.9}),box=(g,w,h,d,x,y,z)=>{const m=new Mesh(new BoxGeometry(w,h,d),pm);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m)};
-  for(const n of ['wall','box','chair','bench']){const g=props[n]=new Group();g.visible=false;scene.add(g)}
+  for(const n of ['wall','box','chair','bench','medal']){const g=props[n]=new Group();g.visible=false;scene.add(g)}
   box(props.wall,1.15,1.75,.06,0,.875,-.40);props.wall.children[0].castShadow=false;box(props.box,.62,.36,.44,0,.18,.50);
   box(props.chair,.56,.05,.42,0,.415,-.42);box(props.chair,.56,.42,.04,0,.72,-.62);for(const x of [-.25,.25])for(const z of [-.24,-.61])box(props.chair,.04,.39,.04,x,.195,z);
   box(props.bench,.70,.07,.36,0,.405,0);for(const x of [-.30,.30])box(props.bench,.06,.37,.30,x,.185,0);
+  { // medalla con cinta para la entrega
+    const g=props.medal,mk=(ge,c,r=.5,mt=0)=>{const m=new Mesh(ge,new MeshStandardMaterial({color:c,roughness:r,metalness:mt}));m.castShadow=true;g.add(m);return m};
+    const d=mk(new CylinderGeometry(.062,.062,.014,40),0xffc83a,.32,.25);d.rotation.x=PI/2;d.position.set(0,-.115,0);const i=mk(new CylinderGeometry(.046,.046,.018,40),0xffe08a,.35,.2);i.rotation.x=PI/2;i.position.set(0,-.115,0);
+    for(const x of [-1,1]){const b=mk(new BoxGeometry(.026,.125,.006),x<0?0x27324d:0xff3b2f,.9);b.position.set(.043*x,-.012,0);b.rotation.z=-.68*x}}
   const pos={},Q={},put=(n,p,q)=>{pos[n]=p;Q[n]=q;const b=bones[ix[n]];b.position.copy(p);b.quaternion.copy(q)};
   const child=(par,n)=>J[n].clone().sub(J[par]).applyQuaternion(Q[par]).add(pos[par]);
   const pole0=(a,b,c)=>{const d=J[c].clone().sub(J[a]).normalize(),e=J[b].clone().sub(J[a]);return e.addScaledVector(d,-e.dot(d))};
@@ -198,6 +217,7 @@ export async function makeFigure(canvas,url,opt={}){
     put(a,A,turn(seg(a,b),h0,B.clone().sub(A),p));put(b,B,turn(seg(b,c),h0,C.clone().sub(B),p));return C}
   const palm0={};for(const s of 'LR'){const n=seg('hand'+s,'tip'+s).cross(seg('kn5'+s,'kn2'+s)).normalize();if(n.x*(s==='L'?-1:1)<0)n.negate();palm0[s]=n}
   const curl=(s,d)=>{const ax=seg('kn5'+s,'kn2'+s).normalize(),q=new Quaternion().setFromAxisAngle(ax,d*R);const t=seg('hand'+s,'tip'+s);if(t.clone().applyQuaternion(q).sub(t).dot(palm0[s])*d<0)q.invert();put('fing'+s,child('hand'+s,'fing'+s),Q['hand'+s].clone().multiply(q))};
+  let jawA=0,lastP=null,frz=null,blT=0,sy=0,sd=0;
   function apply(P){
     let hipQ,hip;const feet={};
     const foot=(s,f)=>{const q=rot(0,f.yaw,0).multiply(rot(f.pitch,0,0)),toe=V(f.at[0],f.at[1]+J['toe'+s].y,f.at[2]);feet[s]={q,tq:rot(0,f.yaw,0).multiply(rot(Math.max(0,f.pitch-(f.max??75))*.5,0,0)),an:seg('toe'+s,'foot'+s).applyQuaternion(q).add(toe),pole:f.pole};if(f.an&&f.e){feet[s].an.lerp(V(...f.an),f.e);feet[s].tq.slerp(q,f.e)}};
@@ -210,7 +230,7 @@ export async function makeFigure(canvas,url,opt={}){
       if(P.fit!==false)for(const s of 'LR'){if(!feet[s]||P['leg'+s])continue;const o=J['thigh'+s].clone().sub(J.hips).applyQuaternion(hipQ),a=feet[s].an,Lm=(seg('thigh'+s,'shin'+s).length()+seg('shin'+s,'foot'+s).length())*.995,dx=hip.x+o.x-a.x,dz=hip.z+o.z-a.z,h=Lm*Lm-dx*dx-dz*dz;hip.y=Math.min(hip.y,a.y-o.y+Math.sqrt(Math.max(.01,h)))}}
     put('hips',hip,hipQ);
     const sp=P.spine||[0,0,0];put('spine',child('hips','spine'),hipQ.clone().multiply(rot(...sp.map(v=>v*.5))));put('chest',child('spine','chest'),hipQ.clone().multiply(rot(...sp)));
-    const nk=P.neck||[0,0,0];put('neck',child('chest','neck'),Q.chest.clone().multiply(rot(...nk.map(v=>v*.5))));put('head',child('neck','head'),Q.chest.clone().multiply(rot(...nk)));
+    const nk=P.neck||[0,0,0];put('neck',child('chest','neck'),Q.chest.clone().multiply(rot(...nk.map(v=>v*.5))));put('head',child('neck','head'),Q.chest.clone().multiply(rot(...nk)));if(J.jaw)put('jaw',child('head','jaw'),Q.head.clone().multiply(rot(jawA,0,0)));
     for(const s of 'LR'){const sg=s==='L'?1:-1;
       pos['thigh'+s]=child('hips','thigh'+s);const LG=P['leg'+s];
       if(LG){ // pierna por direcciones: muslo (w) y pantorrilla (k)
@@ -258,10 +278,10 @@ export async function makeFigure(canvas,url,opt={}){
     let c=pts.reduce((s,p)=>s.add(p),V(0,0,0)).multiplyScalar(1/pts.length);const pr=p=>{const d=p.clone().sub(c);return [d.dot(rt),d.dot(up)]};let r=0;
     for(let i=0;i<300;i++){let far=0,f=null;for(const p of pts){const q=pr(p),l=Math.hypot(...q);if(l>far){far=l;f=q}}r=far;c.addScaledVector(rt,f[0]*.5/(i+2)).addScaledVector(up,f[1]*.5/(i+2))}
     m.c=c;m.dist=Math.max(3.4,(r+.13)/Math.tan(13*R)+.25)}
-  function set(k){cur=MOVES[k];yaw=0;side=false;tinit=false;for(const n in props)props[n].visible=!!cur&&cur.prop===n;if(!cur)return;props.bench.position.z=cur.propZ||0;if(!cur.dist)frame(cur);apply(cur.pose(0,J));}
+  function set(k){cur=MOVES[k];yaw=0;side=false;tinit=false;frz=null;lastP=null;for(const n in props)props[n].visible=!!cur&&cur.prop===n;if(!cur)return;props.bench.position.z=cur.propZ||0;if(!cur.dist)frame(cur);apply(cur.pose(0,J));}
   function render(t){if(!cur)return;const w=canvas.clientWidth,h=canvas.clientHeight;if(w!==W||h!==H){W=w;H=h;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-    apply(side?mir(cur.pose(t,J)):cur.pose(t,J));tail();const a=((side?-1:1)*cur.view[0]+yaw)*R,e=cur.view[1]*R,d=cur.dist;
-    cam.position.set(Math.sin(a)*Math.cos(e)*d,cur.y+Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d+(cur.z||0));if(near){const c=pos.head.clone();c.y+=.07;cam.position.set(Math.sin(a)*1.5,.12,Math.cos(a)*1.5).add(c);cam.lookAt(c)}else if(cur.c){const cc=cur.c.clone();if(side)cc.x=-cc.x;if(cur.follow){cc.y+=cur.follow[0]*pos.hips.y;cc.z+=cur.follow[1]*pos.hips.z}cam.position.set(Math.sin(a)*Math.cos(e)*d,Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d).add(cc);cam.lookAt(cc)}else cam.lookAt(0,cur.y,cur.z||0);ren.render(scene,cam)}
+    {let P=side?mir(cur.pose(t,J)):cur.pose(t,J);if(frz){const b=(performance.now()-blT)/380;if(b<1)P=lerpP(frz,P,ss(0,1,b));else frz=null}lastP=P;apply(P)}tail();if(cur.prop==='medal'){props.medal.position.copy(pos.fingL).add(pos.fingR).multiplyScalar(.5).add(V(0,.035,.03));props.medal.rotation.set(-.12,0,0)}const a=((side?-1:1)*cur.view[0]+yaw)*R,e=cur.view[1]*R,d=sd||cur.dist,cy=sd?sy:cur.y;
+    cam.position.set(Math.sin(a)*Math.cos(e)*d,cy+Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d+(cur.z||0));if(near){const c=pos.head.clone();c.y+=.07;cam.position.set(Math.sin(a)*1.5,.12,Math.cos(a)*1.5).add(c);cam.lookAt(c)}else if(cur.c){const cc=cur.c.clone();if(side)cc.x=-cc.x;if(cur.follow){cc.y+=cur.follow[0]*pos.hips.y;cc.z+=cur.follow[1]*pos.hips.z}cam.position.set(Math.sin(a)*Math.cos(e)*d,Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d).add(cc);cam.lookAt(cc)}else cam.lookAt(0,cy,cur.z||0);ren.render(scene,cam)}
   const phase=now=>{if(!cur)return 0;const p=(now/1000/cur.s)%1;if(cur.cyc)return p;const tri=p<.5?p*2:2-p*2,u=Math.min(1,Math.max(0,(tri-.06)/.88));return .5-.5*Math.cos(Math.PI*u)};
-  return {canvas,set,render,phase,color(k,c){col[k]=c;mats[k]&&mats[k].color.set(c);if(mats.buzz)mats.buzz.color.set(col.hair).lerp(mats.skin.color,.28);if(k==='hair'&&mats.brow)mats.brow.color.set(c)},hair:show,styles:()=>Object.keys(styles),dispose(){ren.dispose();ren.forceContextLoss()},side(v){side=!!v},close(v){near=v},info:k=>MOVES[k],joint:n=>pos[n].toArray(),spin(d){yaw+=d},cam:(y,d)=>{cur={...cur,y,dist:d}},ready:true};
+  return {canvas,set,render,phase,color(k,c){col[k]=c;mats[k]&&mats[k].color.set(c);if(mats.buzz)mats.buzz.color.set(col.hair).lerp(mats.skin.color,.28);if(k==='hair'&&mats.brow)mats.brow.color.set(c)},hair:show,styles:()=>Object.keys(styles),dispose(){ren.dispose();ren.forceContextLoss()},side(v){side=!!v},go(k){if(!cur||!lastP){set(k);return}frz=lastP;blT=performance.now();const y=yaw;cur=MOVES[k];for(const n in props)props[n].visible=cur.prop===n;yaw=y},shot(y,d){sy=y;sd=d},close(v){near=v},talk(a){jawA=a},info:k=>MOVES[k],joint:n=>pos[n].toArray(),spin(d){yaw+=d},cam:(y,d)=>{cur={...cur,y,dist:d}},ready:true};
 }

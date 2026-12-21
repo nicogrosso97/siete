@@ -240,7 +240,7 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
     <div class="dots" id="dots"></div>
     <div class="phase" id="phase"></div>
     <h2 class="ex" id="ex"></h2>
-    <div class="stage"><svg class="ringS" viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="95"/><circle class="fg" id="fg" cx="100" cy="100" r="95"/></svg><div class="disc"><svg class="fig" id="fig" viewBox="0 -8 120 118" aria-hidden="true"></svg><div class="c3" id="run3" hidden></div></div></div>
+    <div class="stage"><svg class="ringS" viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="95"/><circle class="fg" id="fg" cx="100" cy="100" r="95"/></svg><div class="disc"><svg class="fig" id="fig" viewBox="0 -8 120 118" aria-hidden="true"></svg><div class="c3" id="run3" hidden></div><div class="c3" id="runC" hidden></div></div></div>
     <div class="sec" id="sec"></div>
     <p class="tip" id="tip"></p>
     <p class="next" id="next"></p>
@@ -251,6 +251,8 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
 <style>
 #done{min-height:100vh;display:grid;place-items:center;text-align:center;background:var(--red);color:#fff}
 #done h2{font-size:clamp(48px,12vw,84px);font-weight:800}
+.doneC{width:min(60vw,34vh,260px);aspect-ratio:1;border-radius:50%;background:#fff;overflow:hidden;margin:20px auto 14px;position:relative}.doneC canvas,.chv canvas{width:100%;height:100%;display:block;touch-action:pan-y}
+.chv{width:min(100%,260px);aspect-ratio:1;border-radius:50%;background:#fff;overflow:hidden;margin:10px auto 14px}
 .newm{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:18px auto 0;max-width:460px}
 .newm figure{margin:0;background:#fff;color:#1f0f0d;border-radius:20px;padding:14px 16px 12px;width:160px;animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}.newm svg{width:104px;display:block;margin:0 auto 6px}.newm b{display:block;font:800 21px/1.1 "Barlow Condensed",sans-serif}.newm small{font-size:14px;color:#6b4f49}
 @keyframes pop{from{transform:scale(.3) rotate(-14deg);opacity:0}}
@@ -258,7 +260,7 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
 #done button{margin-top:24px;padding:0 32px;border-radius:30px;background:#fff;color:var(--red);font:800 22px "Barlow Condensed",sans-serif}
 </style>
 <section id="done" hidden>
-  <div class="conf" id="conf" aria-hidden="true"></div><div class="wrap"><h2 id="doneH">¡Listo!</h2><p id="doneTxt" style="font-size:20px"></p><div id="newM" class="newm" aria-live="polite"></div><button id="back">Volver al inicio</button></div>
+  <div class="conf" id="conf" aria-hidden="true"></div><div class="wrap"><div class="doneC" id="doneC" hidden></div><h2 id="doneH">¡Listo!</h2><p id="doneTxt" style="font-size:20px"></p><div id="newM" class="newm" aria-live="polite"></div><button id="back">Volver al inicio</button></div>
 </section>
 
 <script>
@@ -397,7 +399,7 @@ function renderHome(){
   renderCal();renderMedals();
   const step=(k,l,min,max,st)=>`<div class="row"><span>${l}</span><div class="step"><button data-k="${k}" data-d="-${st}" aria-label="Menos">−</button><output>${tm[k]}${k==="rounds"?"":" s"}</output><button data-k="${k}" data-d="${st}" aria-label="Más">+</button></div></div>`;
   const tog=(k,l)=>`<div class="row"><label for="t_${k}">${l}</label><input type="checkbox" class="sw" id="t_${k}" data-t="${k}"${S[k]?" checked":""}></div>`;
-  $("settings").innerHTML=`<p class="remmsg" style="margin:8px 0 0">${r.w?`Tiempos de <b>${esc(r.name)}</b>${S.t&&S.t[r.id]?` · <button id="tmR" class="lnk">Volver a los recomendados</button>`:" (recomendados)"}`:"Tiempos generales"}</p>`+step("work","Tiempo de ejercicio",10,90,5)+step("rest","Descanso",0,60,5)+step("rounds","Vueltas al circuito",1,5,1)+`<div class="row" style="display:block"><b>Tu coach</b><div class="coaches">${COACHES.map(c=>`<div class="coach${c.id===coach().id?" on":""}" data-co="${c.id}"><span><b>${c.name}</b><small>${c.desc}</small></span>${c.id==="phone"?"":`<button class="play" data-pv="${c.id}" aria-label="Escuchar a ${c.name}">▶</button>`}</div>`).join("")}</div></div>`+tog("voice","Voz que guía")+tog("beep","Pitidos de cuenta regresiva")+tog("mix","Escuchar junto con tu música (Spotify)")+`<p class="remmsg" style="margin:-4px 0 8px">En iPhone, con esta opción activada la app no suena si el celular está en modo silencio.</p>`+`<div class="row"><span>¿No escuchás nada?</span><button class="btn" id="testS" style="min-width:132px">Probar sonido</button></div><p class="remmsg" id="testM" aria-live="polite" style="margin:0 0 10px"></p>`;
+  $("settings").innerHTML=`<p class="remmsg" style="margin:8px 0 0">${r.w?`Tiempos de <b>${esc(r.name)}</b>${S.t&&S.t[r.id]?` · <button id="tmR" class="lnk">Volver a los recomendados</button>`:" (recomendados)"}`:"Tiempos generales"}</p>`+step("work","Tiempo de ejercicio",10,90,5)+step("rest","Descanso",0,60,5)+step("rounds","Vueltas al circuito",1,5,1)+`<div class="row" style="display:block"><b>Tu coach</b>${COACH3[coach().id]?`<div class="chv" id="ch3"></div>`:""}<div class="coaches">${COACHES.map(c=>`<div class="coach${c.id===coach().id?" on":""}" data-co="${c.id}"><span><b>${c.name}</b><small>${c.desc}</small></span>${c.id==="phone"?"":`<button class="play" data-pv="${c.id}" aria-label="Escuchar a ${c.name}">▶</button>`}</div>`).join("")}</div></div>`+tog("voice","Voz que guía")+tog("beep","Pitidos de cuenta regresiva")+tog("mix","Escuchar junto con tu música (Spotify)")+`<p class="remmsg" style="margin:-4px 0 8px">En iPhone, con esta opción activada la app no suena si el celular está en modo silencio.</p>`+`<div class="row"><span>¿No escuchás nada?</span><button class="btn" id="testS" style="min-width:132px">Probar sonido</button></div><p class="remmsg" id="testM" aria-live="polite" style="margin:0 0 10px"></p>`;
   const h=new Date().getHours();$("greet").textContent=h<12?"Buen día":h<20?"Buenas tardes":"Buenas noches";
 }
 let fLv=0,fG="",allR=false;
@@ -420,8 +422,8 @@ $("routines").addEventListener("click",e=>{
 $("settings").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k,[a,z]=LIM[k],r=rt(),nv=v=>Math.min(z,Math.max(a,v+ +b.dataset.d));if(r.w){S.t=S.t||{};const t={...T(r)};t[k]=nv(t[k]);S.t[r.id]=t}else S[k]=nv(S[k]);save("set",S);renderHome()});
 $("settings").addEventListener("click",e=>{
   if(e.target.id==="tmR"){delete S.t[rt().id];save("set",S);renderHome();return}
-  const pv=e.target.closest("[data-pv]");if(pv){unlockAudio();try{voiceEl.pause()}catch(err){}vq=[];voiceEl.src=voiceURL(pv.dataset.pv,"test");const p=voiceEl.play();if(p&&p.catch)p.catch(()=>{});return}
-  const co=e.target.closest("[data-co]");if(co){S.coach=co.dataset.co;save("set",S);warmVoices();renderHome();return}
+  const pv=e.target.closest("[data-pv]");if(pv){unlockAudio();try{voiceEl.pause()}catch(err){}vq=[];voiceEl.src=voiceURL(pv.dataset.pv,"test");if(pv.dataset.pv===coach().id)gest("hola");const p=voiceEl.play();if(p&&p.catch)p.catch(()=>{});return}
+  const co=e.target.closest("[data-co]");if(co){S.coach=co.dataset.co;save("set",S);warmVoices();renderHome();loadC();return}
 });
 $("settings").addEventListener("click",e=>{if(!e.target.closest("#testS"))return;
   unlockAudio();const vb=S.beep,vv=S.voice;S.beep=true;S.voice=true;
@@ -437,7 +439,7 @@ $("settings").addEventListener("change",e=>{if(e.target.dataset.t==="mix"){S.mix
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="21";
+const VERSION="22";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -473,7 +475,7 @@ const COACHES=[{id:"coach1",name:"Coach energético",desc:"Joven, con energía y
  {id:"luna",name:"Luna",desc:"Porrista: ¡dale, dale, vos podés!"},
  {id:"heroe",name:"Capitán Poder",desc:"Superhéroe con voz de locutor"},
  {id:"phone",name:"Voz del celular",desc:"Sin grabaciones, la voz del teléfono"}];
-const CLIPKEYS=["prep","rest","half","flip","done","medal","test"].concat(Object.keys(EX));
+const CLIPKEYS=["prep","rest","half","flip","done","medal","mid","test"].concat(Object.keys(EX));
 const voiceEl=new Audio();voiceEl.setAttribute("playsinline","");voiceEl.preload="auto";
 let vq=[];
 function coach(){return COACHES.find(c=>c.id===S.coach)||COACHES[0]}
@@ -485,7 +487,7 @@ function speak(keys,text){
   if(coach().id==="phone"||location.protocol==="file:")return say(text);
   try{voiceEl.pause()}catch(e){}vq=keys.slice();playNext();
 }
-function warmVoices(){if(coach().id==="phone")return;CLIPKEYS.forEach(k=>{try{fetch(voiceURL(coach().id,k)).catch(()=>{})}catch(e){}})} // quedan guardadas para usar sin internet
+function warmVoices(){if(coach().id==="phone")return;CLIPKEYS.forEach(k=>{try{if(k==="mid"&&!COACH3[coach().id])return;fetch(voiceURL(coach().id,k)).catch(()=>{})}catch(e){}})} // quedan guardadas para usar sin internet
 function say(t){if(!S.voice||!window.speechSynthesis)return;try{
   const go=()=>{const u=new SpeechSynthesisUtterance(t);if(!esVoice)pickVoice();u.lang=esVoice?esVoice.lang:"es-MX";if(esVoice)u.voice=esVoice;u.rate=1;u.volume=1;speechSynthesis.speak(u)};
   if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,120)}else go(); // en Safari, hablar justo después de cancelar se pierde
@@ -509,8 +511,8 @@ function enter(i,talk=true){
   const works=plan.filter(x=>x.t==="work"),wi=plan.slice(0,i+1).filter(x=>x.t==="work").length;
   $("count").textContent=(p.t==="work"?wi:Math.min(wi+1,works.length))+" / "+works.length;
   $("dots").innerHTML=works.map((_,k)=>`<i class="${k<wi-(p.t==="work"?1:0)?"d":k===wi-(p.t==="work"?1:0)?"c":""}"></i>`).join("");
-  if(talk){if(p.t==="work"){beep(1320,.3);speak([p.e],EX[p.e][0])}else if(p.t==="rest")speak(["rest",nw.e],"Descanso. Sigue: "+EX[nw.e][0]);else speak(["prep",nw.e],"Preparate. Primero: "+EX[nw.e][0])}
-  draw();
+  if(talk){if(p.t==="work"){beep(1320,.3);speak([p.e],EX[p.e][0])}else if(p.t==="rest")speak([isMid(i)?"mid":"rest",nw.e],"Descanso. Sigue: "+EX[nw.e][0]);else speak(["prep",nw.e],"Preparate. Primero: "+EX[nw.e][0])}
+  coachMoment(p);draw();
 }
 function draw(){$("sec").textContent=left;$("fg").style.strokeDashoffset=C*(1-left/dur)}
 // ejercicios de un solo lado: a la mitad del tiempo el coach avisa y el personaje se da vuelta
@@ -531,7 +533,7 @@ function stopRun(){clearInterval(tick);try{speechSynthesis.cancel()}catch(e){}wa
 function finish(){stopRun();
   const full=plan.filter(p=>p.t!=="prep").reduce((a,p)=>a+p.s,0),ok=moved>=full*.5;$("newM").innerHTML=$("conf").innerHTML="";
   if(!ok){ // si se salteó más de la mitad, no suma al historial ni a las medallas
-    $("doneH").textContent="Fin";$("doneTxt").textContent="Salteaste más de la mitad de la rutina, así que esta vez no la sumamos a tu historial. ¡La próxima sale!";show("done");return}
+    $("doneH").textContent="Fin";$("doneTxt").textContent="Salteaste más de la mitad de la rutina, así que esta vez no la sumamos a tu historial. ¡La próxima sale!";show("done");doneCoach(-1);return}
   const before=medals(H);H.push({day:today(),at:Date.now(),r:S.routine,sec:Math.min(full,moved),c:coach().id});save("hist",H);
   const got=medals(H).filter((m,i)=>m.day&&!before[i].day);
   beep(660,.2);setTimeout(()=>beep(990,.4),220);speak(got.length?["done","medal"]:["done"],"¡Terminaste! Muy bien."+(got.length?" ¡Ganaste una medalla!":""));
@@ -539,7 +541,7 @@ function finish(){stopRun();
   $("doneTxt").textContent=rt().name+" · "+fmt(Math.min(full,moved))+" · racha de "+streak()+(streak()===1?" día":" días");
   $("newM").innerHTML=got.map((m,i)=>`<figure style="animation-delay:${.25+i*.25}s">${medalSVG(m,true)}<b>${m.n}</b><small>${m.d}</small></figure>`).join("");
   if(got.length&&!still)$("conf").innerHTML=Array.from({length:46},(_,i)=>`<i style="left:${Math.random()*100}%;background:${["#fff","#ffd23f","#5cc8dc","#27324d"][i%4]};animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;animation-delay:${(Math.random()*.9).toFixed(2)}s"></i>`).join("");
-  show("done")}
+  show("done");doneCoach(got.length)}
 
 // ---- Logros: se calculan siempre a partir del historial, así lo ya entrenado también cuenta
 const dayN=d=>{const [y,m,x]=d.split("-").map(Number);return Math.round(Date.UTC(y,m-1,x)/864e5)};
@@ -732,7 +734,7 @@ function load3D(){
   if(f3state==="cargando"||F3||!PJ.on)return;f3state="cargando";$("pjM").textContent="Cargando personaje…";
   const fail=()=>{f3state="error";$("pjM").textContent="No se pudo cargar el personaje 3D. La app sigue con el muñeco de siempre."};
   if(window.Fig3D)return make3D(fail);
-  const s=document.createElement("script");s.src="fig3d.js?v=7";s.onerror=()=>{s.remove();fail()};s.onload=()=>make3D(fail);document.head.append(s);
+  const s=document.createElement("script");s.src="fig3d.js?v=8";s.onerror=()=>{s.remove();fail()};s.onload=()=>make3D(fail);document.head.append(s);
 }
 function make3D(fail){
   const cv=document.createElement("canvas"),sex=PJ.sex;cv.setAttribute("aria-hidden","true");let x0=null;
@@ -756,6 +758,33 @@ function loop3(now){
   t3+=dt;F3.render(still?0:F3.phase(t3));
 }
 renderPJ();load3D();requestAnimationFrame(loop3);
+
+// ---- Coach en 3D: saluda al empezar, arenga a la mitad y cierra el entrenamiento. Los ejercicios los muestra siempre el muñeco.
+const COACH3={sargento:{bin:"sargento.bin?v=1"}};
+let CF=null,cfId="",cfCv=null,cfBusy="",cT=0,cG="",cOnce=0,cLast=0,cUntil=0;
+const hasC=()=>PJ.on&&CF&&cfId===coach().id;
+function loadC(){const id=coach().id,m=COACH3[id];if(!PJ.on||!m||cfId===id||cfBusy===id)return;
+  if(!window.Fig3D){setTimeout(loadC,400);return}
+  cfBusy=id;const cv=document.createElement("canvas");cv.setAttribute("aria-hidden","true");let x0=null;
+  cv.onpointerdown=e=>{x0=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(x0!==null&&CF){CF.spin((x0-e.clientX)*.6);x0=e.clientX}};cv.onpointerup=cv.onpointercancel=()=>x0=null;
+  cv.addEventListener("webglcontextlost",()=>{if(cv===cfCv){CF=null;cfId="";$("runC").hidden=true;$("run3").style.opacity=""}});
+  Fig3D.makeFigure(cv,m.bin).then(f=>{cfBusy="";if(id!==coach().id){f.dispose();loadC();return}if(CF){CF.dispose();cfCv.remove()}CF=f;cfCv=cv;cfId=id;CF.set(id+"_idle");cG="idle";gest("hola")}).catch(()=>{cfBusy=""})}
+function gest(g){if(!hasC()||!Fig3D.has(cfId+"_"+g))return;CF.go(cfId+"_"+g);cG=g;cT=0;cOnce=g==="hola"?CF.info(cfId+"_hola").s*1000*.93:0}
+const isMid=i=>{if(!plan[i]||plan[i].t!=="rest"||!hasC()||plan[i].s<8)return false;const w=plan.filter(p=>p.t==="work").length,d=plan.slice(0,i).filter(p=>p.t==="work").length;return w>=4&&d===Math.ceil(w/2)};
+function coachMoment(p){ // cuánto se queda en pantalla antes de dejarle el lugar al muñeco
+  let s=0;if(hasC()){if(p.t==="prep"&&idx===0){s=Math.min(6,p.s-3);gest("hola")}else if(isMid(idx)){s=Math.max(3,Math.min(6,p.s-4));gest("mitad")}}
+  cUntil=s?dur-s:Infinity;placeC(s?$("runC"):null)}
+function placeC(el){const on=el===$("runC");$("runC").hidden=!on;$("run3").style.opacity=on?"0":"";$("fig").style.opacity=on?"0":"";if(el&&cfCv&&cfCv.parentNode!==el)el.append(cfCv)}
+function doneCoach(n){const ok=hasC();$("doneC").hidden=!ok;if(ok){$("doneC").append(cfCv);CF.spin(0);gest(n>0?"medalla":n<0?"idle":"fin")}}
+function loopC(now){requestAnimationFrame(loopC);const dt=Math.min(100,now-cLast);cLast=now;if(!hasC())return;
+  const run=!$("run").hidden,dn=!$("done").hidden;let el=null;
+  if(run){if($("runC").hidden)return;if(left<=cUntil){placeC(null);return}el=$("runC")}else if(dn)el=$("doneC");else{el=$("ch3");if(!el||$("home").hidden)return;const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return}
+  if(cfCv.parentNode!==el)el.append(cfCv);
+  if(!(run&&paused))cT+=dt;if(!run&&!dn&&cG!=="hola"&&cG!=="idle")gest("idle");if(cOnce&&cT>cOnce)gest("idle");
+  const talking=!voiceEl.paused&&!voiceEl.ended&&voiceEl.currentTime>.02,q=now/1000;CF.talk(talking?1.5+7.5*Math.abs(Math.sin(q*11)*Math.sin(q*6.3+1)):0);
+  if(run||dn)CF.shot(1.24,3.45);else CF.shot(0,0);
+  CF.render(still?.5:CF.phase(cT))}
+loadC();requestAnimationFrame(loopC);
 
 // ---- Calendario de días entrenados
 let calM=new Date();calM.setDate(1);

@@ -17,7 +17,7 @@ with sync_playwright() as p:
     ims=[]
     for hs,k,t,sp,*z in shots:
         g.evaluate('h=>f.hair(h)',hs)
-        u=g.evaluate("([k,t,s,z])=>{f.set(k);if(z.length)f.cam(z[0],z[1]);f.spin(s);f.render(t);return document.getElementById('c').toDataURL('image/png')}",[k,t,sp,z])
+        u=g.evaluate("([k,t,s,z])=>{f.set(k);f.close(z[0]==='cara');f.talk(z[0]==='cara'?z[1]:0);if(z[0]==='cara')z=[];if(z.length)f.cam(z[0],z[1]);f.spin(s);f.render(t);return document.getElementById('c').toDataURL('image/png')}",[k,t,sp,z])
         im=Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGBA');w=Image.new('RGBA',im.size,'white');w.alpha_composite(im);ims.append(w.convert('RGB'))
     r=g.evaluate("()=>{f.set('squat');let o=[],a=null;for(let i=0;i<=60;i++){f.render(i/60);const b=[...f.joint('farmL'),...f.joint('fingL')];if(a){o.push(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),Math.hypot(b[3]-a[3],b[4]-a[4],b[5]-a[5]))}a=b}return [Math.max(...o),o.reduce((x,y)=>x+y)/o.length]}");print('salto max/medio',r)
     n=min(COL,len(ims));W,Hh=ims[0].size;o=Image.new('RGB',(W*n,Hh*((len(ims)+n-1)//n)),'white')
