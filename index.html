@@ -191,6 +191,8 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
 .disc{position:absolute;inset:7.5%;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.12)}
 #run.prep .disc{background:var(--card)}
 .disc .fig{width:86%;margin:0;background:none}
+.disc .fig,.c3{transition:opacity .2s}.disc.flip .fig,.disc.flip .c3{opacity:0}
+.phase.cl{font-size:24px;line-height:1.1;opacity:1;background:#fff;color:var(--red);border-radius:12px;padding:3px 14px;margin:-3px 0;justify-self:center}
 .c3{position:absolute;inset:0}.c3 canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
 #run.prep .disc{background:#fff}
 #sec{grid-area:sec;text-align:center;font:800 clamp(54px,15vw,84px)/1 "Barlow Condensed",sans-serif;margin:2px 0}
@@ -267,10 +269,10 @@ const EX={
  squatjump:["Sentadilla con salto","Bajá en sentadilla y subí con un salto explosivo."],
  sidelunge:["Estocada lateral","Paso grande al costado, bajá sobre esa pierna con la otra estirada. Alterná."],
  revlunge:["Estocada hacia atrás","Llevá una pierna atrás y bajá la rodilla. Alterná."],
- glutekick:["Patada de glúteo","En cuatro apoyos, empujá una pierna hacia atrás y arriba."],
+ glutekick:["Patada de glúteo","En cuatro apoyos, empujá una pierna hacia atrás y arriba. Cambiá a la mitad."],
  sideleg:["Elevación lateral de pierna","De pie, subí una pierna al costado sin inclinarte. Cambiá a la mitad."],
  bulgarian:["Sentadilla búlgara","Pie de atrás sobre una silla, bajá con la pierna de adelante. Cambiá a la mitad."],
- sldl:["Peso muerto a una pierna","Inclinate hacia adelante mientras la otra pierna sube atrás. Espalda recta."],
+ sldl:["Peso muerto a una pierna","Inclinate hacia adelante mientras la otra pierna sube atrás. Espalda recta. Cambiá a la mitad."],
  sbridge:["Puente a una pierna","Como el puente, pero con una pierna estirada. Cambiá a la mitad."],
  curtsy:["Estocada cruzada","Cruzá una pierna por detrás de la otra y bajá, como una reverencia."],
  kneepush:["Flexiones de rodillas","Rodillas en el piso, bajá el pecho con el cuerpo recto."],
@@ -334,7 +336,7 @@ const rt=()=>ALL().find(r=>r.id===S.routine)||RT[0];
 const totalSec=r=>{const n=r.ex.length*S.rounds;return n*S.work+(n-1)*S.rest};
 const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 
-const thumb=k=>load("pj",{}).on===false?`<svg class="fig" data-k="${k}" viewBox="0 -8 120 118" aria-hidden="true"></svg>`:`<img class="fig" src="mini/${k}.webp?v=1" alt="" loading="lazy" style="object-fit:contain">`;
+const thumb=k=>load("pj",{}).on===false?`<svg class="fig" data-k="${k}" viewBox="0 -8 120 118" aria-hidden="true"></svg>`:`<img class="fig" src="mini/${k}.webp?v=2" alt="" loading="lazy" style="object-fit:contain">`;
 function renderHome(){
   $("sStreak").textContent=streak();$("sTotal").textContent=H.length;
   $("sMin").textContent=Math.round(H.reduce((a,h)=>a+h.sec,0)/60);
@@ -373,7 +375,7 @@ $("settings").addEventListener("change",e=>{if(e.target.dataset.t==="mix"){S.mix
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="17";
+const VERSION="18";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -409,7 +411,7 @@ const COACHES=[{id:"coach1",name:"Coach energético",desc:"Joven, con energía y
  {id:"luna",name:"Luna",desc:"Porrista: ¡dale, dale, vos podés!"},
  {id:"heroe",name:"Capitán Poder",desc:"Superhéroe con voz de locutor"},
  {id:"phone",name:"Voz del celular",desc:"Sin grabaciones, la voz del teléfono"}];
-const CLIPKEYS=["prep","rest","half","done","test"].concat(Object.keys(EX));
+const CLIPKEYS=["prep","rest","half","flip","done","test"].concat(Object.keys(EX));
 const voiceEl=new Audio();voiceEl.setAttribute("playsinline","");voiceEl.preload="auto";
 let vq=[];
 function coach(){return COACHES.find(c=>c.id===S.coach)||COACHES[0]}
@@ -440,7 +442,7 @@ function enter(i,talk=true){
   $("phase").textContent=p.t==="prep"?"Preparate":p.t==="rest"?"Descanso":"¡Vamos!";
   $("ex").textContent=cur?EX[cur.e][0]:"";
   $("tip").textContent=cur?EX[cur.e][1]:"";
-  $("fig").dataset.k=cur?cur.e:"rest";use3D(cur?cur.e:null);
+  clearTimeout(flipT);$("phase").classList.remove("cl");$("fig").dataset.k=cur?cur.e:"rest";use3D(cur?cur.e:null);setSide(false);
   $("next").textContent=p.t==="work"?(nw?"Después: "+EX[nw.e][0]:"Último ejercicio"):"";
   const works=plan.filter(x=>x.t==="work"),wi=plan.slice(0,i+1).filter(x=>x.t==="work").length;
   $("count").textContent=(p.t==="work"?wi:Math.min(wi+1,works.length))+" / "+works.length;
@@ -449,10 +451,17 @@ function enter(i,talk=true){
   draw();
 }
 function draw(){$("sec").textContent=left;$("fg").style.strokeDashoffset=C*(1-left/dur)}
+// ejercicios de un solo lado: a la mitad del tiempo el coach avisa y el personaje se da vuelta
+const ONESIDE=new Set(["side","sideplankdip","glutekick","sideleg","bulgarian","sldl","sbridge","quad"]);
+let flipT=0;
+function setSide(v){if(F3)F3.side(v);$("fig").style.transform=v?"scaleX(-1)":""}
+function changeSide(){beep(990,.2);setTimeout(()=>{if(!paused)speak(["flip"],"Mitad. Cambiá de lado")},260);
+  const d=document.querySelector(".disc"),p=$("phase");d.classList.add("flip");setTimeout(()=>setSide(true),220);setTimeout(()=>d.classList.remove("flip"),240);
+  p.textContent="¡Cambiá de lado!";p.classList.add("cl");clearTimeout(flipT);flipT=setTimeout(()=>{p.classList.remove("cl");if(!paused&&plan[idx].t==="work")p.textContent="Otro lado"},3500)}
 function step(){if(paused)return;left--;
   if(left<=0){if(idx+1>=plan.length)return finish();enter(idx+1);return}
   if(left<=3)beep(880,.15);
-  if(plan[idx].t==="work"&&left===Math.floor(dur/2)&&dur>=20)speak(["half"],"Mitad");
+  if(plan[idx].t==="work"&&left===Math.floor(dur/2)){if(ONESIDE.has(plan[idx].e))changeSide();else if(dur>=20)speak(["half"],"Mitad")}
   draw();}
 function start(){build();paused=false;$("pp").textContent="❚❚";show("run");enter(0);clearInterval(tick);tick=setInterval(step,1000);wake(true)}
 function stopRun(){clearInterval(tick);try{speechSynthesis.cancel()}catch(e){}wake(false)}
@@ -607,7 +616,7 @@ $("pjO").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 $("t_3d").addEventListener("change",e=>{PJ.on=e.target.checked;save("pj",PJ);renderHome();renderPJ();if(PJ.on)load3D()});
 function load3D(){
   if(f3state==="cargando"||F3||!PJ.on)return;f3state="cargando";
-  const s=document.createElement("script");s.src="fig3d.js?v=5";
+  const s=document.createElement("script");s.src="fig3d.js?v=6";
   const fail=e=>{f3state="error";s.remove();$("pjM").textContent="No se pudo cargar el personaje 3D. La app sigue con el muñeco de siempre."};
   s.onerror=fail;
   s.onload=()=>{canvas3=document.createElement("canvas");canvas3.setAttribute("aria-hidden","true");
