@@ -155,12 +155,13 @@ Object.assign(MOVES,{
  sargento_fin:{s:7,cyc:true,dist:4.75,y:.95,view:[14,4],pose:p=>{const e=ss(.03,.11,p)*(1-ss(.80,.88,p)),n=ss(.40,.45,p)*(1-ss(.50,.56,p));return std({...feet(x=>F(.07*x,.12,16)),spine:[-3-2*e,0,0],neck:[-1+9*n,0,0],armL:dnL,armR:lerpP(dnR,salR,e)})}},
  sargento_medalla:{s:3.4,dist:4.75,y:.95,view:[12,4],prop:'medal',pose:t=>std({hipR:[3+3*t,0,0],spine:[2+3*t,0,0],neck:[-3+3*t,0,0],...arms(x=>({ch:[.085*x,.16,mix(.36,.43,t)],at:[0,0,0],e:1,pole:[.8*x,-1,-.2],loc:1,fing:[-.25*x,.10,1],palm:[-.55*x,.85,.1],curl:34}))})}
 });
-const belly=x=>cl([.055*x,-.085,x>0?.235:.205],[x,-.5,-.25],[-.9*x,-.25,.12],[0,.05,-1],10),gassho=x=>cl([.034*x,.175,.27],[x,-.75,-.15],[0,1,.22],[-x,0,0],0),thighs=x=>cl([.19*x,-.30,.10],[.8*x,0,-1],[-.1*x,-1,.15],[-.25*x,-.1,-1],8);
+const side0=x=>cl([.285*x,-.235,.075],[.55*x,0,-1],[-.05*x,-1,.12],[-x,0,-.15],24),
+ baoR=cl([-.100,.176,.306],[-1,-.42,.12],[.97,.03,.20],[.05,-.42,-.9],88),baoL=cl([.046,.112,.318],[1,-.42,.12],[-.36,.92,.06],[-.90,-.36,-.10],-2),bao=x=>x>0?baoL:baoR,belly=side0;
 Object.assign(MOVES,{
- sensei_idle:{s:5,dist:4.75,y:.95,view:[14,4],pose:t=>std({spine:[1.5*t,0,0],neck:[3,0,0],...feet(x=>F(.12*x,.12,12)),...arms(belly)})},
- sensei_hola:{s:4.2,cyc:true,dist:4.75,y:.95,view:[24,5],pose:p=>{const g=ss(0,.12,p)*(1-ss(.86,1,p)),b=ss(.14,.36,p)*(1-ss(.56,.80,p));return std({hip:[0,.99,-.10*b],hipR:[30*b,0,0],spine:[14*b,0,0],neck:[3+8*b,0,0],...feet(x=>F(.08*x,.12,10)),...arms(x=>{const t=thighs(x);t.ch[2]+=.21*b;t.ch[1]-=.03*b;return lerpP(belly(x),t,g)})})}},
+ sensei_idle:{s:5,dist:4.75,y:.95,view:[14,4],pose:t=>std({spine:[1.5*t,0,0],neck:[2,0,0],...feet(x=>F(.12*x,.12,12)),...arms(side0)})},
+ sensei_hola:{s:4.4,cyc:true,dist:4.75,y:.95,view:[14,4],pose:p=>{const g=ss(.02,.20,p)*(1-ss(.80,.98,p)),b=ss(.30,.45,p)*(1-ss(.58,.74,p));return std({hip:[0,.99,-.05*b],hipR:[13*b,0,0],spine:[2+7*b,0,0],neck:[2+7*b,0,0],...feet(x=>F(.08*x,.12,10)),...arms(x=>lerpP(side0(x),bao(x),g))})}},
  sensei_mitad:{s:4.6,cyc:true,dist:4.75,y:.95,view:[26,5],pose:p=>{const c=.5-.5*C(2*PI*p),q=sin(2*PI*p);return std({hip:[0,.93-.05*c,.02+.05*c],hipR:[2+3*c,0,0],spine:[2,6*q,0],neck:[0,-6*q,0],knee:[.35,0,1],...feet(x=>F(.20*x,.12,16)),...arms(x=>cl([mix(.13,.12,c)*x,mix(-.02,.20,c)+.05*q,mix(.17,.40,c)],[x,-.7,-.35],[0,mix(.45,.95,c),mix(.85,.32,c)],[-.1*x,mix(-.75,-.25,c),mix(.45,.95,c)],6))})}},
- sensei_fin:{s:7,cyc:true,dist:4.75,y:.95,view:[22,5],pose:p=>{const b=ss(.10,.26,p)*(1-ss(.55,.74,p));return std({hip:[0,.99,-.08*b],hipR:[24*b,0,0],spine:[16*b,0,0],neck:[3+8*b,0,0],...feet(x=>F(.07*x,.12,10)),...arms(gassho)})}},
+ sensei_fin:{s:7,cyc:true,dist:4.75,y:.95,view:[14,4],pose:p=>{const b=ss(.14,.30,p)*(1-ss(.55,.74,p));return std({hip:[0,.99,-.08*b],hipR:[17*b,0,0],spine:[12*b,0,0],neck:[3+8*b,0,0],...feet(x=>F(.07*x,.12,10)),...arms(bao)})}},
  sensei_medalla:{...MOVES.sargento_medalla,s:4.6,pose:t=>{const o=MOVES.sargento_medalla.pose(t);o.hipR=[4+10*t,0,0];o.spine=[3+6*t,0,0];o.neck=[2+3*t,0,0];return o}}
 });
 export const has=k=>!!MOVES[k];
@@ -224,7 +225,16 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.135,.052),smoothstep(.53,.55,c1
     const B=A.clone().addScaledVector(d,x).addScaledVector(p,h),C=A.clone().addScaledVector(d,L),h0=pole0(a,b,c);
     put(a,A,turn(seg(a,b),h0,B.clone().sub(A),p));put(b,B,turn(seg(b,c),h0,C.clone().sub(B),p));return C}
   const palm0={};for(const s of 'LR'){const n=seg('hand'+s,'tip'+s).cross(seg('kn5'+s,'kn2'+s)).normalize();if(n.x*(s==='L'?-1:1)<0)n.negate();palm0[s]=n}
-  const curl=(s,d)=>{const ax=seg('kn5'+s,'kn2'+s).normalize(),q=new Quaternion().setFromAxisAngle(ax,d*R);const t=seg('hand'+s,'tip'+s);if(t.clone().applyQuaternion(q).sub(t).dot(palm0[s])*d<0)q.invert();put('fing'+s,child('hand'+s,'fing'+s),Q['hand'+s].clone().multiply(q))};
+  const curl0=(s,d)=>{const ax=seg('kn5'+s,'kn2'+s).normalize(),q=new Quaternion().setFromAxisAngle(ax,d*R);const t=seg('hand'+s,'tip'+s);if(t.clone().applyQuaternion(q).sub(t).dot(palm0[s])*d<0)q.invert();put('fing'+s,child('hand'+s,'fing'+s),Q['hand'+s].clone().multiply(q))};
+  const curl=(s,d)=>{curl0(s,d);if(!J['d21'+s])return; // coaches: cada dedo con sus tres falanges y el pulgar
+    const H=Q['hand'+s],ax=seg('kn5'+s,'kn2'+s).normalize(),sg=(()=>{const t=seg('hand'+s,'tip'+s),q=new Quaternion().setFromAxisAngle(ax,.3);return t.clone().applyQuaternion(q).sub(t).dot(palm0[s])<0?-1:1})();
+    const a=Math.max(-6,d),fist=ss(45,85,d);
+    for(let f=2;f<=5;f++){let q=H.clone(),par='hand';for(let p=1;p<=3;p++){q=q.clone().multiply(new Quaternion().setFromAxisAngle(ax,sg*R*(a<0?a*.4:a*[.93,1.08,.52][p-1]+(p===1?(f-2)*1.5*fist:0))));const n='d'+f+p+s;put(n,child(par+(par==='hand'?s:''),n),q);par=n}}
+    const t0=seg('d11'+s,'e1'+s).normalize(),ac=seg('kn2'+s,'kn5'+s).normalize(),fw=seg('hand'+s,'tip'+s).normalize(),tg=ac.clone().multiplyScalar(.50).addScaledVector(fw,.62).addScaledVector(palm0[s],.62).normalize(),k=Math.min(1,Math.max(0,d)/85);
+    const q1=new Quaternion().slerp(new Quaternion().setFromUnitVectors(t0,tg),.25*Math.min(1,k*2)*(1-fist)+.80*fist),b2=fw.clone().multiplyScalar(-.15).add(ac).normalize(),ax2=tg.clone().cross(b2).normalize();
+    let q=H.clone().multiply(q1);put('d11'+s,child('hand'+s,'d11'+s),q);
+    const bend=x=>new Quaternion().setFromAxisAngle(ax2.clone().applyQuaternion(q1.clone().invert()),x*R*fist);
+    q=q.clone().multiply(bend(34));put('d12'+s,child('d11'+s,'d12'+s),q);q=q.clone().multiply(bend(38));put('d13'+s,child('d12'+s,'d13'+s),q)};
   let jawA=0,lastP=null,frz=null,blT=0,sy=0,sd=0;
   function apply(P){
     let hipQ,hip;const feet={};

@@ -5,17 +5,18 @@ src=open('build.py').read()
 def rp(a,b):
     global src
     assert a in src,a;src=src.replace(a,b,1)
-rp("B=(['tail'] if FEM else [])+['hips'","B=['jaw','hips'")
-rp("def mp(b):\n","JAW={'jaw','special04','oris02','oris01','oris06','oris07'}\ndef mp(b):\n    if b.split('.')[0] in JAW or b.startswith('tongue'):return 'jaw'\n")
-rp("if FEM:  # mismas","if True:  # mismas");rp("off['tail']=off['head']","off['jaw']=off['head']")
-rp("jp={'hips'","jp={'jaw':bh('jaw'),'hips'")
+rp("B=(['tail'] if FEM else [])+['hips'","B=['jaw']+[f'd{f}{p}{s}' for s in 'LR' for f in range(1,6) for p in(1,2,3)]+['hips'")
+rp("def mp(b):\n","JAW={'jaw','special04','oris02','oris01','oris06','oris07'}\ndef mp(b):\n    if b.split('.')[0] in JAW or b.startswith('tongue'):return 'jaw'\n    if b.startswith('finger'):return 'd'+b[6]+b[8]+b[-1]\n")
+rp("if FEM:  # mismas","if True:  # mismas");rp("off['tail']=off['head']","off['jaw']=off['head']\n    for x in off:\n        if x[0]=='d' and x[1:2].isdigit():off[x]=off['hand'+x[-1]]")
+rp("x=g+k[-1] if g else k","x=g+k[-1] if g else ('hand'+k[-1] if k[0]=='e' and k[1:2].isdigit() else k)")
+rp("jp={'hips'","jp={**{f'd{f}{p}{s}':bh(f'finger{f}-{p}.{s}') for s in 'LR' for f in range(1,6) for p in(1,2,3)},**{f'e{f}{s}':bt(f'finger{f}-3.{s}') for s in 'LR' for f in range(1,6)},'jaw':bh('jaw'),'hips'")
 rp("m=.30 if FEM else .55","m=CFG['musc']")
 rp("tgt('mouth-corner-puller',.55,'expression/units/caucasian/')","ag=CFG['age']\nfor n_,s_ in(('caucasian-male-young',-ag),('caucasian-male-old',ag),('universal-male-young-averagemuscle-averageweight',-ag*(1-m)),('universal-male-young-maxmuscle-averageweight',-ag*m),('universal-male-old-averagemuscle-averageweight',ag*(1-m)),('universal-male-old-maxmuscle-averageweight',ag*m)):tgt(n_,s_)\ntgt('mouth-corner-puller',CFG['smile'],'expression/units/caucasian/')")
 A,E_=src.split('# --- exportar')
 exec(A)
 # juntar los dedos (saludo, palmas)
 for s in 'LR':
-    kn={f:bh(f'finger{f}-1.{s}') for f in(2,3,4,5)};tp={f:bt(f'finger{f}-3.{s}') for f in(2,3,4,5)}
+    kn={f:jp[f'd{f}1{s}'] for f in(2,3,4,5)};tp={f:jp[f'e{f}{s}'] for f in(2,3,4,5)}
     nr=np.cross(kn[2]-kn[5],(tp[3]+tp[4])/2-(kn[3]+kn[4])/2);nr/=np.linalg.norm(nr);fl=lambda v:v-nr*(v@nr)
     m_=fl(tp[3]-kn[3])/np.linalg.norm(fl(tp[3]-kn[3]))+fl(tp[4]-kn[4])/np.linalg.norm(fl(tp[4]-kn[4]));m_/=np.linalg.norm(m_)
     for f in(2,3,4,5):
@@ -24,9 +25,17 @@ for s in 'LR':
         for k_ in(1,2,3):
             for v_,x_ in W[f'finger{f}-{k_}.{s}']:wf[v_]+=x_
         q=V-kn[f];a_=an*np.clip(wf,0,1)[:,None];ro=q*np.cos(a_)+np.cross(nr,q)*np.sin(a_)+nr*(q@nr)[:,None]*(1-np.cos(a_));I_=wf>0;V[I_]=(kn[f]+ro)[I_]
+        for k_ in [f'd{f}{p}{s}' for p in(1,2,3)]+[f'e{f}{s}']:
+            q_=jp[k_]-jp[f'd{f}1{s}'];jp[k_]=jp[f'd{f}1{s}']+q_*np.cos(an)+np.cross(nr,q_)*np.sin(an)+nr*(q_@nr)*(1-np.cos(an))
+w_full=w.copy()  # la ropa usa un solo hueso de dedos; la piel, todas las falanges
+for M in(w,wt):
+    for s in 'LR':
+        c_=[B.index(f'd{f}{p}{s}') for f in range(1,6) for p in(1,2,3)];M[:,B.index('fing'+s)]+=M[:,c_].sum(1);M[:,c_]=0
+ar=arm('L')+arm('R')
 keep={k:parts[k] for k in('eyel','eyer')};parts.clear();COL={};BIAS={};PAT={}
 hf=open('hair_f.py').read();exec(hf[:hf.index("def back(")])
 def part(name,P,WW,T,col,bias=.0,pat=None):
+    if name=='skin':WW=w_full
     put(name,P,WW,T);COL[name]=col;BIAS[name]=bias
     if pat:PAT[name]=pat
 def rigid(name,items,bone,col,bias=.0,pat=None):

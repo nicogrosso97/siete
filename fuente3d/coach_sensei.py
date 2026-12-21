@@ -75,7 +75,7 @@ def cheek(sg,y,z):  # punto de la piel en el costado de la cara
     return fv[max(k,key=lambda q:fv[q,0]*sg)] if k else np.array([sg*.5,y,z])
 for sg in(-1,1):  # patillas pegadas a la mejilla, que bajan hacia el mentón
     for r_ in range(4):
-        for k in range(4):
+        for k in range(3):
             y=8.02-.17*k-.03*r_;z=.52+.13*r_+.09*k;pts=[]
             for m_ in range(4):
                 q=cheek(sg,y-.17*m_,z+.10*m_).copy();q[0]+=sg*(.015+.03*np.sin(np.pi*m_/3));q[1]=y-.17*m_;q[2]=z+.10*m_;pts.append(q)
