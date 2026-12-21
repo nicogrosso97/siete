@@ -155,6 +155,14 @@ Object.assign(MOVES,{
  sargento_fin:{s:7,cyc:true,dist:4.75,y:.95,view:[14,4],pose:p=>{const e=ss(.03,.11,p)*(1-ss(.80,.88,p)),n=ss(.40,.45,p)*(1-ss(.50,.56,p));return std({...feet(x=>F(.07*x,.12,16)),spine:[-3-2*e,0,0],neck:[-1+9*n,0,0],armL:dnL,armR:lerpP(dnR,salR,e)})}},
  sargento_medalla:{s:3.4,dist:4.75,y:.95,view:[12,4],prop:'medal',pose:t=>std({hipR:[3+3*t,0,0],spine:[2+3*t,0,0],neck:[-3+3*t,0,0],...arms(x=>({ch:[.085*x,.16,mix(.36,.43,t)],at:[0,0,0],e:1,pole:[.8*x,-1,-.2],loc:1,fing:[-.25*x,.10,1],palm:[-.55*x,.85,.1],curl:34}))})}
 });
+const belly=x=>cl([.055*x,-.085,x>0?.235:.205],[x,-.5,-.25],[-.9*x,-.25,.12],[0,.05,-1],10),gassho=x=>cl([.034*x,.175,.27],[x,-.75,-.15],[0,1,.22],[-x,0,0],0),thighs=x=>cl([.19*x,-.30,.10],[.8*x,0,-1],[-.1*x,-1,.15],[-.25*x,-.1,-1],8);
+Object.assign(MOVES,{
+ sensei_idle:{s:5,dist:4.75,y:.95,view:[14,4],pose:t=>std({spine:[1.5*t,0,0],neck:[3,0,0],...feet(x=>F(.12*x,.12,12)),...arms(belly)})},
+ sensei_hola:{s:4.2,cyc:true,dist:4.75,y:.95,view:[24,5],pose:p=>{const g=ss(0,.12,p)*(1-ss(.86,1,p)),b=ss(.14,.36,p)*(1-ss(.56,.80,p));return std({hip:[0,.99,-.10*b],hipR:[30*b,0,0],spine:[14*b,0,0],neck:[3+8*b,0,0],...feet(x=>F(.08*x,.12,10)),...arms(x=>{const t=thighs(x);t.ch[2]+=.21*b;t.ch[1]-=.03*b;return lerpP(belly(x),t,g)})})}},
+ sensei_mitad:{s:4.6,cyc:true,dist:4.75,y:.95,view:[26,5],pose:p=>{const c=.5-.5*C(2*PI*p),q=sin(2*PI*p);return std({hip:[0,.93-.05*c,.02+.05*c],hipR:[2+3*c,0,0],spine:[2,6*q,0],neck:[0,-6*q,0],knee:[.35,0,1],...feet(x=>F(.20*x,.12,16)),...arms(x=>cl([mix(.13,.12,c)*x,mix(-.02,.20,c)+.05*q,mix(.17,.40,c)],[x,-.7,-.35],[0,mix(.45,.95,c),mix(.85,.32,c)],[-.1*x,mix(-.75,-.25,c),mix(.45,.95,c)],6))})}},
+ sensei_fin:{s:7,cyc:true,dist:4.75,y:.95,view:[22,5],pose:p=>{const b=ss(.10,.26,p)*(1-ss(.55,.74,p));return std({hip:[0,.99,-.08*b],hipR:[24*b,0,0],spine:[16*b,0,0],neck:[3+8*b,0,0],...feet(x=>F(.07*x,.12,10)),...arms(gassho)})}},
+ sensei_medalla:{...MOVES.sargento_medalla,s:4.6,pose:t=>{const o=MOVES.sargento_medalla.pose(t);o.hipR=[4+10*t,0,0];o.spine=[3+6*t,0,0];o.neck=[2+3*t,0,0];return o}}
+});
 export const has=k=>!!MOVES[k];
 export async function makeFigure(canvas,url,opt={}){
   const buf=await fetch(url).then(r=>{if(!r.ok)throw Error('no se pudo bajar el modelo');return r.arrayBuffer()});
@@ -171,7 +179,7 @@ export async function makeFigure(canvas,url,opt={}){
     g.setAttribute('skinIndex',new BufferAttribute(new Uint8Array(buf,o+p.i,p.nv*4),4));
     g.setAttribute('skinWeight',new BufferAttribute(new Uint8Array(buf,o+p.w,p.nv*4),4,true));
     g.setIndex(new BufferAttribute(new Uint16Array(buf.slice(o+p.t,o+p.t+p.nt*6)),1));g.computeVertexNormals();
-    const eye=p.name.startsWith('eye');m=new MeshStandardMaterial({color:eye?0xffffff:col[p.name],roughness:eye?.25:p.name==='skin'?.62:.85,side:/shirt|shorts|pants|cuff|beret|band|belt/.test(p.name)?DoubleSide:0});
+    const eye=p.name.startsWith('eye');m=new MeshStandardMaterial({color:eye?0xffffff:col[p.name],roughness:eye?.25:p.name==='skin'?.62:.85,side:/shirt|shorts|pants|cuff|beret|band|belt|lapel/.test(p.name)?DoubleSide:0});
     const bias={shirt:.022,shorts:.012,sock:.008,shoe:.014,sole:.02,hair:.012,brow:.01}[p.name];const bs=head.bias?head.bias[p.name]:bias,pat=head.pat&&head.pat[p.name];
     if(bs)m.onBeforeCompile=sh=>{ // la ropa siempre gana por milímetros a lo que tiene debajo
       sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRest;').replace('#include <project_vertex>','#include <project_vertex>\nvRest=position;vec4 pb=projectionMatrix*vec4(mvPosition.xyz-normalize(mvPosition.xyz)*'+bs.toFixed(4)+',1.);gl_Position.z=pb.z/pb.w*gl_Position.w;');

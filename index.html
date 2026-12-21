@@ -399,7 +399,7 @@ function renderHome(){
   renderCal();renderMedals();
   const step=(k,l,min,max,st)=>`<div class="row"><span>${l}</span><div class="step"><button data-k="${k}" data-d="-${st}" aria-label="Menos">−</button><output>${tm[k]}${k==="rounds"?"":" s"}</output><button data-k="${k}" data-d="${st}" aria-label="Más">+</button></div></div>`;
   const tog=(k,l)=>`<div class="row"><label for="t_${k}">${l}</label><input type="checkbox" class="sw" id="t_${k}" data-t="${k}"${S[k]?" checked":""}></div>`;
-  $("settings").innerHTML=`<p class="remmsg" style="margin:8px 0 0">${r.w?`Tiempos de <b>${esc(r.name)}</b>${S.t&&S.t[r.id]?` · <button id="tmR" class="lnk">Volver a los recomendados</button>`:" (recomendados)"}`:"Tiempos generales"}</p>`+step("work","Tiempo de ejercicio",10,90,5)+step("rest","Descanso",0,60,5)+step("rounds","Vueltas al circuito",1,5,1)+`<div class="row" style="display:block"><b>Tu coach</b>${COACH3[coach().id]?`<div class="chv" id="ch3"></div>`:""}<div class="coaches">${COACHES.map(c=>`<div class="coach${c.id===coach().id?" on":""}" data-co="${c.id}"><span><b>${c.name}</b><small>${c.desc}</small></span>${c.id==="phone"?"":`<button class="play" data-pv="${c.id}" aria-label="Escuchar a ${c.name}">▶</button>`}</div>`).join("")}</div></div>`+tog("voice","Voz que guía")+tog("beep","Pitidos de cuenta regresiva")+tog("mix","Escuchar junto con tu música (Spotify)")+`<p class="remmsg" style="margin:-4px 0 8px">En iPhone, con esta opción activada la app no suena si el celular está en modo silencio.</p>`+`<div class="row"><span>¿No escuchás nada?</span><button class="btn" id="testS" style="min-width:132px">Probar sonido</button></div><p class="remmsg" id="testM" aria-live="polite" style="margin:0 0 10px"></p>`;
+  $("settings").innerHTML=`<p class="remmsg" style="margin:8px 0 0">${r.w?`Tiempos de <b>${esc(r.name)}</b>${S.t&&S.t[r.id]?` · <button id="tmR" class="lnk">Volver a los recomendados</button>`:" (recomendados)"}`:"Tiempos generales"}</p>`+step("work","Tiempo de ejercicio",10,90,5)+step("rest","Descanso",0,60,5)+step("rounds","Vueltas al circuito",1,5,1)+`<div class="row" style="display:block"><b>Tu coach</b>${COACH3[coach().id]?`<div class="chv" id="ch3" style="background:${COACH3[coach().id].bg}"></div>`:""}<div class="coaches">${COACHES.map(c=>`<div class="coach${c.id===coach().id?" on":""}" data-co="${c.id}"><span><b>${c.name}</b><small>${c.desc}</small></span>${c.id==="phone"?"":`<button class="play" data-pv="${c.id}" aria-label="Escuchar a ${c.name}">▶</button>`}</div>`).join("")}</div></div>`+tog("voice","Voz que guía")+tog("beep","Pitidos de cuenta regresiva")+tog("mix","Escuchar junto con tu música (Spotify)")+`<p class="remmsg" style="margin:-4px 0 8px">En iPhone, con esta opción activada la app no suena si el celular está en modo silencio.</p>`+`<div class="row"><span>¿No escuchás nada?</span><button class="btn" id="testS" style="min-width:132px">Probar sonido</button></div><p class="remmsg" id="testM" aria-live="polite" style="margin:0 0 10px"></p>`;
   const h=new Date().getHours();$("greet").textContent=h<12?"Buen día":h<20?"Buenas tardes":"Buenas noches";
 }
 let fLv=0,fG="",allR=false;
@@ -439,7 +439,7 @@ $("settings").addEventListener("change",e=>{if(e.target.dataset.t==="mix"){S.mix
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="23";
+const VERSION="24";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -475,7 +475,7 @@ const COACHES=[{id:"coach1",name:"Coach energético",desc:"Joven, con energía y
  {id:"luna",name:"Luna",desc:"Porrista: ¡dale, dale, vos podés!"},
  {id:"heroe",name:"Capitán Poder",desc:"Superhéroe con voz de locutor"},
  {id:"phone",name:"Voz del celular",desc:"Sin grabaciones, la voz del teléfono"}];
-const CLIPKEYS=["prep","rest","half","flip","done","medal","mid","test"].concat(Object.keys(EX));
+const CLIPKEYS=["prep","rest","half","flip","done","medal","mid","skip","test"].concat(Object.keys(EX));
 const voiceEl=new Audio();voiceEl.setAttribute("playsinline","");voiceEl.preload="auto";
 let vq=[];
 function coach(){return COACHES.find(c=>c.id===S.coach)||COACHES[0]}
@@ -533,7 +533,7 @@ function stopRun(){clearInterval(tick);try{speechSynthesis.cancel()}catch(e){}wa
 function finish(){stopRun();
   const full=plan.filter(p=>p.t!=="prep").reduce((a,p)=>a+p.s,0),ok=moved>=full*.5;$("newM").innerHTML=$("conf").innerHTML="";
   if(!ok){ // si se salteó más de la mitad, no suma al historial ni a las medallas
-    $("doneH").textContent="Fin";$("doneTxt").textContent="Salteaste más de la mitad de la rutina, así que esta vez no la sumamos a tu historial. ¡La próxima sale!";show("done");doneCoach(-1);return}
+    $("doneH").textContent="Fin";$("doneTxt").textContent="Salteaste más de la mitad de la rutina, así que esta vez no la sumamos a tu historial. ¡La próxima sale!";show("done");doneCoach(-1);speak(["skip"],"Hoy fue cortito. ¡La próxima la hacemos completa!");return}
   const before=medals(H);H.push({day:today(),at:Date.now(),r:S.routine,sec:Math.min(full,moved),c:coach().id});save("hist",H);
   const got=medals(H).filter((m,i)=>m.day&&!before[i].day);
   beep(660,.2);setTimeout(()=>beep(990,.4),220);speak(got.length?["done","medal"]:["done"],"¡Terminaste! Muy bien."+(got.length?" ¡Ganaste una medalla!":""));
@@ -734,7 +734,7 @@ function load3D(){
   if(f3state==="cargando"||F3||!PJ.on)return;f3state="cargando";$("pjM").textContent="Cargando personaje…";
   const fail=()=>{f3state="error";$("pjM").textContent="No se pudo cargar el personaje 3D. La app sigue con el muñeco de siempre."};
   if(window.Fig3D)return make3D(fail);
-  const s=document.createElement("script");s.src="fig3d.js?v=9";s.onerror=()=>{s.remove();fail()};s.onload=()=>make3D(fail);document.head.append(s);
+  const s=document.createElement("script");s.src="fig3d.js?v=10";s.onerror=()=>{s.remove();fail()};s.onload=()=>make3D(fail);document.head.append(s);
 }
 function make3D(fail){
   const cv=document.createElement("canvas"),sex=PJ.sex;cv.setAttribute("aria-hidden","true");let x0=null;
@@ -760,7 +760,7 @@ function loop3(now){
 renderPJ();load3D();requestAnimationFrame(loop3);
 
 // ---- Coach en 3D: saluda al empezar, arenga a la mitad y cierra el entrenamiento. Los ejercicios los muestra siempre el muñeco.
-const COACH3={sargento:{bin:"sargento.bin?v=2"}};
+const COACH3={sargento:{bin:"sargento.bin?v=2",bg:"#eef0e2"},sensei:{bin:"sensei.bin?v=1",bg:"#bfd3cc"}};
 let CF=null,cfId="",cfCv=null,cfBusy="",cT=0,cG="",cOnce=0,cLast=0,cUntil=0;
 const hasC=()=>PJ.on&&CF&&cfId===coach().id;
 function loadC(){const id=coach().id,m=COACH3[id];if(!PJ.on||!m||cfId===id||cfBusy===id)return;
@@ -774,8 +774,8 @@ const isMid=i=>{if(!plan[i]||plan[i].t!=="rest"||!hasC()||plan[i].s<8)return fal
 function coachMoment(p){ // cuánto se queda en pantalla antes de dejarle el lugar al muñeco
   let s=0;if(hasC()){if(p.t==="prep"&&idx===0){s=Math.min(6,p.s-3);gest("hola")}else if(isMid(idx)){s=Math.max(3,Math.min(6,p.s-4));gest("mitad")}}
   cUntil=s?dur-s:Infinity;placeC(s?$("runC"):null)}
-function placeC(el){const on=el===$("runC");$("runC").hidden=!on;$("run3").style.opacity=on?"0":"";$("fig").style.opacity=on?"0":"";if(el&&cfCv&&cfCv.parentNode!==el)el.append(cfCv)}
-function doneCoach(n){const ok=hasC();$("doneC").hidden=!ok;if(ok){$("doneC").append(cfCv);CF.spin(0);gest(n>0?"medalla":"fin")}}
+function placeC(el){const on=el===$("runC");$("runC").hidden=!on;$("run3").style.opacity=on?"0":"";$("fig").style.opacity=on?"0":"";if(el&&cfCv&&cfCv.parentNode!==el)el.append(cfCv);if(on)el.style.background=COACH3[cfId].bg}
+function doneCoach(n){const ok=hasC();$("doneC").hidden=!ok;if(ok){$("doneC").append(cfCv);$("doneC").style.background=COACH3[cfId].bg;CF.spin(0);gest(n>0?"medalla":"fin")}}
 function loopC(now){requestAnimationFrame(loopC);const dt=Math.min(100,now-cLast);cLast=now;if(!hasC())return;
   const run=!$("run").hidden,dn=!$("done").hidden;let el=null;
   if(run){if($("runC").hidden)return;if(left<=cUntil){placeC(null);return}el=$("runC")}else if(dn)el=$("doneC");else{el=$("ch3");if(!el||$("home").hidden)return;const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return}
