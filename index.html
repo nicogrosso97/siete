@@ -53,6 +53,11 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
 .rt.on{border-color:var(--red)}
 .rt h3{font-size:24px;font-weight:800}
 .rt p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.rth{display:flex;gap:6px;margin:10px 0 2px}.rth .fig{width:calc(20% - 5px);margin:0;border-radius:10px;flex:none;aspect-ratio:1}
+.rt .rtm{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:8px;font-size:14px}.rtm b{color:var(--ink);font:800 20px "Barlow Condensed",sans-serif}
+.lv{padding:1px 10px;border-radius:10px;font-weight:600;color:#fff}.l0{background:#4a5670}.l1{background:#1b7f4d}.l2{background:#8a5a00}.l3{background:#c4261b}
+#fLv,#fG{padding-bottom:8px;scrollbar-width:none}
+.lnk{min-height:0;padding:0;color:var(--red);font-weight:600;text-decoration:underline}
 .set{background:var(--card);border-radius:18px;padding:8px 16px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border:0}
@@ -67,7 +72,7 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
   <header><h1>SIETE</h1><span id="greet" style="color:var(--mute)"></span></header>
   <div class="stats">
     <div class="stat"><b id="sStreak">0</b><span>días seguidos</span></div>
-    <div class="stat"><b id="sTotal">0</b><span>entrenamientos</span></div>
+    <div class="stat"><b id="sTotal">0</b><span>sesiones</span></div>
     <div class="stat"><b id="sMin">0</b><span>minutos</span></div>
   </div>
   <section class="hero">
@@ -90,10 +95,12 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
   .rt .tag{display:inline-block;margin-top:6px;font-size:13px;color:var(--red);font-weight:600}
   .new{border:2px dashed var(--line);background:none;color:var(--red);font:800 22px "Barlow Condensed",sans-serif;min-height:96px}
   </style>
+  <h2 class="sec">Rutinas</h2>
+  <div class="chips" id="fLv" role="group" aria-label="Nivel"></div>
+  <div class="chips" id="fG" role="group" aria-label="Objetivo"></div>
+  <div class="list" id="routines"></div>
   <h2 class="sec">Tu calendario</h2>
   <div class="cal"><div class="calh"><button id="calP" aria-label="Mes anterior">‹</button><b id="calT"></b><button id="calN" aria-label="Mes siguiente">›</button></div><div class="grid" id="calG"></div><p class="calf" id="calF"></p></div>
-  <h2 class="sec">Rutinas</h2>
-  <div class="list" id="routines"></div>
   <h2 class="sec">Ajustes</h2>
   <div class="set" id="settings"></div>
   <style>
@@ -305,17 +312,38 @@ const CAT={cardio:["jj","knees","march","climb","burpee","skater","butt","starju
  abdomen:["crunch","plank","side","bike","legs","superman","russian","flutter","deadbug","vup","sideplankdip","hollow","revcrunch","birddog"],
  estiramiento:["reach","toetouch","quad","hamstring","catcow","cobra","childpose"]};
 const CATN={cardio:"Cardio",piernas:"Piernas",brazos:"Brazos y pecho",abdomen:"Abdomen",estiramiento:"Estiramiento"};
+// lv: 1 principiante, 2 intermedio, 3 avanzado · g: objetivos · w/d/v: segundos de ejercicio, descanso y vueltas recomendados
 const RT=[
- {id:"clasico",name:"Clásico 7 minutos",desc:"El circuito original: cuerpo completo, 12 ejercicios.",ex:["jj","wall","push","crunch","stepup","squat","dips","plank","knees","lunge","pushrot","side"]},
- {id:"abs",name:"Abdominales",desc:"Zona media y estabilidad.",ex:["crunch","plank","bike","legs","climb","side","crunch","plank"]},
- {id:"piernas",name:"Piernas y glúteos",desc:"Tren inferior sin equipamiento.",ex:["squat","lunge","bridge","wall","sumo","calf","stepup","sq_hold"]},
- {id:"silencio",name:"Sin saltos",desc:"Para departamento: nada de impacto.",ex:["march","wall","push","crunch","squat","dips","plank","bridge","lunge","side"]},
- {id:"cardio",name:"Cardio intenso",desc:"Para transpirar: saltos y ritmo alto.",ex:["burpee","skater","jj","climb","tuckjump","butt","squatjump","knees","lathop","starjump"]},
- {id:"brazos",name:"Brazos y pecho",desc:"Flexiones de todo tipo y hombros.",ex:["kneepush","push","inclinepush","dips","pike","shouldertap","plankup","pushrot","armcircles"]},
- {id:"core",name:"Core completo",desc:"Abdomen y espalda, sin apuro.",ex:["deadbug","vup","russian","flutter","revcrunch","birddog","hollow","sideplankdip","superman"]},
- {id:"piernas2",name:"Piernas avanzado",desc:"Estocadas, búlgaras y glúteos.",ex:["sidelunge","revlunge","bulgarian","curtsy","glutekick","sideleg","sldl","sbridge","squatjump","wall"]},
- {id:"estirar",name:"Estiramiento final",desc:"Para aflojar después de entrenar.",ex:["reach","toetouch","quad","hamstring","catcow","cobra","childpose"]}
+ {id:"clasico",name:"Clásico 7 minutos",desc:"El circuito original: cuerpo completo, 12 ejercicios.",lv:2,g:["quemar","fuerza"],ex:["jj","wall","push","crunch","stepup","squat","dips","plank","knees","lunge","pushrot","side"]},
+ {id:"primer",name:"Primer paso",desc:"Si nunca entrenaste o volvés después de mucho. Corta, suave y sin piso difícil.",lv:1,g:["fuerza"],w:20,d:20,v:1,ex:["march","squat","inclinepush","calf","bridge","armcircles","crunch","birddog"]},
+ {id:"suave",name:"Cuerpo completo suave",desc:"El segundo paso: un poco más de trabajo, con descansos largos.",lv:1,g:["fuerza","quemar"],w:30,d:20,v:1,ex:["march","wall","kneepush","revlunge","deadbug","boxing","bridge","plank","sideleg","superman"]},
+ {id:"moverse",name:"Cardio tranquilo",desc:"Sube las pulsaciones sin saltar y sin tirarse al piso.",lv:1,g:["quemar"],w:30,d:15,v:2,ex:["march","boxing","squat","armcircles","revlunge","calf"]},
+ {id:"completo",name:"Cuerpo completo 15",desc:"Piernas, brazos, abdomen y cardio, todo en un cuarto de hora.",lv:2,g:["fuerza","quemar"],w:35,d:15,v:2,ex:["jj","squat","push","climb","lunge","dips","bike","skater","bridge"]},
+ {id:"quema",name:"Quemar calorías",desc:"Cardio y piernas alternados para no parar nunca.",lv:2,g:["quemar"],w:40,d:20,v:2,ex:["jumprope","squat","skater","climb","butt","lunge","boxing","jj"]},
+ {id:"fuerza",name:"Fuerza total",desc:"Ejercicios lentos y controlados, con tiempo para recuperar.",lv:2,g:["fuerza"],w:40,d:25,v:2,ex:["push","bulgarian","dips","sldl","pike","sumo","plankup","sbridge"]},
+ {id:"abdomen",name:"Abdomen fuerte",desc:"Diez minutos solo para la zona media.",lv:2,g:["abdomen"],w:35,d:15,v:2,ex:["bike","plank","legs","russian","side","revcrunch"]},
+ {id:"vecinos",name:"HIIT silencioso",desc:"Intenso pero sin saltos: los vecinos no se enteran.",lv:2,g:["quemar","fuerza"],w:40,d:15,v:2,ex:["sumo","boxing","push","revlunge","shouldertap","glutekick","inchworm","bike"]},
+ {id:"tabata",name:"Tabata 8 minutos",desc:"20 segundos a fondo y 10 de descanso. Cuatro ejercicios, cuatro vueltas.",lv:3,g:["quemar"],w:20,d:10,v:4,ex:["burpee","climb","squatjump","knees"]},
+ {id:"fuego",name:"Fuego total",desc:"La más dura: veinte minutos de fuerza y saltos.",lv:3,g:["quemar","fuerza"],w:45,d:15,v:2,ex:["burpee","pushrot","squatjump","vup","bulgarian","skater","pike","tuckjump","plankup","starjump"]},
+ {id:"despertar",name:"Despertar",desc:"Cinco minutos para arrancar el día con el cuerpo flojo.",lv:0,g:["estirar"],w:30,d:5,v:1,ex:["reach","march","catcow","squat","armcircles","toetouch","birddog","cobra"]},
+ {id:"pausa",name:"Pausa activa",desc:"Un corte del trabajo o del estudio, de pie y sin transpirar.",lv:0,g:["estirar"],w:30,d:5,v:1,ex:["armcircles","reach","calf","squat","sideleg","quad","toetouch"]},
+ {id:"espalda",name:"Espalda y postura",desc:"Para los que pasan muchas horas sentados.",lv:0,g:["estirar","fuerza"],w:35,d:15,v:1,ex:["catcow","birddog","superman","bridge","deadbug","plank","cobra","childpose"]},
+ {id:"silencio",name:"Sin saltos",desc:"Para departamento: nada de impacto.",lv:1,g:["fuerza"],ex:["march","wall","push","crunch","squat","dips","plank","bridge","lunge","side"]},
+ {id:"abs",name:"Abdominales",desc:"Zona media y estabilidad.",lv:2,g:["abdomen"],ex:["crunch","plank","bike","legs","climb","side","crunch","plank"]},
+ {id:"core",name:"Core completo",desc:"Abdomen y espalda, sin apuro.",lv:3,g:["abdomen"],ex:["deadbug","vup","russian","flutter","revcrunch","birddog","hollow","sideplankdip","superman"]},
+ {id:"piernas",name:"Piernas y glúteos",desc:"Tren inferior sin equipamiento.",lv:2,g:["piernas"],ex:["squat","lunge","bridge","wall","sumo","calf","stepup","sq_hold"]},
+ {id:"piernas2",name:"Piernas avanzado",desc:"Estocadas, búlgaras y glúteos.",lv:3,g:["piernas"],ex:["sidelunge","revlunge","bulgarian","curtsy","glutekick","sideleg","sldl","sbridge","squatjump","wall"]},
+ {id:"brazos",name:"Brazos y pecho",desc:"Flexiones de todo tipo y hombros.",lv:2,g:["brazos"],ex:["kneepush","push","inclinepush","dips","pike","shouldertap","plankup","pushrot","armcircles"]},
+ {id:"cardio",name:"Cardio intenso",desc:"Para transpirar: saltos y ritmo alto.",lv:3,g:["quemar"],ex:["burpee","skater","jj","climb","tuckjump","butt","squatjump","knees","lathop","starjump"]},
+ {id:"abs1",name:"Abdomen para empezar",desc:"Aprendé a activar la zona media sin forzar el cuello ni la espalda.",lv:1,g:["abdomen"],w:25,d:20,v:1,ex:["deadbug","crunch","birddog","plank","bridge","legs","superman"]},
+ {id:"piernas1",name:"Piernas para empezar",desc:"Las bases: sentadilla, estocada y puente, con descansos largos.",lv:1,g:["piernas"],w:30,d:20,v:1,ex:["squat","bridge","calf","revlunge","sideleg","glutekick","wall"]},
+ {id:"brazos1",name:"Brazos para empezar",desc:"Flexiones fáciles para llegar a la primera completa.",lv:1,g:["brazos"],w:25,d:25,v:1,ex:["armcircles","inclinepush","boxing","kneepush","plank","inclinepush","armcircles"]},
+ {id:"flexiones",name:"Flexiones a fondo",desc:"Siete variantes para pecho, hombros y tríceps.",lv:3,g:["brazos","fuerza"],w:40,d:20,v:2,ex:["push","pike","pushrot","shouldertap","dips","plankup","kneepush"]},
+ {id:"estirar",name:"Estiramiento final",desc:"Para aflojar después de entrenar.",lv:0,g:["estirar"],w:40,d:5,v:1,ex:["reach","toetouch","quad","hamstring","catcow","cobra","childpose"]}
 ];
+const LV=["Todo nivel","Principiante","Intermedio","Avanzado"],GOALS=[["quemar","Quemar calorías"],["fuerza","Fuerza"],["abdomen","Abdomen"],["piernas","Piernas"],["brazos","Brazos"],["estirar","Movilidad"],["silencio","Sin saltos"]];
+const JUMPS=new Set(["jj","knees","climb","burpee","skater","butt","starjump","jumprope","tuckjump","lathop","squatjump"]),CHAIR=new Set(["stepup","dips","bulgarian","inclinepush"]);
+const quiet=r=>!r.ex.some(k=>JUMPS.has(k)),chair=r=>r.ex.some(k=>CHAIR.has(k));
 const $=i=>document.getElementById(i);
 const load=(k,d)=>{try{const v=localStorage.getItem("siete_"+k);return v?JSON.parse(v):d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem("siete_"+k,JSON.stringify(v))}catch(e){}};
@@ -333,7 +361,9 @@ let MY=load("mine",[]);
 const ALL=()=>RT.concat(MY);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const rt=()=>ALL().find(r=>r.id===S.routine)||RT[0];
-const totalSec=r=>{const n=r.ex.length*S.rounds;return n*S.work+(n-1)*S.rest};
+// las rutinas con tiempos recomendados los usan; si los cambiás, el cambio queda guardado solo para esa rutina
+const T=r=>(S.t&&S.t[r.id])||(r.w?{work:r.w,rest:r.d,rounds:r.v}:{work:S.work,rest:S.rest,rounds:S.rounds});
+const totalSec=r=>{const t=T(r),n=r.ex.length*t.rounds;return n*t.work+(n-1)*t.rest};
 const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 
 const thumb=k=>load("pj",{}).on===false?`<svg class="fig" data-k="${k}" viewBox="0 -8 120 118" aria-hidden="true"></svg>`:`<img class="fig" src="mini/${load("pj",{}).sex==="f"?"f_":""}${k}.webp?v=2" alt="" loading="lazy" style="object-fit:contain">`;
@@ -341,23 +371,36 @@ function renderHome(){
   $("sStreak").textContent=streak();$("sTotal").textContent=H.length;
   $("sMin").textContent=Math.round(H.reduce((a,h)=>a+h.sec,0)/60);
   const r=rt();$("hTitle").textContent=r.name;
-  $("hSub").textContent=r.ex.length*S.rounds+" ejercicios · "+fmt(totalSec(r))+" min · "+S.work+" s / "+S.rest+" s";
+  const tm=T(r);$("hSub").textContent=(tm.rounds>1?r.ex.length+" ejercicios × "+tm.rounds+" vueltas":r.ex.length+" ejercicios")+" · "+fmt(totalSec(r))+" min · "+tm.work+" s / "+tm.rest+" s";
   $("exsT").textContent="En esta rutina ("+r.ex.length+")";
   $("exs").innerHTML=r.ex.map(k=>`<div class="ext">${thumb(k)}<b>${EX[k][0]}</b></div>`).join("");
-  $("routines").innerHTML=ALL().map(x=>`<button class="rt${x.id===S.routine?" on":""}" data-r="${x.id}"><h3>${esc(x.name)}</h3><p>${esc(x.desc)}</p><p>${x.ex.length} ejercicios · ${fmt(totalSec(x))}</p>${x.mine?'<span class="tag" data-e="'+x.id+'">Editar</span>':""}</button>`).join("")+`<button class="rt new" id="newR">+ Crear rutina</button>`;
+  renderRoutines();
   renderCal();
-  const step=(k,l,min,max,st)=>`<div class="row"><span>${l}</span><div class="step"><button data-k="${k}" data-d="-${st}" aria-label="Menos">−</button><output>${S[k]}${k==="rounds"?"":" s"}</output><button data-k="${k}" data-d="${st}" aria-label="Más">+</button></div></div>`;
+  const step=(k,l,min,max,st)=>`<div class="row"><span>${l}</span><div class="step"><button data-k="${k}" data-d="-${st}" aria-label="Menos">−</button><output>${tm[k]}${k==="rounds"?"":" s"}</output><button data-k="${k}" data-d="${st}" aria-label="Más">+</button></div></div>`;
   const tog=(k,l)=>`<div class="row"><label for="t_${k}">${l}</label><input type="checkbox" class="sw" id="t_${k}" data-t="${k}"${S[k]?" checked":""}></div>`;
-  $("settings").innerHTML=step("work","Tiempo de ejercicio",10,90,5)+step("rest","Descanso",0,60,5)+step("rounds","Vueltas al circuito",1,5,1)+`<div class="row" style="display:block"><b>Tu coach</b><div class="coaches">${COACHES.map(c=>`<div class="coach${c.id===coach().id?" on":""}" data-co="${c.id}"><span><b>${c.name}</b><small>${c.desc}</small></span>${c.id==="phone"?"":`<button class="play" data-pv="${c.id}" aria-label="Escuchar a ${c.name}">▶</button>`}</div>`).join("")}</div></div>`+tog("voice","Voz que guía")+tog("beep","Pitidos de cuenta regresiva")+tog("mix","Escuchar junto con tu música (Spotify)")+`<p class="remmsg" style="margin:-4px 0 8px">En iPhone, con esta opción activada la app no suena si el celular está en modo silencio.</p>`+`<div class="row"><span>¿No escuchás nada?</span><button class="btn" id="testS" style="min-width:132px">Probar sonido</button></div><p class="remmsg" id="testM" aria-live="polite" style="margin:0 0 10px"></p>`;
+  $("settings").innerHTML=`<p class="remmsg" style="margin:8px 0 0">${r.w?`Tiempos de <b>${esc(r.name)}</b>${S.t&&S.t[r.id]?` · <button id="tmR" class="lnk">Volver a los recomendados</button>`:" (recomendados)"}`:"Tiempos generales"}</p>`+step("work","Tiempo de ejercicio",10,90,5)+step("rest","Descanso",0,60,5)+step("rounds","Vueltas al circuito",1,5,1)+`<div class="row" style="display:block"><b>Tu coach</b><div class="coaches">${COACHES.map(c=>`<div class="coach${c.id===coach().id?" on":""}" data-co="${c.id}"><span><b>${c.name}</b><small>${c.desc}</small></span>${c.id==="phone"?"":`<button class="play" data-pv="${c.id}" aria-label="Escuchar a ${c.name}">▶</button>`}</div>`).join("")}</div></div>`+tog("voice","Voz que guía")+tog("beep","Pitidos de cuenta regresiva")+tog("mix","Escuchar junto con tu música (Spotify)")+`<p class="remmsg" style="margin:-4px 0 8px">En iPhone, con esta opción activada la app no suena si el celular está en modo silencio.</p>`+`<div class="row"><span>¿No escuchás nada?</span><button class="btn" id="testS" style="min-width:132px">Probar sonido</button></div><p class="remmsg" id="testM" aria-live="polite" style="margin:0 0 10px"></p>`;
   const h=new Date().getHours();$("greet").textContent=h<12?"Buen día":h<20?"Buenas tardes":"Buenas noches";
 }
+let fLv=0,fG="",allR=false;
+function renderRoutines(){
+  const L=ALL().filter(x=>(!fLv||x.lv===fLv||x.lv===0)&&(!fG||(fG==="silencio"?quiet(x):(x.g||[]).includes(fG)))),on=L.findIndex(x=>x.id===S.routine),filt=fLv||fG;
+  if(!filt&&on>0)L.unshift(L.splice(on,1)[0]);
+  const show=filt||allR?L:L.filter((x,i)=>i<6||x.mine);
+  $("fLv").innerHTML=["Todos los niveles",...LV.slice(1)].map((n,i)=>`<button data-l="${i}" class="${fLv===i?"on":""}" aria-pressed="${fLv===i}">${n}</button>`).join("");
+  $("fG").innerHTML=GOALS.map(([g,n])=>`<button data-g="${g}" class="${fG===g?"on":""}" aria-pressed="${fG===g}">${n}</button>`).join("");
+  $("routines").innerHTML=(show.length?"":`<p class="empty">No hay rutinas con esa combinación. Probá con otro nivel u objetivo.</p>`)+show.map(x=>`<button class="rt${x.id===S.routine?" on":""}" data-r="${x.id}"><h3>${esc(x.name)}</h3><p>${esc(x.desc||"")}</p><div class="rth">${[...new Set(x.ex)].slice(0,5).map(thumb).join("")}</div><p class="rtm"><b>${Math.max(1,Math.round(totalSec(x)/60))} min</b>${x.lv!==undefined?`<span class="lv l${x.lv}">${LV[x.lv]}</span>`:""}<span>${x.ex.length} ejercicios</span>${quiet(x)?"<span>Sin saltos</span>":""}${chair(x)?"<span>Usa silla</span>":""}</p>${x.mine?'<span class="tag" data-e="'+x.id+'">Editar</span>':""}</button>`).join("")+(show.length<L.length?`<button class="rt new" id="moreR">Ver todas (${L.length})</button>`:"")+`<button class="rt new" id="newR">+ Crear rutina</button>`;
+}
+$("fLv").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(b){fLv=+b.dataset.l;renderRoutines()}});
+$("fG").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(b){fG=fG===b.dataset.g?"":b.dataset.g;renderRoutines()}});
 const LIM={work:[10,90],rest:[0,60],rounds:[1,5]};
 $("routines").addEventListener("click",e=>{
   if(e.target.closest("#newR"))return openEdit(null);
+  if(e.target.closest("#moreR")){allR=true;return renderRoutines()}
   const ed=e.target.closest("[data-e]");if(ed)return openEdit(ed.dataset.e);
-  const b=e.target.closest("[data-r]");if(b){S.routine=b.dataset.r;save("set",S);renderHome()}});
-$("settings").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k,[a,z]=LIM[k];S[k]=Math.min(z,Math.max(a,S[k]+ +b.dataset.d));save("set",S);renderHome()});
+  const b=e.target.closest("[data-r]");if(b){S.routine=b.dataset.r;save("set",S);renderHome();scrollTo({top:0,behavior:still?"auto":"smooth"})}});
+$("settings").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k,[a,z]=LIM[k],r=rt(),nv=v=>Math.min(z,Math.max(a,v+ +b.dataset.d));if(r.w){S.t=S.t||{};const t={...T(r)};t[k]=nv(t[k]);S.t[r.id]=t}else S[k]=nv(S[k]);save("set",S);renderHome()});
 $("settings").addEventListener("click",e=>{
+  if(e.target.id==="tmR"){delete S.t[rt().id];save("set",S);renderHome();return}
   const pv=e.target.closest("[data-pv]");if(pv){unlockAudio();try{voiceEl.pause()}catch(err){}vq=[];voiceEl.src=voiceURL(pv.dataset.pv,"test");const p=voiceEl.play();if(p&&p.catch)p.catch(()=>{});return}
   const co=e.target.closest("[data-co]");if(co){S.coach=co.dataset.co;save("set",S);warmVoices();renderHome();return}
 });
@@ -375,7 +418,7 @@ $("settings").addEventListener("change",e=>{if(e.target.dataset.t==="mix"){S.mix
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="19";
+const VERSION="20";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -433,7 +476,7 @@ let lock;async function wake(on){try{if(on&&navigator.wakeLock)lock=await naviga
 // motor del entrenamiento
 let plan=[],idx=0,left=0,dur=1,paused=false,tick=null;
 const C=2*Math.PI*95;$("fg").style.strokeDasharray=C;
-function build(){const r=rt();plan=[{t:"prep",s:10}];for(let k=0;k<S.rounds;k++)r.ex.forEach((e,i)=>{plan.push({t:"work",s:S.work,e});const last=k===S.rounds-1&&i===r.ex.length-1;if(!last&&S.rest>0)plan.push({t:"rest",s:S.rest})});}
+function build(){const r=rt(),tm=T(r);plan=[{t:"prep",s:10}];for(let k=0;k<tm.rounds;k++)r.ex.forEach((e,i)=>{plan.push({t:"work",s:tm.work,e});const last=k===tm.rounds-1&&i===r.ex.length-1;if(!last&&tm.rest>0)plan.push({t:"rest",s:tm.rest})});}
 const nextWork=i=>{for(let j=i+1;j<plan.length;j++)if(plan[j].t==="work")return plan[j];return null};
 function enter(i,talk=true){
   idx=i;const p=plan[i];left=dur=p.s;
