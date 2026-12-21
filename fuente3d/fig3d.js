@@ -8,7 +8,7 @@ export const COLORS={skin:0xe0a57c,shirt:0xff3b2f,shorts:0x27324d,sock:0xf4f4f4,
 /* ---------- posturas: cada ejercicio es una función de t (0 a 1) ---------- */
 const arm=(abd,fwd,bend)=>({abd,fwd,bend});
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},sin=Math.sin,PI=Math.PI;
-const mir=P=>{const f=v=>v&&[-v[0],v[1],v[2]],arm=a=>{if(!a)return a;if(a.hipAt||a.head)return a;const o={...a};for(const k of ['at','pole','fing','palm'])if(a[k])o[k]=f(a[k]);return o},ft=a=>a&&{...a,at:f(a.at),yaw:-(a.yaw||0)},eu=v=>v&&[v[0],-v[1],-v[2]];
+const mir=P=>{const f=v=>v&&[-v[0],v[1],v[2]],arm=a=>{if(!a)return a;if(a.hipAt||a.head)return a;const o={...a};for(const k of ['at','pole','fing','palm','dir'])if(a[k])o[k]=f(a[k]);return o},ft=a=>a&&{...a,at:f(a.at),yaw:-(a.yaw||0)},eu=v=>v&&[v[0],-v[1],-v[2]];
   return {...P,hip:f(P.hip),hipR:eu(P.hipR),spine:eu(P.spine),neck:eu(P.neck),armL:arm(P.armR),armR:arm(P.armL),footL:ft(P.footR),footR:ft(P.footL),roll:-(P.roll||0),sx:-(P.sx||0)}};
 const alt=f=>p=>p<.5?f(p*2):mir(f(p*2-1)),stand=(x,s)=>({at:[x*s,0,.12],yaw:10*s,pitch:0});
 /* pose(t,J): t va y viene de 0 a 1. Con cyc:true, t recorre la vuelta entera de 0 a 1. */
