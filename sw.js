@@ -1,7 +1,7 @@
 // Guarda la app en el celular para que funcione sin internet.
 // La página se busca primero en internet (así las versiones nuevas llegan enseguida)
 // y, si no hay conexión, se usa la copia guardada.
-const CACHE = "siete-v13";
+const CACHE = "siete-v14";
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -19,7 +19,7 @@ self.addEventListener("fetch", e => {
   if (isPage) {
     e.respondWith(
       fetch(req, { cache: "no-store" }).then(res => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); }
+        if (res.ok && !req.url.includes("3d.html")) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("index.html", copy)); }
         return res;
       }).catch(() => caches.match("index.html"))
     );

@@ -1,0 +1,1 @@
+Cuerpo base: MakeHuman (CC0). build.py arma male.bin; fig3d.js se empaqueta con esbuild (--format=iife --global-name=Fig3D) junto con three.js (MIT).
