@@ -13,7 +13,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     g=b.new_page();g.on('console',lambda m:print(m.text) if m.type=='error' else 0);g.on('pageerror',lambda e:print('ERR',e))
     g.goto('http://127.0.0.1:8765/test.html')
-    g.evaluate("async()=>{window.f=await Fig3D.makeFigure(document.getElementById('c'),'male.bin',{keep:true})}")
+    g.evaluate(("async()=>{window.f=await Fig3D.makeFigure(document.getElementById('c'),'male.bin',{keep:true})}").replace('male.bin',__import__('os').environ.get('M','male')+'.bin'))
     ims=[]
     for hs,k,t,sp,*z in shots:
         g.evaluate('h=>f.hair(h)',hs)

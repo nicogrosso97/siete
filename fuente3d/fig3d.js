@@ -132,7 +132,7 @@ Object.assign(MOVES,{
  sideplankdip:{s:2.4,view:[66,10],pose(t){const o=MOVES.side.pose(0);o.plank=.515;o.sag=mix(-.03,.17,t);o.spine=[0,0,mix(4,-27,t)];o.neck=[0,0,mix(-2,14,t)];return o}},
  hollow:{s:3.4,view:[68,10],pose:t=>supine({spine:[mix(30,34,t),0,0],neck:[10,0,0],...arms(x=>reachD([.12*x,.50,-.84],[x,0,0])),...legs(x=>LEG([.03*x,...ang(mix(20,24,t)).slice(1)],null,40))})},
  revcrunch:{s:2.4,view:[66,12],pose:t=>supine({hip:[0,mix(.105,.225,t),mix(0,-.06,t)],hipR:[mix(-90,-128,t),0,0],spine:[mix(2,38,t),0,0],...arms(x=>hBeside(x,.06)),...legs(x=>LEG([.05*x,mix(.92,.52,t),mix(.38,-.85,t)],[0,mix(-.30,.42,t),mix(.95,.9,t)],25))})},
- superman:{s:2.6,view:[66,12],pose:t=>({fit:false,hip:[0,.115,0],hipR:[90,0,0],spine:[mix(-5,-32,t),0,0],neck:[mix(-36,-16,t),0,0],...arms(x=>({...reachD([.12*x,mix(-.07,.16,t),1],[x,.2,0]),fing:[.1*x,mix(0,.1,t),1],palm:[0,-1,.05]})),...legs(x=>LEG([.06*x,mix(-.03,.24,t),-1],null,62))})},
+ superman:{s:2.6,view:[66,12],pose:t=>({fit:false,hip:[0,.115,0],hipR:[90,0,0],spine:[mix(-5,-32,t),0,0],neck:[mix(-48,-20,t),0,0],...arms(x=>({...reachD([.12*x,mix(-.07,.16,t),1],[x,.2,0]),fing:[.1*x,mix(0,.1,t),1],palm:[0,-1,.05]})),...legs(x=>LEG([.06*x,mix(-.03,.24,t),-1],null,62))})},
  birddog:{s:5,cyc:true,view:[64,12],pose:p=>alt(q=>{const e=ss(.05,.40,q)*(1-ss(.6,.95,q)),o=quad(),a=e*96*R,b=mix(-90,3,e)*R;o.legR=LEG([-.03,-C(a),-sin(a)],[0,mix(-.03,.10,e),-1],mix(62,25,e));
    o.armL={...o.armL,free:ss(0,.35,e),dir:[.04,sin(b),C(b)],keep:1,fing:[.05,mix(-.1,.04,e),1],palm:[-.5*e,-1,-.1]};o.neck=[-24,0,0];return o})(p)},
  // estiramiento
@@ -172,8 +172,9 @@ export async function makeFigure(canvas,url,opt={}){
       const c=new Float32Array(p.nv*3),mid=V(0,0,0);let zm=-9;for(let i=0;i<p.nv;i++){mid.x+=f[i*3]/p.nv;mid.y+=f[i*3+1]/p.nv;zm=Math.max(zm,f[i*3+2])}
       for(let i=0;i<p.nv;i++){const d=Math.hypot(f[i*3]-mid.x,f[i*3+1]-mid.y),front=f[i*3+2]>zm-.012;const v=front&&d<.0075?[.05,.03,.02]:[.95,.95,.95];c.set(v,i*3)}
       g.setAttribute('color',new BufferAttribute(c,3));m.vertexColors=true}
-    if(hst==='rapado'){p.name='buzz';m.color.set(col.hair).lerp(m.color.clone().set(col.skin),.28)}else if(hst&&mats.hair)m=mats.hair;mats[p.name]=m;const s=new SkinnedMesh(g,m);s.bind(skel,new Matrix4());s.frustumCulled=false;s.castShadow=true;s.receiveShadow=true;man.add(s);if(hst){s.visible=hst===(opt.hair||'corto');styles[hst]=s}
+    if(hst==='rapado'){p.name='buzz';m.color.set(col.hair).lerp(m.color.clone().set(col.skin),.28)}else if(hst&&mats.hair)m=mats.hair;mats[p.name]=m;const s=new SkinnedMesh(g,m);s.bind(skel,new Matrix4());s.frustumCulled=false;s.castShadow=true;s.receiveShadow=true;man.add(s);if(hst){styles[hst]=s;s.visible=false}
   }
+  const show=k=>{if(!styles[k])k=Object.keys(styles)[0];for(const x in styles)styles[x].visible=x===k};show(opt.hair||'corto');
   scene.add(new HemisphereLight(0xffffff,0xc9ccd6,2.1));
   const sun=new DirectionalLight(0xffffff,2.3);sun.position.set(1.6,3.6,2.6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=4;sun.shadow.normalBias=.03;sun.shadow.bias=-.0005;
   Object.assign(sun.shadow.camera,{left:-1.5,right:1.5,top:1.6,bottom:-1.6,near:.5,far:8});scene.add(sun);
@@ -241,6 +242,14 @@ export async function makeFigure(canvas,url,opt={}){
         else if(A.fing){const fg=V(...A.fing),pn=V(...A.palm),ro=(P.roll||0)*R;if(A.loc){fg.applyQuaternion(Q.chest);pn.applyQuaternion(Q.chest)}if(A.fing2&&A.e){fg.normalize().lerp(V(...A.fing2).applyQuaternion(Q.chest),A.e);pn.lerp(V(...A.palm2).applyQuaternion(Q.chest),A.e)}if(A.free&&P.roll){fg.normalize().lerp(V(...A.dir),A.free);pn.lerp(V(sin(ro),-Math.cos(ro),0),A.free)}q=turn(seg('hand'+s,'tip'+s),palm0[s],fg,pn)}
         put('hand'+s,h,q);curl(s,A.curl??(A.fing?mix(-6,8,A.free||0):25))}
     }}
+  const T0=J.tail?V(0,-.93,-.36).normalize():null,tdir=V(0,-1,0),tpos=V(0,0,0);let tinit=false;
+  function tail(){if(!T0)return; // cola de caballo: gravedad e inercia
+    const p=child('head','tail'),hb=V(0,0,-1).applyQuaternion(Q.head),hu=V(0,1,0).applyQuaternion(Q.head),goal=T0.clone().applyQuaternion(Q.head).multiplyScalar(.35).add(V(0,-.75,0));
+    if(tinit)goal.addScaledVector(p.clone().sub(tpos),-9);
+    const rest=Q.head,b=goal.dot(hb),mn=.14;if(b<mn){goal.addScaledVector(hb,mn-b);goal.addScaledVector(V(1,0,0).applyQuaternion(rest),Math.min(.45,(mn-b)*.6)).addScaledVector(hu,-.25*Math.min(1,mn-b))}goal.normalize(); // nunca atraviesa la cabeza
+    const lim=Math.min(1,Math.max(0,(p.y-.045)/.23));if(goal.y<-lim){const hz=V(goal.x,0,goal.z);if(hz.length()<.15)hz.addScaledVector(V(hu.x,0,hu.z),.5);hz.normalize().multiplyScalar(Math.sqrt(1-lim*lim));goal.set(hz.x,-lim,hz.z)} // ni el piso
+    tdir.lerp(goal,tinit?.16:1).normalize();tpos.copy(p);tinit=true;
+    const h=hb.clone();if(Math.abs(h.dot(tdir))>.97)h.copy(hu);put('tail',p,turn(T0,V(0,0,-1),tdir,h))}
   let cur=null,yaw=0,W=0,H=0,near=false,side=false;
   function frame(m){ // encuadre automático: todo el movimiento entra en el círculo
     const a=m.view[0]*R,e=m.view[1]*R,rt=V(Math.cos(a),0,-sin(a)),bk=V(sin(a)*Math.cos(e),sin(e),Math.cos(a)*Math.cos(e)),up=bk.clone().cross(rt),pts=[];
@@ -249,10 +258,10 @@ export async function makeFigure(canvas,url,opt={}){
     let c=pts.reduce((s,p)=>s.add(p),V(0,0,0)).multiplyScalar(1/pts.length);const pr=p=>{const d=p.clone().sub(c);return [d.dot(rt),d.dot(up)]};let r=0;
     for(let i=0;i<300;i++){let far=0,f=null;for(const p of pts){const q=pr(p),l=Math.hypot(...q);if(l>far){far=l;f=q}}r=far;c.addScaledVector(rt,f[0]*.5/(i+2)).addScaledVector(up,f[1]*.5/(i+2))}
     m.c=c;m.dist=Math.max(3.4,(r+.13)/Math.tan(13*R)+.25)}
-  function set(k){cur=MOVES[k];yaw=0;side=false;for(const n in props)props[n].visible=!!cur&&cur.prop===n;if(!cur)return;props.bench.position.z=cur.propZ||0;if(!cur.dist)frame(cur);apply(cur.pose(0,J));}
+  function set(k){cur=MOVES[k];yaw=0;side=false;tinit=false;for(const n in props)props[n].visible=!!cur&&cur.prop===n;if(!cur)return;props.bench.position.z=cur.propZ||0;if(!cur.dist)frame(cur);apply(cur.pose(0,J));}
   function render(t){if(!cur)return;const w=canvas.clientWidth,h=canvas.clientHeight;if(w!==W||h!==H){W=w;H=h;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-    apply(side?mir(cur.pose(t,J)):cur.pose(t,J));const a=((side?-1:1)*cur.view[0]+yaw)*R,e=cur.view[1]*R,d=cur.dist;
+    apply(side?mir(cur.pose(t,J)):cur.pose(t,J));tail();const a=((side?-1:1)*cur.view[0]+yaw)*R,e=cur.view[1]*R,d=cur.dist;
     cam.position.set(Math.sin(a)*Math.cos(e)*d,cur.y+Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d+(cur.z||0));if(near){const c=pos.head.clone();c.y+=.07;cam.position.set(Math.sin(a)*1.5,.12,Math.cos(a)*1.5).add(c);cam.lookAt(c)}else if(cur.c){const cc=cur.c.clone();if(side)cc.x=-cc.x;if(cur.follow){cc.y+=cur.follow[0]*pos.hips.y;cc.z+=cur.follow[1]*pos.hips.z}cam.position.set(Math.sin(a)*Math.cos(e)*d,Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d).add(cc);cam.lookAt(cc)}else cam.lookAt(0,cur.y,cur.z||0);ren.render(scene,cam)}
   const phase=now=>{if(!cur)return 0;const p=(now/1000/cur.s)%1;if(cur.cyc)return p;const tri=p<.5?p*2:2-p*2,u=Math.min(1,Math.max(0,(tri-.06)/.88));return .5-.5*Math.cos(Math.PI*u)};
-  return {canvas,set,render,phase,color(k,c){col[k]=c;mats[k]&&mats[k].color.set(c);if(mats.buzz)mats.buzz.color.set(col.hair).lerp(mats.skin.color,.28);if(k==='hair'&&mats.brow)mats.brow.color.set(c)},hair(k){for(const x in styles)styles[x].visible=x===k},side(v){side=!!v},close(v){near=v},info:k=>MOVES[k],joint:n=>pos[n].toArray(),spin(d){yaw+=d},cam:(y,d)=>{cur={...cur,y,dist:d}},ready:true};
+  return {canvas,set,render,phase,color(k,c){col[k]=c;mats[k]&&mats[k].color.set(c);if(mats.buzz)mats.buzz.color.set(col.hair).lerp(mats.skin.color,.28);if(k==='hair'&&mats.brow)mats.brow.color.set(c)},hair:show,styles:()=>Object.keys(styles),dispose(){ren.dispose();ren.forceContextLoss()},side(v){side=!!v},close(v){near=v},info:k=>MOVES[k],joint:n=>pos[n].toArray(),spin(d){yaw+=d},cam:(y,d)=>{cur={...cur,y,dist:d}},ready:true};
 }

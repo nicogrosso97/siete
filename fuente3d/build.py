@@ -12,7 +12,7 @@ def tgt(n,w,d='macrodetails/'):
         if l[0]=='#' or not l.strip():continue
         a=l.split();V[int(a[0])]+=w*np.array([float(x) for x in a[1:4]])
 tgt(f'caucasian-{SEX}-young',1)
-m=.55 if SEX=='male' else .35
+FEM=SEX=='female';m=.30 if FEM else .55
 tgt(f'universal-{SEX}-young-averagemuscle-averageweight',1-m);tgt(f'universal-{SEX}-young-maxmuscle-averageweight',m)
 tgt(f'proportions/{SEX}-young-averagemuscle-averageweight-idealproportions',.8)
 tgt('mouth-corner-puller',.55,'expression/units/caucasian/')
@@ -20,7 +20,7 @@ for s in 'lr':tgt(s+'-eye-scale-incr',.6,'eyes/')
 sk=json.load(open(D+'rigs/default.mhskel'));W=json.load(open(D+'rigs/default_weights.mhw'))['weights']
 J=lambda n:V[sk['joints'][n]].mean(0)
 bh=lambda b:J(sk['bones'][b]['head']);bt=lambda b:J(sk['bones'][b]['tail'])
-B=['hips','spine','chest','neck','head']+[p+s for s in 'LR' for p in ['clav','uarm','farm','hand','fing','thigh','shin','foot','toe']]
+B=(['tail'] if FEM else [])+['hips','spine','chest','neck','head']+[p+s for s in 'LR' for p in ['clav','uarm','farm','hand','fing','thigh','shin','foot','toe']]
 def mp(b):
     s=b[-1] if b[-2:] in('.L','.R') else ''
     b0=b[:-2] if s else b
@@ -39,11 +39,36 @@ for b,l in W.items():
 w/=np.maximum(w.sum(1,keepdims=True),1e-9)
 body=np.unique(np.concatenate([np.array(f) for f in F['body']]))
 y0=V[body,1].min()
-S=.1
+S=.1;ARM=(2.4923,2.6246)
 jp={'hips':bh('root'),'spine':bh('spine04'),'chest':bh('spine02'),'neck':bh('neck01'),'head':bh('head')}
 for s in 'LR':
     jp.update({'clav'+s:bh('clavicle.'+s),'uarm'+s:bh('upperarm01.'+s),'farm'+s:bh('lowerarm01.'+s),'hand'+s:bh('wrist.'+s),'thigh'+s:bh('upperleg01.'+s),'shin'+s:bh('lowerleg01.'+s),'foot'+s:bh('foot.'+s),'toe'+s:bh('toe1-1.'+s)})
     jp['fing'+s]=(bh('finger2-1.'+s)+bh('finger5-1.'+s))/2;jp['tip'+s]=bh('finger3-1.'+s);jp['kn2'+s]=bh('finger2-1.'+s);jp['kn5'+s]=bh('finger5-1.'+s)
+if FEM:  # mismas medidas de brazos y piernas que el hombre
+    eyeV=V[np.unique(np.concatenate(F['helper-l-eye']))].mean(0)
+    k0=4.679/np.linalg.norm(jp['thighL']-jp['uarmL'])
+    sh=np.array([0,1.27,-.04])-jp['thighL']*[0,1,1]*k0
+    V[:]=V*k0+sh;jp={k:v*k0+sh for k,v in jp.items()};eyeV=eyeV*k0+sh
+    LEN={'thigh':4.327,'shin':4.456,'uarm':2.5037,'farm':2.6132};N0=dict(jp);off={x:np.zeros(3) for x in B};ax={}
+    LEN['uarm'],LEN['farm']=ARM
+    def st(b0,e,L):
+        d=N0[e]-N0[b0];l=np.linalg.norm(d);ax[b0]=(d/l,l,L-l);return d/l*(L-l)
+    for s in 'LR':
+        off['shin'+s]=st('thigh'+s,'shin'+s,LEN['thigh']);off['foot'+s]=off['shin'+s]+st('shin'+s,'foot'+s,LEN['shin']);off['toe'+s]=off['foot'+s]
+        off['farm'+s]=st('uarm'+s,'farm'+s,LEN['uarm']);off['hand'+s]=off['farm'+s]+st('farm'+s,'hand'+s,LEN['farm']);off['fing'+s]=off['hand'+s]
+    up=8.22-eyeV[1];fw=1.25-eyeV[2];ax['neck']=(np.array([0,1.,0]),N0['head'][1]-N0['neck'][1],up);off['head']=np.array([0,up,fw]);off['tail']=off['head']
+    D=np.zeros_like(V)
+    for i_,x in enumerate(B):
+        o=np.repeat(off[x][None],len(V),0)
+        if x in ax:
+            d,l,dl=ax[x];o=o+np.clip((V-N0[x])@d/l,0,1)[:,None]*(d*dl if x!='neck' else off['head'])
+        D+=w[:,i_:i_+1]*o
+    V+=D
+    for k in list(jp):
+        g={'tip':'fing','kn2':'fing','kn5':'fing'}.get(k[:3]);x=g+k[-1] if g else k
+        jp[k]=N0[k]+off.get(x,0)
+    y0=V[body,1].min();print('mujer: k',k0,'cuello +',up,'alto',V[body,1].max()-y0)
+    print({k:np.round(jp[k],2).tolist() for k in('chest','neck','head','clavL','uarmL','thighL','footL')},'ojo',V[np.unique(np.concatenate(F['helper-l-eye']))].mean(0))
 def adj(faces):
     e=set()
     for f in faces:
@@ -122,9 +147,9 @@ neckv=lambda P:(6.68-(P[:,2]-.2)*.36+np.abs(P[:,0])*.10)-P[:,1]
 def cloth(off):return SM+tn*(off*np.clip(.35+neckv(SM)/.9,.35,1))[:,None]
 HEM=1.05
 neckv=lambda P:(6.68-(P[:,2]-.2)*.36+np.abs(P[:,0])*.10)-P[:,1]
-P=cloth(.17);P2,W2,T=clip(P,wt,TT,armval(P,w,.62))
+P=cloth(.17);P2,W2,T=clip(P,wt,TT,armval(P,w,.10 if FEM else .62))
 P2,W2,T=clip(P2,W2,T,P2[:,1]-HEM);P2,W2,T=clip(P2,W2,T,neckv(P2));put('shirt',P2,W2,T)
-P=cloth(.11);P2,W2,T=clip(P,wt,TT,2.1-P[:,1]);P2,W2,T=clip(P2,W2,T,legval(P2,W2,.62))
+P=cloth(.11);P2,W2,T=clip(P,wt,TT,2.1-P[:,1]);P2,W2,T=clip(P2,W2,T,legval(P2,W2,1.62 if FEM else .62))
 hm=(W2[:,[B.index(x+s) for x in('farm','hand','fing')for s in 'LR']].sum(1)<.2)*1.-.5
 T=[t for t in T if all(hm[i]>0 for i in t)]
 # el short se abre un poco hacia abajo
@@ -139,7 +164,7 @@ G=lo-.10
 q=P+fn*.12;P2,W2,T=clip(q,wt,TT,-7.86-q[:,1]);P2[:,1]=np.maximum(P2[:,1],G);put('sole',P2,W2,T)
 # piel: sacar lo que tapa la ropa
 bf=F['body'];BT=tri(bf);P=V.copy()
-a=armval(P,w,.50);l=legval(P,w,.54)
+a=armval(P,w,-.02 if FEM else .50);l=legval(P,w,1.52 if FEM else .54)
 inside=(a>0)&(P[:,1]<6.05)&(ar<2)&(l>0)
 inside|=P[:,1]<-7.15
 T=[t for t in BT if not all(inside[i] for i in t)];put('skin',P,w,T)
@@ -199,21 +224,6 @@ def style(name,items):
     P=np.vstack(P);put('hair_'+name,P,np.repeat(WH,len(P),0),np.vstack(T))
 rg=np.random.default_rng(5)
 U=lambda a,b_:rg.uniform(a,b_)
-isT=lambda p:p[1]>8.78-.1*max(0,-p[2]) and abs(p[0])<.72
-# 1) corto con mechones hacia adelante y un poco parado al frente
-it=[cap((.07,.16))]
-for p in roots(120,isT,1,.155):
-    j=U(-.45,.45);fr=np.clip((p[2]-.7)/.6,0,1);up=.16+.10*U(0,1)
-    it.append(lock(p,lambda q,n,j=j,fr=fr:np.array([j*(1-.5*fr)+.10,.15,1.-.45*fr]),U(.42,.6)*(1-.42*fr),U(.105,.14),lambda s,up=up,fr=fr:up*(.7+.5*s)+fr*.24*s**1.3))
-style('corto',it)
-# 2) peinado al costado, con raya
-it=[cap((.08,.17))];px=.42
-for p in roots(150,lambda p:p[1]>8.72,2,.13):
-    sd=-1 if p[0]<px else 1;fr=np.clip((p[2]-.6)/.6,0,1)
-    it.append(lock(p,lambda q,n,sd=sd,j=U(-.15,.15),fr=fr:np.array([sd*1.,.3,-.6+j+.15*fr]),U(.5,.68) if sd<0 else .3,U(.11,.15),lambda s,u=U(.15,.2),fr=fr,sd=sd:u+(.20*fr+.08)*np.sin(np.pi*min(1,s*1.0))*(sd<0)))
-style('costado',it)
-# 3) rulos
-it=[cap((.10,.16))]
 def curl(p,r):
     q,n=surf(p);a=np.cross(n,[0,1,.3]);a/=np.linalg.norm(a);b_=np.cross(n,a);P=[];T=[];N1,N2=8,5;ph=U(0,6.28);tl=n+a*U(-.6,.6)+b_*U(-.6,.6);tl/=np.linalg.norm(tl);a=np.cross(tl,b_);a/=np.linalg.norm(a);b2=np.cross(tl,a);c=q+n*(r*.75+.05)
     for i in range(N1):
@@ -226,10 +236,27 @@ def curl(p,r):
     T=np.array(T);P=np.array(P);v=P[T[0]];nn=np.cross(v[1]-v[0],v[2]-v[0]);
     if nn@(v.mean(0)-(c+(lambda e:e-tl*(e@tl))(v.mean(0)-c)/max(1e-6,np.linalg.norm(v.mean(0)-c))*r*.62))<0:T=T[:,::-1]
     return P,T
-for p in roots(135,lambda p:p[1]>8.52,3,.165):it.append(curl(p,U(.15,.20)))
-style('rulos',it)
-# 4) rapado
-style('rapado',[cap((.03,.05))])
+if FEM:exec(open('hair_f.py').read())
+else:
+    isT=lambda p:p[1]>8.78-.1*max(0,-p[2]) and abs(p[0])<.72
+    # 1) corto con mechones hacia adelante y un poco parado al frente
+    it=[cap((.07,.16))]
+    for p in roots(120,isT,1,.155):
+        j=U(-.45,.45);fr=np.clip((p[2]-.7)/.6,0,1);up=.16+.10*U(0,1)
+        it.append(lock(p,lambda q,n,j=j,fr=fr:np.array([j*(1-.5*fr)+.10,.15,1.-.45*fr]),U(.42,.6)*(1-.42*fr),U(.105,.14),lambda s,up=up,fr=fr:up*(.7+.5*s)+fr*.24*s**1.3))
+    style('corto',it)
+    # 2) peinado al costado, con raya
+    it=[cap((.08,.17))];px=.42
+    for p in roots(150,lambda p:p[1]>8.72,2,.13):
+        sd=-1 if p[0]<px else 1;fr=np.clip((p[2]-.6)/.6,0,1)
+        it.append(lock(p,lambda q,n,sd=sd,j=U(-.15,.15),fr=fr:np.array([sd*1.,.3,-.6+j+.15*fr]),U(.5,.68) if sd<0 else .3,U(.11,.15),lambda s,u=U(.15,.2),fr=fr,sd=sd:u+(.20*fr+.08)*np.sin(np.pi*min(1,s*1.0))*(sd<0)))
+    style('costado',it)
+    # 3) rulos
+    it=[cap((.10,.16))]
+    for p in roots(135,lambda p:p[1]>8.52,3,.165):it.append(curl(p,U(.15,.20)))
+    style('rulos',it)
+    # 4) rapado
+    style('rapado',[cap((.03,.05))])
 # ojos
 for s in 'lr':
     f=F[f'helper-{s}-eye'];put('eye'+s,V,w,tri(f))
@@ -238,12 +265,14 @@ bn=normals(V,bf);ey=np.array([V[np.unique(np.concatenate(F[f'helper-{s}-eye']))]
 print('ojos',ey)
 def brow(P):
     x=np.abs(P[:,0])-abs(ey[0][0]);yc=ey[0][1]+.33-.16*(x-.05)**2*2
-    return np.minimum(.05*(1-.5*np.clip(x/.25,0,1))-np.abs(P[:,1]-yc),.215-np.abs(x-.02))
+    return np.minimum((.042*(1-.62*np.clip(x/.23,0,1)**2) if FEM else .05*(1-.5*np.clip(x/.25,0,1)))-np.abs(P[:,1]-yc),.215-np.abs(x-.02))
 P=V+bn*.025;fr_=(V[:,2]>.9)&(V[:,1]>7.8)
 T=[t for t in BT if all(fr_[i] for i in t)]
 # subdividir para borde suave
 T=[t for t in T if max(brow(P[t]))>-.25]
-P2,W2,T=sub(P,w,T);P2,W2,T=clip(P2,W2,T,brow(P2));put('brow',P2,W2,T)
+if FEM:P,w_b,T=sub(P,w,T)
+else:w_b=w
+P2,W2,T=sub(P,w_b,T);P2,W2,T=clip(P2,W2,T,brow(P2));put('brow',P2,W2,T)
 # --- exportar
 head={'bones':B,'joints':{k:[round(float(x),4) for x in ((v-[0,G,0])*S)] for k,v in jp.items()},'parts':[]}
 blob=b''
