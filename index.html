@@ -362,7 +362,7 @@ $("settings").addEventListener("change",e=>{if(e.target.dataset.t==="mix"){S.mix
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="10";
+const VERSION="11";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
