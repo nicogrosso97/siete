@@ -1,7 +1,7 @@
 // Guarda la app en el celular para que funcione sin internet.
 // La página se busca primero en internet (así las versiones nuevas llegan enseguida)
 // y, si no hay conexión, se usa la copia guardada.
-const CACHE = "siete-v32";
+const CACHE = "siete-v33";
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "fig3d.js?v=16", "male.bin?v=3"].concat("armcircles bike birddog boxing bridge bulgarian burpee butt calf catcow childpose climb cobra crunch curtsy deadbug dips flutter glutekick hamstring hollow inchworm inclinepush jj jumprope kneepush knees lathop legs lunge march pike plank plankup push pushrot quad reach revcrunch revlunge russian sbridge shouldertap side sideleg sidelunge sideplankdip skater sldl sq_hold squat squatjump starjump stepup sumo superman toetouch tuckjump vup wall".split(" ").map(k => "mini/" + k + ".webp?v=2"));
 
 self.addEventListener("install", e => {
