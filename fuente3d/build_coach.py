@@ -1,17 +1,18 @@
 # Arma un coach en 3D sobre el mismo cuerpo base. Uso: python3 build_coach.py sargento
-import sys;NAME=sys.argv[1];sys.argv=['build.py','male']
-CFG={'sargento':dict(musc=.95,age=.38,smile=.12),'sensei':dict(musc=.25,age=.85,smile=.35),'hippy':dict(musc=.22,age=.12,smile=.75)}[NAME]
+import sys;NAME=sys.argv[1];GIRL=NAME in('luna',);sys.argv=['build.py','female' if GIRL else 'male']
+CFG={'sargento':dict(musc=.95,age=.38,smile=.12),'sensei':dict(musc=.25,age=.85,smile=.35),'hippy':dict(musc=.22,age=.12,smile=.75),'luna':dict(musc=.35,age=0,smile=.85)}[NAME]
 src=open('build.py').read()
 def rp(a,b):
     global src
     assert a in src,a;src=src.replace(a,b,1)
-rp("B=(['tail'] if FEM else [])+['hips'","B=['jaw']+[f'd{f}{p}{s}' for s in 'LR' for f in range(1,6) for p in(1,2,3)]+['hips'")
+rp("B=(['tail'] if FEM else [])+['hips'","B=(['tailL','tailR'] if NAME=='luna' else [])+['jaw']+[f'd{f}{p}{s}' for s in 'LR' for f in range(1,6) for p in(1,2,3)]+['hips'")
 rp("def mp(b):\n","JAW={'jaw','special04','oris02','oris01','oris06','oris07'}\ndef mp(b):\n    if b.split('.')[0] in JAW or b.startswith('tongue'):return 'jaw'\n    if b.startswith('finger'):return 'd'+b[6]+b[8]+b[-1]\n")
 rp("if FEM:  # mismas","if True:  # mismas");rp("off['tail']=off['head']","off['jaw']=off['head']\n    for x in off:\n        if x[0]=='d' and x[1:2].isdigit():off[x]=off['hand'+x[-1]]")
 rp("x=g+k[-1] if g else k","x=g+k[-1] if g else ('hand'+k[-1] if k[0]=='e' and k[1:2].isdigit() else k)")
 rp("jp={'hips'","jp={**{f'd{f}{p}{s}':bh(f'finger{f}-{p}.{s}') for s in 'LR' for f in range(1,6) for p in(1,2,3)},**{f'e{f}{s}':bt(f'finger{f}-3.{s}') for s in 'LR' for f in range(1,6)},'jaw':bh('jaw'),'hips'")
 rp("m=.30 if FEM else .55","m=CFG['musc']")
 rp("tgt('mouth-corner-puller',.55,'expression/units/caucasian/')","ag=CFG['age']\nfor n_,s_ in(('caucasian-male-young',-ag),('caucasian-male-old',ag),('universal-male-young-averagemuscle-averageweight',-ag*(1-m)),('universal-male-young-maxmuscle-averageweight',-ag*m),('universal-male-old-averagemuscle-averageweight',ag*(1-m)),('universal-male-old-maxmuscle-averageweight',ag*m)):tgt(n_,s_)\ntgt('mouth-corner-puller',CFG['smile'],'expression/units/caucasian/')")
+if GIRL:src=src.replace('caucasian-male','caucasian-female').replace('universal-male','universal-female');rp("if FEM:exec(open('hair_f.py').read())",'if FEM:pass')
 A,E_=src.split('# --- exportar')
 exec(A)
 # juntar los dedos (saludo, palmas)
@@ -32,7 +33,7 @@ for M in(w,wt):
     for s in 'LR':
         c_=[B.index(f'd{f}{p}{s}') for f in range(1,6) for p in(1,2,3)];M[:,B.index('fing'+s)]+=M[:,c_].sum(1);M[:,c_]=0
 ar=arm('L')+arm('R')
-keep={k:parts[k] for k in('eyel','eyer')};parts.clear();COL={};BIAS={};PAT={}
+SHOES={k:parts[k] for k in('shoe','sole')};keep={k:parts[k] for k in('eyel','eyer')};parts.clear();COL={};BIAS={};PAT={}
 hf=open('hair_f.py').read();exec(hf[:hf.index("def back(")])
 def part(name,P,WW,T,col,bias=.0,pat=None):
     if name=='skin':WW=w_full
