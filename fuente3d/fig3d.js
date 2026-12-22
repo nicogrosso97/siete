@@ -188,6 +188,22 @@ Object.assign(MOVES,{
    return std({hip:[0,.985-.14*d-.09*l+u,-.05*d-.03*l],hipR:[12*d+6*l,0,0],spine:[8*d+3*l-3*a,0,2*k],neck:[-10*d-4*l-2*a,0,-3*k],knee:[.25+.2*op,0,1],...feet(x=>({at:[(.12+.13*op)*x,u*1.02,.12-.07*op],yaw:12*x,pitch:46*ss(0,.25,t)*(1-ss(.72,1,t))})),...arms(x=>mx(chestP(x),vUp(x,k*x),a))})}},
  luna_medalla:{...MOVES.sargento_medalla,nopom:1,s:3,pose:t=>{const o=MOVES.sargento_medalla.pose(t);o.hipR=[3+2*t,0,-3*t+1.5];o.spine=[2,-3*t+1.5,-2*t+1];o.neck=[0,0,8*t-3];return o}}
 });
+// Sentados o con apoyo: para personas mayores o para volver de a poco
+const SIT=[0,.535,-.37],onSeat=x=>({at:[.285*x,.485,-.33],pole:[.7*x,0,-1],fing:[.05*x,-.55,.85],palm:[-.6*x,-.75,-.2],curl:20});
+const hBack={at:[.44,1.035,.05],pole:[.6,-.5,-1],fing:[.35,-.42,.55],palm:[.35,-.9,-.1],curl:38}; // mano sobre el respaldo
+const seated=o=>({fit:false,hip:SIT,hipR:[0,0,0],spine:[2,0,0],neck:[-2,0,0],...arms(onSeat),...feet(x=>F(.115*x,.085,6)),...o});
+const besideC=(J,o)=>({hip:[0,J.hipY-.012,0],hipR:[1,0,0],spine:[1,0,0],neck:[-2,0,0],armL:hBack,armR:hHip(-1),...feet(x=>F(.09*x,.12,6)),...o});
+Object.assign(MOVES,{
+ sitstand:{s:2.6,view:[58,8],dist:5.3,y:.86,z:-.1,prop:'chair',pose(t){const b=ss(.22,1,t),l=36*ss(0,.42,t)*(1-ss(.48,1,t));return {hip:[0,mix(SIT[1],.985,b),mix(SIT[2],-.01,b)],hipR:[l,0,0],spine:[2+l*.25,0,0],neck:[-2-l*.55,0,0],...arms(()=>arm(6,mix(66,24,b),14)),...feet(x=>F(.115*x,.085,8))}}},
+ seatmarch:{s:2.4,cyc:true,view:[52,10],dist:4.7,y:.70,z:-.1,prop:'chair',pose(p){const c=sin(2*PI*p),f=x=>{const e=Math.max(0,x*c)**1.3;return {at:[.115*x,.19*e,.085-.03*e],yaw:6*x,pitch:14*e}};return seated({footL:f(1),footR:f(-1)})}},
+ kneeext:{s:5.6,cyc:true,view:[60,10],dist:4.9,y:.70,z:.05,prop:'chair',pose:p=>alt(q=>{const g=(e,x)=>{const a=mix(113,4,e)*R;return LEG([x*mix(.118,.03,e),-.042+.017*e,1],[x*mix(-.074,.01,e),-sin(a),C(a)],mix(-23,-6,e))},e=ss(.05,.42,q)*(1-ss(.58,.96,q));return seated({spine:[2-2*e,0,0],footL:undefined,footR:undefined,legL:g(e,1),legR:g(0,-1)})})(p)},
+ seatarms:{s:2.8,view:[22,8],dist:5.2,y:.86,z:-.1,prop:'chair',pose:t=>seated({neck:[-2-5*t,0,0],...arms(()=>arm(mix(26,166,t),mix(8,3,t),mix(18,8,t)))})},
+ wallpush:{s:2.6,view:[112,8],dist:5.1,y:.90,z:.15,prop:'wallf',pose(t){const a=mix(8.5,15.5,t);return {hip:[0,.09+.895*C(a*R),-.10+.895*sin(a*R)],hipR:[a,0,0],spine:[0,0,0],neck:[-3,0,0],...arms(x=>({at:[.245*x,1.275,.555],pole:[.85*x,-.75,-.55],fing:[.04*x,1,.12],palm:[0,.05,1],curl:-5})),...feet(x=>F(.10*x,.02,6,mix(0,7,t)))}}},
+ chairleg:{s:2.6,view:[-10,8],dist:5.2,y:.93,prop:'chairl',pose(t,J){const a=mix(4,34,t)*R;return besideC(J,{hip:[.045,J.hipY-.012,0],hipR:[1,0,-2*t],neck:[-2,0,2*t],footL:F(.085,.12,4),footR:undefined,legR:LEG([-sin(a),-C(a),.03],[-sin(a),-C(a),-.02],4)})}},
+ chaircalf:{s:2.4,view:[-52,8],dist:5.2,y:.93,prop:'chairl',pose:(t,J)=>besideC(J,{hip:[0,mix(J.hipY-.012,J.hipY+.078,t),0],armL:{...hBack,at:[.44,1.035,.05]},...feet(x=>F(.09*x,.12,6,38*t))})},
+ onefoot:{s:3.6,view:[-46,8],dist:5.2,y:.93,prop:'chairl',pose(t,J){const w=.012*(t-.5);return besideC(J,{hip:[.05+w,J.hipY-.014,0],spine:[1,0,-1.5*(t-.5)],footL:F(.075,.12,4),footR:undefined,legR:LEG([-.04,-.30,.95],[0,-1,-.16+.06*t],12)})}},
+ tandem:{s:3.6,view:[-50,10],dist:5.2,y:.93,prop:'chairl',pose(t,J){const w=.014*(t-.5);return besideC(J,{hip:[w,J.hipY-.035,.09],spine:[1,0,-2*(t-.5)],armL:{...hBack,at:[.44,1.035,.09]},footL:F(.012,.255,2),footR:F(-.012,-.035,2)})}}
+});
 // Capitán Poder: superhéroe con capa
 const hFist=x=>cl([.262*x,-.135,.050],[x,.12,-.42],[-.80*x,-.42,.42],[-.35*x,-.45,-.80],86);
 const fUp=(x,k=0)=>cl([.225*x,.690+k,.05],[x,-.1,-.25],[.02*x,1,.04],[-.25*x,.05,1],88),flex=(x,k=0)=>cl([(.335-.03*k)*x,.425+.02*k,.07],[x,-.42,-.12],[-.42*x,1,.05],[-1*x,-.25,-.15],88),punch=x=>cl([.11*x,.235,.455],[x,-.5,-.1],[-.05*x,.02,1],[-.2*x,-1,0],88);
@@ -285,9 +301,11 @@ diffuseColor.rgb=B;}`)}
   const cam=new PerspectiveCamera(26,1,.1,20);
 
   const props={},pm=new MeshStandardMaterial({color:0xc6ccd8,roughness:.9}),box=(g,w,h,d,x,y,z)=>{const m=new Mesh(new BoxGeometry(w,h,d),pm);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m)};
-  for(const n of ['wall','box','chair','bench','medal']){const g=props[n]=new Group();g.visible=false;scene.add(g)}
+  for(const n of ['wall','box','chair','bench','medal','wallf','chairl']){const g=props[n]=new Group();g.visible=false;scene.add(g)}
   box(props.wall,1.15,1.75,.06,0,.875,-.40);props.wall.children[0].castShadow=false;box(props.box,.62,.36,.44,0,.18,.50);
   box(props.chair,.56,.05,.42,0,.415,-.42);box(props.chair,.56,.42,.04,0,.72,-.62);for(const x of [-.25,.25])for(const z of [-.24,-.61])box(props.chair,.04,.39,.04,x,.195,z);
+  box(props.wallf,1.15,1.75,.06,0,.875,.645);props.wallf.children[0].castShadow=false; // pared de frente
+  box(props.chairl,.40,.05,.44,.67,.435,.04);box(props.chairl,.04,.58,.44,.46,.72,.04);for(const x of [.49,.84])for(const z of [-.15,.23])box(props.chairl,.04,.41,.04,x,.205,z); // silla al costado, para agarrarse del respaldo
   box(props.bench,.70,.07,.36,0,.405,0);for(const x of [-.30,.30])box(props.bench,.06,.37,.30,x,.185,0);
   { // medalla con cinta para la entrega
     const g=props.medal,mk=(ge,c,r=.5,mt=0)=>{const m=new Mesh(ge,new MeshStandardMaterial({color:c,roughness:r,metalness:mt}));m.castShadow=true;g.add(m);return m};
@@ -388,7 +406,7 @@ diffuseColor.rgb=B;}`)}
     m.c=c;m.dist=Math.max(3.4,(r+.13)/Math.tan(13*R)+.25)}
   function set(k){cur=MOVES[k];yaw=0;side=false;tinit=false;frz=null;lastP=null;for(const n in props)props[n].visible=!!cur&&cur.prop===n;if(!cur)return;props.bench.position.z=cur.propZ||0;if(!cur.dist)frame(cur);apply(cur.pose(0,J));}
   function render(t){if(!cur)return;for(const x of poms)x.visible=!cur.nopom;const w=canvas.clientWidth,h=canvas.clientHeight;if(w!==W||h!==H){W=w;H=h;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-    {let P=side?mir(cur.pose(t,J)):cur.pose(t,J);if(frz){const b=(performance.now()-blT)/380;if(b<1){const k=ss(0,1,b),P1=lerpP(frz,P,k);if(J.d21L)for(const n of ['armL','armR'])P1[n]=mx(frz[n],P[n],k);P=P1}else frz=null}lastP=P;apply(P)}tail();if(cur.prop==='medal'){props.medal.position.copy(pos.fingL).add(pos.fingR).multiplyScalar(.5).add(V(0,.035,.03));props.medal.rotation.set(-.12,0,0)}const a=((side?-1:1)*cur.view[0]+yaw)*R,e=cur.view[1]*R,d=sd||cur.dist,cy=sd?sy:cur.y;
+    {let P=side?mir(cur.pose(t,J)):cur.pose(t,J);if(frz){const b=(performance.now()-blT)/380;if(b<1){const k=ss(0,1,b),P1=lerpP(frz,P,k);if(J.d21L)for(const n of ['armL','armR'])P1[n]=mx(frz[n],P[n],k);P=P1}else frz=null}lastP=P;apply(P)}tail();if(cur.prop==='chairl')props.chairl.scale.x=side?-1:1;if(cur.prop==='medal'){props.medal.position.copy(pos.fingL).add(pos.fingR).multiplyScalar(.5).add(V(0,.035,.03));props.medal.rotation.set(-.12,0,0)}const a=((side?-1:1)*cur.view[0]+yaw)*R,e=cur.view[1]*R,d=sd||cur.dist,cy=sd?sy:cur.y;
     cam.position.set(Math.sin(a)*Math.cos(e)*d,cy+Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d+(cur.z||0));if(near){const c=pos.head.clone();c.y+=.07;cam.position.set(Math.sin(a)*1.5,.12,Math.cos(a)*1.5).add(c);cam.lookAt(c)}else if(cur.c){const cc=cur.c.clone();if(side)cc.x=-cc.x;if(cur.follow){cc.y+=cur.follow[0]*pos.hips.y;cc.z+=cur.follow[1]*pos.hips.z}cam.position.set(Math.sin(a)*Math.cos(e)*d,Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d).add(cc);cam.lookAt(cc)}else cam.lookAt(0,cy,cur.z||0);ren.render(scene,cam)}
   const phase=now=>{if(!cur)return 0;const p=(now/1000/cur.s)%1;if(cur.cyc)return p;const tri=p<.5?p*2:2-p*2,u=Math.min(1,Math.max(0,(tri-.06)/.88));return .5-.5*Math.cos(Math.PI*u)};
   return {canvas,set,render,phase,color(k,c){col[k]=c;mats[k]&&mats[k].color.set(c);if(mats.buzz)mats.buzz.color.set(col.hair).lerp(mats.skin.color,.28);if(k==='hair'&&mats.brow)mats.brow.color.set(c)},pattern(n){uPat.value=n;if(mats.shirt){mats.shirt.metalness=n===8?.35:0;mats.shirt.roughness=n===8?.32:.85}},shine(k,on){if(mats[k]){mats[k].metalness=on?.35:0;mats[k].roughness=on?.32:.85}},wear(set){accs.forEach(x=>x.visible=set.includes(x.userData.a));uCut.value=set.includes('gorra')?1:set.includes('vincha')?2:0},hair:show,styles:()=>Object.keys(styles),quat:n=>Q[n]?Q[n].toArray():[0,0,0,1],pose(t){apply(cur.pose(t,J))},dispose(){ren.dispose();ren.forceContextLoss()},side(v){side=!!v},go(k){if(!cur||!lastP){set(k);return}frz=lastP;blT=performance.now();const y=yaw;cur=MOVES[k];for(const n in props)props[n].visible=cur.prop===n;yaw=y},shot(y,d){sy=y;sd=d},close(v){near=v},talk(a){jawA=a},info:k=>MOVES[k],joint:n=>pos[n].toArray(),spin(d){yaw+=d},cam:(y,d)=>{cur={...cur,y,dist:d}},ready:true};
