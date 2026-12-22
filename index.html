@@ -77,6 +77,7 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
   .grid span{font-size:13px;color:var(--mute);padding:4px 0}
   .grid i{font-style:normal;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font-size:15px}
   .grid i.y{background:var(--red);color:#fff;font-weight:700}
+  .grid i.p,.leg i.p{background:color-mix(in srgb,var(--red) 17%,transparent)}.grid i.f{color:var(--mute);box-shadow:inset 0 0 0 1.5px var(--line)}.leg{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:13px;color:var(--mute)}.leg span{display:flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:50%}.leg i.y{background:var(--red)}.leg i.f{box-shadow:inset 0 0 0 1.5px var(--mute)}
   .grid i.t{box-shadow:inset 0 0 0 2px var(--red)}
   .calf{margin:10px 0 0;color:var(--mute);font-size:14px}
   .rt .tag{display:inline-block;margin-top:6px;font-size:13px;color:var(--red);font-weight:600}
@@ -100,7 +101,7 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
   .pjo .hp{padding:0 14px;border-radius:22px;background:var(--bg);font-weight:600}.pjo .hp.on{background:var(--red);color:#fff}
   
   .rem{background:var(--card);border-radius:18px;padding:16px;margin-top:12px}
-  .rem h3{font-size:22px;font-weight:800}
+  .rem h3{font-size:19px;font-weight:800;margin-top:14px}.rem .days{margin:4px 0 10px}
   .rem p{margin:4px 0 12px;color:var(--mute);font-size:14px}
   .days{display:flex;gap:4px;margin:10px 0}
   .days button{flex:1;max-width:44px;aspect-ratio:1;border-radius:50%;background:var(--bg);font-weight:600;padding:0}
@@ -118,6 +119,7 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
   
 #home{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 header{padding:6px 0 10px}header h1{font-size:32px}#home header h1.t{color:var(--ink)}
+.hoy{margin-left:auto;color:var(--mute);font-size:15px;font-weight:600}.hoy.si{color:var(--red)}
 .gear{width:44px;display:grid;place-items:center;border-radius:50%;color:var(--mute);margin-right:-8px}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:4px 8px env(safe-area-inset-bottom)}
 .tabs div{display:flex;max-width:560px;margin:0 auto}
@@ -153,7 +155,7 @@ summary::-webkit-details-marker{display:none}
 @media(orientation:landscape) and (max-height:520px){.hero{grid-template-columns:auto 1fr!important;column-gap:24px;justify-items:start;text-align:left}.hC{grid-row:1/4;width:150px;margin:0}.go{margin:10px 0 0}.tabs button{grid-auto-flow:column;align-items:center;gap:6px;justify-content:center;padding:4px 0}}
 </style>
 <main id="home" class="wrap">
-  <header><h1 id="tabT">SIETE</h1><button class="gear" data-go="ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button></header>
+  <header><h1 id="tabT">SIETE</h1><span class="hoy" id="hoy"></span><button class="gear" data-go="ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button></header>
 
   <section data-tab="entrenar">
     <div class="hero"><button class="hC" id="hC" aria-label="Saludar al coach"></button><h2 id="hTitle"></h2><p id="hSub"></p><button class="go" id="go">EMPEZAR</button></div>
@@ -173,11 +175,19 @@ summary::-webkit-details-marker{display:none}
 
   <section data-tab="progreso" hidden>
     <div class="stats">
-      <div class="stat"><b id="sStreak">0</b><span>días seguidos</span></div>
+      <div class="stat"><b id="sStreak">0</b><span>días de racha</span></div>
       <div class="stat"><b id="sTotal">0</b><span>sesiones</span></div>
       <div class="stat"><b id="sMin">0</b><span>minutos</span></div>
     </div>
-    <div class="cal"><div class="calh"><button id="calP" aria-label="Mes anterior">‹</button><b id="calT"></b><button id="calN" aria-label="Mes siguiente">›</button></div><div class="grid" id="calG"></div><p class="calf" id="calF"></p></div>
+    <div class="cal"><div class="calh"><button id="calP" aria-label="Mes anterior">‹</button><b id="calT"></b><button id="calN" aria-label="Mes siguiente">›</button></div><div class="grid" id="calG"></div><p class="calf" id="calF"></p><p class="leg" id="calL"><span><i class="y"></i>Entrenaste</span><span><i class="p"></i>Te toca</span><span><i class="f"></i>Faltaste</span></p></div>
+    <div class="lst"><details id="plD"><summary>Mis días<em id="plT"></em></summary><div class="rem">
+      <div class="days" id="remD"></div>
+      <p id="plM">En los días que no elijas podés descansar sin perder la racha. Si igual entrenás, suma.</p>
+      <h3>Que el celular me avise</h3>
+      <p>Agrega un evento repetido al calendario del celular. Si cambiás los días o la hora, borrá el anterior y creá uno nuevo.</p>
+      <label for="remT">Hora</label> <input type="time" id="remT" value="19:00">
+      <div class="btns"><button class="btn" id="remG">Google Calendar</button><button class="btn alt" id="remI">iPhone u otro</button></div>
+      <p class="remmsg" id="remM" aria-live="polite"></p></div></details></div>
     <div class="med" id="med"></div>
     <div class="lst"><details><summary>Tus récords<em></em></summary><div class="recs" id="recs"></div></details></div>
   </section>
@@ -191,12 +201,6 @@ summary::-webkit-details-marker{display:none}
   <section data-tab="ajustes" hidden>
     <div class="set" id="settings"></div>
     <div class="set" style="margin-top:12px"><div class="row"><label for="t_3d">Personajes en 3D</label><input type="checkbox" class="sw" id="t_3d"></div></div>
-    <div class="lst"><details><summary>Recordatorio para entrenar<em></em></summary>
-      <div class="rem"><p>Se agrega como evento que se repite en el calendario de tu celular, con aviso a la hora elegida.</p>
-      <label for="remT">Hora</label> <input type="time" id="remT" value="19:00">
-      <div class="days" id="remD"></div>
-      <div class="btns"><button class="btn" id="remG">Google Calendar</button><button class="btn alt" id="remI">Otro calendario (iPhone)</button></div>
-      <p class="remmsg" id="remM" aria-live="polite"></p></div></details></div>
     <p class="note" style="text-align:center">Versión <span id="ver"></span></p>
   </section>
 
@@ -426,11 +430,18 @@ const S=Object.assign({mix:true,routine:"clasico",work:30,rest:10,rounds:1,voice
 let H=load("hist",[]);
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 
+// Días de entrenamiento. Cada cambio queda anotado con su fecha: lo anterior se sigue midiendo con los días que había en ese momento.
+// Sin plan, tocan todos los días. La racha suma los días entrenados y se corta solo si pasa un día elegido sin entrenar.
+let PL=load("plan",[]);
+const dN=d=>{const [y,m,x]=d.split("-").map(Number);return Math.round(Date.UTC(y,m-1,x)/864e5)},sem=n=>(n+3)%7; // 0 = lunes
+const planEn=n=>{let p=null;for(const x of PL)if(dN(x.f)<=n)p=x;return p},misDias=()=>PL.length?PL[PL.length-1].d:[0,1,2,3,4,5,6];
+const toca=n=>{const p=planEn(n);return !p||p.d.includes(sem(n))},elegido=n=>{const p=planEn(n);return !!p&&p.d.length<7&&p.d.includes(sem(n))};
+const corta=(a,b)=>{for(let n=a+1;n<b;n++)if(toca(n))return true;return false}; // ¿quedó un día elegido sin entrenar en el medio?
+const prox=()=>{let n=dN(today())+1;while(!toca(n))n++;return n};
+const SEM=["lunes","martes","miércoles","jueves","viernes","sábado","domingo"];
 function streak(){
-  const days=new Set(H.map(h=>h.day));let n=0;const d=new Date();
-  if(!days.has(today()))d.setDate(d.getDate()-1);
-  for(;;){const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(days.has(k)){n++;d.setDate(d.getDate()-1)}else break}
-  return n;
+  const ds=[...new Set(H.map(h=>h.day))].map(dN).sort((a,b)=>a-b),t=dN(today());if(!ds.length||corta(ds[ds.length-1],t))return 0;
+  let n=1;for(let i=ds.length-1;i>0&&!corta(ds[i-1],ds[i]);i--)n++;return n;
 }
 let MY=load("mine",[]);
 const ALL=()=>RT.concat(MY);
@@ -458,6 +469,7 @@ function renderHome(){
   $("coachB").innerHTML=`${COACH3[coach().id]?`<div class="chv" id="ch3" style="background:${COACH3[coach().id].bg}"></div>`:""}<div class="coaches">${COACHES.map(c=>`<div class="coach${c.id===coach().id?" on":""}" data-co="${c.id}"><span><b>${c.name}</b><small>${c.desc}</small></span>${c.id==="phone"?"":`<button class="play" data-pv="${c.id}" aria-label="Escuchar a ${c.name}">▶</button>`}</div>`).join("")}</div>`;
   $("settings").innerHTML=tog("voice","Voz que guía")+tog("beep","Pitidos de cuenta regresiva")+tog("mix","Escuchar junto con tu música (Spotify)")+`<p class="remmsg" style="margin:-4px 0 8px">En iPhone, con esta opción activada la app no suena si el celular está en modo silencio.</p>`+`<div class="row"><span>¿No escuchás nada?</span><button class="btn" id="testS" style="min-width:132px">Probar sonido</button></div><p class="remmsg" id="testM" aria-live="polite" style="margin:0 0 10px"></p>`;
   $("ver").textContent=VERSION;
+  const hecho=H.some(x=>x.day===today()),tc=toca(dN(today()));$("hoy").textContent=hecho?"Hoy ya entrenaste":tc?"Hoy te toca":"Hoy descansás";$("hoy").className="hoy"+(tc&&!hecho?" si":"");
 }
 let fLv=0,fG="",allR=false;
 function renderRoutines(){
@@ -472,7 +484,7 @@ $("fLv").addEventListener("change",e=>{fLv=+e.target.value;renderRoutines()});
 $("fG").addEventListener("change",e=>{fG=e.target.value;renderRoutines()});
 // pestañas
 const TABS={entrenar:"SIETE",rutinas:"Rutinas",progreso:"Progreso",personajes:"Personajes",ajustes:"Ajustes"};let tab="entrenar",seg="mu";
-function goTab(t,s){tab=t;if(s)seg=s;document.querySelectorAll("[data-tab]").forEach(x=>x.hidden=x.dataset.tab!==t);$("tabT").textContent=TABS[t];$("tabT").className=t==="entrenar"?"":"t";
+function goTab(t,s){tab=t;if(s)seg=s;document.querySelectorAll("[data-tab]").forEach(x=>x.hidden=x.dataset.tab!==t);$("tabT").textContent=TABS[t];$("tabT").className=t==="entrenar"?"":"t";$("hoy").hidden=t!=="entrenar";
   document.querySelectorAll(".tabs [data-go]").forEach(b=>b.setAttribute("aria-selected",b.dataset.go===t));document.querySelector(".gear").style.visibility=t==="ajustes"?"hidden":"";
   document.querySelectorAll(".seg [data-seg]").forEach(b=>b.setAttribute("aria-selected",b.dataset.seg===seg));$("pj").hidden=seg!=="mu";$("coachB").hidden=seg!=="coach";scrollTo(0,0)}
 $("home").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)return goTab(g.dataset.go,g.dataset.seg);const s=e.target.closest(".seg [data-seg]");if(s)goTab("personajes",s.dataset.seg)});
@@ -504,7 +516,7 @@ $("home").addEventListener("change",e=>{if(e.target.dataset.t==="mix"){S.mix=e.t
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="37";
+const VERSION="38";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -610,7 +622,7 @@ function finish(){stopRun();
   const got=medals(H).filter((m,i)=>m.day&&!before[i].day);
   beep(660,.2);setTimeout(()=>beep(990,.4),220);speak(got.length?["done","medal"]:["done"],"¡Terminaste! Muy bien."+(got.length?" ¡Ganaste una medalla!":""));
   $("doneH").textContent=got.length?(got.length>1?"¡Medallas nuevas!":"¡Medalla nueva!"):"¡Listo!";
-  $("doneTxt").textContent=rt().name+" · "+fmt(Math.min(full,moved))+" · racha de "+streak()+(streak()===1?" día":" días");
+  $("doneTxt").textContent=rt().name+" · "+fmt(Math.min(full,moved))+" · racha de "+streak()+(streak()===1?" día":" días")+(misDias().length<7?" · te toca de nuevo el "+SEM[sem(prox())]:"");
   const n0=before.filter(m=>m.day).length,pr=PREM.filter(p=>p.m>n0&&p.m<=n0+got.length);
   $("newM").innerHTML=got.map((m,i)=>`<figure style="animation-delay:${.25+i*.25}s">${medalSVG(m,true)}<b>${m.n}</b><small>${m.d}</small></figure>`).join("")+(PJ.on?pr.map(p=>`<div class="prz"><span>Premio para tu muñeco<b>${p.n}</b></span><button data-w="${PREM.indexOf(p)}">Ponérselo</button></div>`).join(""):"");
   if(got.length&&!still)$("conf").innerHTML=Array.from({length:46},(_,i)=>`<i style="left:${Math.random()*100}%;background:${["#fff","#ffd23f","#5cc8dc","#27324d"][i%4]};animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;animation-delay:${(Math.random()*.9).toFixed(2)}s"></i>`).join("");
@@ -623,14 +635,14 @@ const PRE=new Set(RT.map(r=>r.id)),LVOF=Object.fromEntries(RT.map(r=>[r.id,r.lv]
 function facts(hs){ // recorre el historial en orden y anota cómo iba cada marca después de cada entrenamiento
   const out=[],days=[],rs=new Set(),cs=new Set(),lvs=new Set(),per={},wk={};let run=0,best=0,min=0,early=0,late=0,dbl=0,wkd=0,back=0,maxS=0;
   for(const x of hs){const n=dayN(x.day),last=days[days.length-1];
-    if(last!==n){if(last!==undefined&&n-last>=8)back=1;run=last!==undefined&&n-last===1?run+1:1;days.push(n)}
+    if(last!==n){if(last!==undefined&&n-last>=8)back=1;run=last!==undefined&&!corta(last,n)?run+1:1;days.push(n)}
     best=Math.max(best,run);min+=(x.sec||0)/60;maxS=Math.max(maxS,x.sec||0);per[n]=(per[n]||0)+1;if(per[n]>=2)dbl=1;
     const w=Math.floor((n+3)/7);wk[w]=(wk[w]||0)+(x.sec||0)/60;const dow=(n+3)%7;if(dow===6&&per[n-1])wkd=1;
     if(x.at){const hr=new Date(x.at).getHours();if(hr>=4&&hr<8)early=1;if(hr>=22||hr<4)late=1}
     if(PRE.has(x.r)){rs.add(x.r);if(LVOF[x.r])lvs.add(LVOF[x.r])}if(x.c&&x.c!=="phone")cs.add(x.c);
     out.push({day:x.day,best,tot:out.length+1,min,rut:rs.size,niv:lvs.size,co:cs.size,early,late,dbl,wkd,back,wkBest:Math.max(...Object.values(wk)),maxS})}
   return out}
-const MED=[["Racha","best",[[3,"En marcha"],[7,"Una semana"],[14,"Dos semanas"],[30,"Un mes entero"],[60,"Imparable"],[100,"Leyenda"]],n=>n+" días seguidos","días"],
+const MED=[["Racha","best",[[3,"En marcha"],[7,"Una semana"],[14,"Dos semanas"],[30,"Un mes entero"],[60,"Imparable"],[100,"Leyenda"]],n=>n+" días de racha","días"],
  ["Entrenamientos","tot",[[1,"El primero"],[10,"Diez"],[25,"Constancia"],[50,"Medio centenar"],[100,"Centenario"],[200,"Máquina"]],n=>n===1?"Tu primer entrenamiento":n+" entrenamientos","veces"],
  ["Tiempo total","min",[[60,"Una hora"],[300,"Cinco horas"],[600,"Diez horas"],[1500,"Veinticinco horas"],[3000,"Cincuenta horas"]],n=>n/60===1?"1 hora entrenada":n/60+" horas entrenadas","horas"],
  ["Exploración","rut",[[3,"Curiosidad"],[8,"Variedad"],[15,"Todo terreno"],[RT.length,"Las hice todas"]],n=>n+" rutinas distintas","rutinas"],
@@ -886,11 +898,13 @@ function renderCal(){
   const mt=calM.toLocaleDateString("es-AR",{month:"long",year:"numeric"});$("calT").textContent=mt.charAt(0).toUpperCase()+mt.slice(1);
   const first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
   let g=["L","M","M","J","V","S","D"].map(d=>`<span>${d}</span>`).join("")+"<i></i>".repeat(first);
-  let cnt=0;
-  for(let d=1;d<=n;d++){const k=dkey(new Date(y,m,d)),on=days.has(k);if(on)cnt++;g+=`<i class="${on?"y":""}${k===tk?" t":""}" aria-label="${d}${on?", entrenaste":""}">${d}</i>`}
+  let cnt=0,tot=0,ok=0;
+  for(let d=1;d<=n;d++){const k=dkey(new Date(y,m,d)),on=days.has(k),N=dN(k),el=elegido(N),pas=N<dN(tk);if(on)cnt++;if(el&&(pas||on))tot++;if(el&&on)ok++;g+=`<i class="${on?"y":el?pas?"f":"p":""}${k===tk?" t":""}" aria-label="${d}${on?", entrenaste":el?pas?", no entrenaste":", te toca":""}">${d}</i>`}
   $("calG").innerHTML=g;
   const ses=H.filter(h=>h.day.startsWith(y+"-"+String(m+1).padStart(2,"0"))).length;
   $("calF").textContent=cnt?`Entrenaste ${cnt} ${cnt===1?"día":"días"} este mes${ses>cnt?" ("+ses+" entrenamientos)":""}.`:"Todavía no entrenaste este mes. ¡Hoy es un buen día!";
+  if(tot)$("calF").textContent=`Cumpliste ${ok} de ${tot} ${tot===1?"día planeado":"días planeados"}`+(cnt>ok?` y sumaste ${cnt-ok} extra`:"")+".";
+  $("calL").hidden=misDias().length===7;
 }
 $("calP").addEventListener("click",()=>{calM.setMonth(calM.getMonth()-1);renderCal()});
 $("calN").addEventListener("click",()=>{calM.setMonth(calM.getMonth()+1);renderCal()});
@@ -936,11 +950,13 @@ $("dlgY").addEventListener("click",()=>{MY=MY.filter(x=>x.id!==ED.id);save("mine
 
 // ---- Recordatorio: evento repetido en el calendario del celular
 const DN=[["MO","L"],["TU","M"],["WE","M"],["TH","J"],["FR","V"],["SA","S"],["SU","D"]];
-if(!S.remD)S.remD=["MO","WE","FR"];
 if(S.remT)$("remT").value=S.remT;
-function renderRem(){$("remD").innerHTML=DN.map(([c,l])=>`<button class="${S.remD.includes(c)?"on":""}" data-d="${c}" aria-pressed="${S.remD.includes(c)}" aria-label="${c}">${l}</button>`).join("")}
+function renderRem(){const d=misDias();S.remD=d.map(i=>DN[i][0]);$("remD").innerHTML=DN.map(([c,l],i)=>`<button class="${d.includes(i)?"on":""}" data-d="${i}" aria-pressed="${d.includes(i)}" aria-label="${SEM[i]}">${l}</button>`).join("");
+  $("plT").textContent=d.length===7?"Todos":d.map(i=>["Lu","Ma","Mi","Ju","Vi","Sá","Do"][i]).join(" ")}
 renderRem();
-$("remD").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;const c=b.dataset.d;S.remD=S.remD.includes(c)?S.remD.filter(x=>x!==c):S.remD.concat(c);save("set",S);renderRem()});
+$("remD").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;const i=+b.dataset.d,a=misDias(),d=(a.includes(i)?a.filter(x=>x!==i):a.concat(i)).sort((x,y)=>x-y);
+  if(!d.length){$("remM").textContent="Dejá al menos un día.";return}$("remM").textContent="";
+  PL=PL.filter(x=>x.f!==today()).concat({f:today(),d});save("plan",PL);renderRem();renderHome()});
 $("remT").addEventListener("change",()=>{S.remT=$("remT").value;save("set",S)});
 function remStart(){
   const [hh,mm]=($("remT").value||"19:00").split(":").map(Number),d=new Date();d.setHours(hh,mm,0,0);if(d<new Date())d.setDate(d.getDate()+1);
@@ -959,6 +975,7 @@ $("remI").addEventListener("click",()=>{if(!remOk())return;const [a,b]=remStart(
   try{const url=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));const a2=document.createElement("a");a2.href=url;a2.download="recordatorio-siete.ics";document.body.appendChild(a2);a2.click();a2.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
     $("remM").textContent="Se descargó el recordatorio: abrilo y tocá Agregar.";}catch(err){$("remM").textContent="No se pudo descargar el archivo en este navegador.";}});
 renderHome();goTab("entrenar");
+let diaV=today();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&diaV!==today()){diaV=today();if(!$("home").hidden)renderHome()}}); // si quedó abierta de un día para el otro
 warmVoices();
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
