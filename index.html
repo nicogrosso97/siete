@@ -121,10 +121,12 @@ header h1{font-size:34px;font-weight:800;color:var(--red)}
   .pj .row{align-items:center}.pjv{position:relative;width:min(100%,300px);aspect-ratio:1;margin:12px auto 4px;border-radius:50%;background:#fff;overflow:hidden}
   .pjo{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
   .pjo .sc{width:44px;height:44px;border-radius:50%;border:4px solid var(--card);outline:2px solid var(--line)}.pjo .sc.on{outline:3px solid var(--red)}
+  .pjo .sc{display:grid;place-items:center;color:#1f1a18}.ro{display:block!important}.ro .pjo{justify-content:flex-start;margin-top:8px}.pjs{position:sticky;top:0;z-index:3;background:var(--card);margin:0 -16px;padding:calc(6px + env(safe-area-inset-top)) 16px 6px;border-bottom:1px solid var(--line)}.pjs .pjv{width:min(250px,32vh);margin:0 auto 4px}.pjs .remmsg{margin:0;min-height:21px}@media(orientation:landscape) and (max-height:520px){.pjs{position:static}.pjs .pjv{width:220px}}.ves{margin:22px 0 0}.pjo .hp.lk{color:var(--mute);border:1.5px dashed var(--line)}.pjo .hp small{display:inline-flex;align-items:center;gap:3px;margin-left:7px;font-size:14px}
+  .prz{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;color:#1f1a18;border-radius:16px;padding:12px 14px;text-align:left;font-size:14px}.prz b{display:block;font-size:18px}.prz button{background:#ff3b2f!important;color:#fff!important;font-size:16px!important;margin:0!important;border-radius:22px;padding:0 16px;min-height:44px;font-weight:600;white-space:nowrap}
   .pjo .hp{padding:0 14px;border-radius:22px;background:var(--bg);font-weight:600}.pjo .hp.on{background:var(--red);color:#fff}
   </style>
   <div class="set pj" id="pj"><div class="row"><label for="t_3d"><b>Personaje 3D</b></label><input type="checkbox" class="sw" id="t_3d"></div>
-  <div id="pjB"><div class="pjv"><div class="c3" id="pj3"></div></div><p class="remmsg" id="pjM" style="text-align:center">Deslizá el dedo hacia los costados para girarlo.</p><div id="pjO"></div></div></div>
+  <div id="pjB"><div class="pjs"><div class="pjv"><div class="c3" id="pj3"></div></div><p class="remmsg" id="pjM" style="text-align:center">Deslizá el dedo hacia los costados para girarlo.</p></div><div id="pjO"></div></div></div>
   <style>
   .rem{background:var(--card);border-radius:18px;padding:16px;margin-top:12px}
   .rem h3{font-size:22px;font-weight:800}
@@ -440,7 +442,7 @@ $("settings").addEventListener("change",e=>{if(e.target.dataset.t==="mix"){S.mix
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="35";
+const VERSION="36";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -547,10 +549,12 @@ function finish(){stopRun();
   beep(660,.2);setTimeout(()=>beep(990,.4),220);speak(got.length?["done","medal"]:["done"],"¡Terminaste! Muy bien."+(got.length?" ¡Ganaste una medalla!":""));
   $("doneH").textContent=got.length?(got.length>1?"¡Medallas nuevas!":"¡Medalla nueva!"):"¡Listo!";
   $("doneTxt").textContent=rt().name+" · "+fmt(Math.min(full,moved))+" · racha de "+streak()+(streak()===1?" día":" días");
-  $("newM").innerHTML=got.map((m,i)=>`<figure style="animation-delay:${.25+i*.25}s">${medalSVG(m,true)}<b>${m.n}</b><small>${m.d}</small></figure>`).join("");
+  const n0=before.filter(m=>m.day).length,pr=PREM.filter(p=>p.m>n0&&p.m<=n0+got.length);
+  $("newM").innerHTML=got.map((m,i)=>`<figure style="animation-delay:${.25+i*.25}s">${medalSVG(m,true)}<b>${m.n}</b><small>${m.d}</small></figure>`).join("")+(PJ.on?pr.map(p=>`<div class="prz"><span>Premio para tu muñeco<b>${p.n}</b></span><button data-w="${PREM.indexOf(p)}">Ponérselo</button></div>`).join(""):"");
   if(got.length&&!still)$("conf").innerHTML=Array.from({length:46},(_,i)=>`<i style="left:${Math.random()*100}%;background:${["#fff","#ffd23f","#5cc8dc","#27324d"][i%4]};animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;animation-delay:${(Math.random()*.9).toFixed(2)}s"></i>`).join("");
   show("done");doneCoach(got.length)}
 
+$("newM").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;const p=PREM[+b.dataset.w];PJ[p.k]=p.id;save("pj",PJ);dress3();renderPJ();b.textContent="Puesto";b.disabled=true});
 // ---- Logros: se calculan siempre a partir del historial, así lo ya entrenado también cuenta
 const dayN=d=>{const [y,m,x]=d.split("-").map(Number);return Math.round(Date.UTC(y,m-1,x)/864e5)};
 const PRE=new Set(RT.map(r=>r.id)),LVOF=Object.fromEntries(RT.map(r=>[r.id,r.lv]));
@@ -585,7 +589,7 @@ function renderMedals(){
   const nx=ML.filter(m=>!m.day&&!m.sp).sort((a,b)=>b.now/b.goal-a.now/a.goal||a.goal-b.goal)[0],left=nx?nx.goal-nx.now:0,lt=nx?(nx.sub==="horas"?Math.ceil(left)+" min":left+" "+(nx.sub==="días"?(left===1?"día":"días"):nx.sub==="rutinas"?(left===1?"rutina":"rutinas"):left===1?"entrenamiento":"entrenamientos")):"";
   const cell=m=>`<button data-m="${ML.indexOf(m)}" class="${m.day?"":"no"}" aria-label="${m.n}: ${m.day?"ganada":"sin ganar"}">${medalSVG(m,!!m.day)}${m.n}</button>`;
   $("med").innerHTML=(nx?`<div class="nxt">${medalSVG(nx,true)}<div><b>Próxima: ${nx.n}</b><br><span style="color:var(--mute);font-size:14px">${nx.d} · te ${left===1&&nx.sub!=="horas"?"falta":"faltan"} ${lt}</span><div class="bar"><i style="width:${Math.max(3,100*nx.now/nx.goal)}%"></i></div></div></div>`:"")+
-   `<h3>Tenés ${got} de ${ML.length} medallas</h3>`+(allM?MED.map(([c])=>`<h3>${c}</h3><div class="mg">${ML.filter(m=>m.cat===c).map(cell).join("")}</div>`).join(""):`<div class="mg">${ML.filter(m=>m.day).concat(ML.filter(m=>!m.day)).slice(0,Math.max(6,Math.min(9,got))).map(cell).join("")}</div>`)+
+   `<h3>Tenés ${got} de ${ML.length} medallas</h3>`+(pn=>pn&&PJ.on?`<p class="remmsg">Con ${pn.m} medallas ganás para tu muñeco: <b>${pn.n}</b>.</p>`:"")(PREM.find(p=>p.m>got))+(allM?MED.map(([c])=>`<h3>${c}</h3><div class="mg">${ML.filter(m=>m.cat===c).map(cell).join("")}</div>`).join(""):`<div class="mg">${ML.filter(m=>m.day).concat(ML.filter(m=>!m.day)).slice(0,Math.max(6,Math.min(9,got))).map(cell).join("")}</div>`)+
    `<button class="btn alt" id="moreM" style="margin-top:12px;width:100%">${allM?"Ver menos":"Ver todas las medallas"}</button><p class="remmsg">Para la racha también cuentan los días de movilidad: un estiramiento corto alcanza y te deja descansar.</p>`;
 }
 $("med").addEventListener("click",e=>{if(e.target.id==="moreM"){allM=!allM;renderMedals();return}const b=e.target.closest("[data-m]");if(!b)return;const m=ML[+b.dataset.m],hrs=m.sub==="horas";
@@ -726,29 +730,45 @@ function animate(now){
 requestAnimationFrame(animate);
 
 // ---- Personaje 3D: un solo dibujo que se muda entre la vista previa y el entrenamiento
-const PJ=Object.assign({on:true,sex:"m",hair:"corto",hairF:"cola",skin:"#e0a57c",hairC:"#3d2517",shirt:"#ff3b2f"},load("pj",{}));
+const PJ=Object.assign({on:true,sex:"m",hair:"corto",hairF:"cola",skin:"#e0a57c",hairC:"#3d2517",shirt:"#ff3b2f",shorts:"#27324d",shoe:"#2f3542",pat:"lisa",cab:"",cara:"",mun:""},load("pj",{}));
 let F3=null,f3state="",f3key="",canvas3=null,vis3=true,t3=0,last3=0;
-const PJO=[["skin","Piel",["#f3c7a5","#e0a57c","#a9713f","#5f3b22"]],["hairC","Color de pelo",["#3d2517","#15120f","#b98a4a","#8c3a1c"]],["shirt","Remera",["#ff3b2f","#2b62d9","#1f9d63","#ffffff"]]];
+const PJO=[["skin","Piel",["#f3c7a5","#e0a57c","#a9713f","#5f3b22"]],["hairC","Color de pelo",["#3d2517","#15120f","#b98a4a","#8c3a1c"]],["shirt","Remera",["#ff3b2f","#2b62d9","#1f9d63","#ffffff"]],["shorts","Short",["#27324d","#15161a","#ff3b2f","#12a89d"]],["shoe","Zapatillas",["#2f3542","#ffffff","#ff6a2b","#f2b632"]]];
 const HAIRS={m:[["corto","Corto"],["costado","Al costado"],["rulos","Rulos"],["rapado","Rapado"]],f:[["cola","Cola de caballo"],["rodete","Rodete"],["melena","Melena"],["rulos","Rulos"]]},hairK=()=>PJ.sex==="f"?"hairF":"hair";
-function dress3(){if(!F3)return;F3.color("skin",PJ.skin);F3.color("hair",PJ.hairC);F3.color("shirt",PJ.shirt);F3.hair(PJ[hairK()])}
+// Vestidor: cada prenda se gana juntando medallas [id, nombre, medallas que pide]
+const ROPA=[["pat","Diseño de remera",[["lisa","Lisa",0],["rayas","Rayas",1],["franja","Franja",3],["siete","El 7",5],["dos","Dos colores",8],["batik","Batik",11],["camu","Camuflada",14],["galaxia","Galaxia",18],["oro","Dorada",22]]],
+ ["cab","En la cabeza",[["","Nada",0],["vincha","Vincha",2],["gorra","Gorra",6],["corona","Corona",25]]],
+ ["cara","En la cara",[["","Nada",0],["lentes","Lentes de sol",4],["antifaz","Antifaz",12]]],
+ ["mun","En las muñecas",[["","Nada",0],["mun","Muñequeras",7]]]],ORO=["shoe","#f2b632",16,"Zapatillas doradas"];
+const PREM=ROPA.flatMap(([k,,l])=>l.filter(x=>x[2]).map(([id,n,m])=>({k,id,n:k==="pat"?"Remera "+({siete:"con el 7",rayas:"a rayas",franja:"con franja",dos:"de dos colores"}[id]||n.toLowerCase()):n,m}))).concat({k:"shoe",id:ORO[1],n:ORO[3],m:ORO[2]}).sort((a,b)=>a.m-b.m);
+const nMed=()=>medals(H).filter(m=>m.day).length,pide=(k,id)=>(PREM.find(p=>p.k===k&&p.id===id)||{m:0}).m;
+let prueba=null,pruebaT=0; // prenda bloqueada que se está mirando un momento
+const puesto=(k,n)=>prueba&&prueba.k===k?prueba.id:pide(k,PJ[k])>n?(k==="pat"?"lisa":k==="shoe"?"#2f3542":""):PJ[k];
+function dress3(){if(!F3)return;const n=nMed(),z=puesto("shoe",n);F3.color("skin",PJ.skin);F3.color("hair",PJ.hairC);F3.color("shirt",PJ.shirt);F3.color("shorts",PJ.shorts);F3.color("shoe",z);F3.shine("shoe",z===ORO[1]);F3.hair(PJ[hairK()]);
+  F3.pattern(Math.max(0,ROPA[0][2].findIndex(x=>x[0]===puesto("pat",n))));F3.wear(["cab","cara","mun"].map(k=>puesto(k,n)).filter(Boolean))}
+const LOCK='<svg viewBox="0 0 12 14" width="11" height="13" aria-hidden="true"><path d="M3.2 6V4.2a2.8 2.8 0 0 1 5.6 0V6" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="1" y="6" width="10" height="7.4" rx="1.8" fill="currentColor"/></svg>';
 function renderPJ(){
   $("t_3d").checked=PJ.on;$("pjB").hidden=!PJ.on;
-  const hk=PJ[hairK()];$("pjO").innerHTML=`<div class="row"><span>Personaje</span><div class="pjo">${[["m","Hombre"],["f","Mujer"]].map(([i,n])=>`<button class="hp${PJ.sex===i?" on":""}" data-x="${i}" aria-pressed="${PJ.sex===i}">${n}</button>`).join("")}</div></div><div class="row"><span>Peinado</span><div class="pjo">${HAIRS[PJ.sex].map(([i,n])=>`<button class="hp${hk===i?" on":""}" data-h="${i}" aria-pressed="${hk===i}">${n}</button>`).join("")}</div></div>`+PJO.map(([k,n,cs])=>`<div class="row"><span>${n}</span><div class="pjo">${cs.map((c,i)=>`<button class="sc${PJ[k]===c?" on":""}" data-p="${k}" data-c="${c}" style="background:${c}" aria-label="${n} ${i+1}" aria-pressed="${PJ[k]===c}"></button>`).join("")}</div></div>`).join("");
+  const nm=nMed(),hk=PJ[hairK()];$("pjO").innerHTML=`<div class="row"><span>Personaje</span><div class="pjo">${[["m","Hombre"],["f","Mujer"]].map(([i,n])=>`<button class="hp${PJ.sex===i?" on":""}" data-x="${i}" aria-pressed="${PJ.sex===i}">${n}</button>`).join("")}</div></div><div class="row"><span>Peinado</span><div class="pjo">${HAIRS[PJ.sex].map(([i,n])=>`<button class="hp${hk===i?" on":""}" data-h="${i}" aria-pressed="${hk===i}">${n}</button>`).join("")}</div></div>`+PJO.map(([k,n,cs])=>`<div class="row"><span>${n}</span><div class="pjo">${cs.map((c,i)=>`<button class="sc${PJ[k]===c?" on":""}" data-p="${k}" data-c="${c}" style="background:${c}" aria-label="${k===ORO[0]&&c===ORO[1]?ORO[3]+(nm<ORO[2]?", se gana con "+ORO[2]+" medallas":""):n+" "+(i+1)}" aria-pressed="${PJ[k]===c}">${k===ORO[0]&&c===ORO[1]&&nm<ORO[2]?LOCK:""}</button>`).join("")}</div></div>`).join("")+
+   `<h3 class="ves">Vestidor</h3><p class="remmsg">Las prendas se ganan con medallas. Tenés ${nm} de ${medals(H).length}. Tocá una bloqueada para probártela un momento.</p>`+
+   ROPA.map(([k,n,l])=>`<div class="row ro"><span>${n}</span><div class="pjo">${l.map(([id,t,m])=>`<button class="hp${PJ[k]===id&&m<=nm?" on":""}${m>nm?" lk":""}" data-r="${k}" data-v="${id}" aria-pressed="${PJ[k]===id&&m<=nm}"${m>nm?` aria-label="${t}, se gana con ${m} medallas"`:""}>${t}${m>nm?`<small>${LOCK}${m}</small>`:""}</button>`).join("")}</div></div>`).join("");
 }
-$("pjO").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.x){if(PJ.sex===b.dataset.x)return;PJ.sex=b.dataset.x;save("pj",PJ);renderHome();renderPJ();swap3D();return}if(b.dataset.h)PJ[hairK()]=b.dataset.h;else PJ[b.dataset.p]=b.dataset.c;save("pj",PJ);renderPJ();dress3()});
+$("pjO").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.x){if(PJ.sex===b.dataset.x)return;PJ.sex=b.dataset.x;save("pj",PJ);renderHome();renderPJ();swap3D();return}clearTimeout(pruebaT);prueba=null;$("pjM").textContent=MSG3;
+  if(b.dataset.h)PJ[hairK()]=b.dataset.h;else{const k=b.dataset.r||b.dataset.p,id=b.dataset.r?b.dataset.v:b.dataset.c,m=pide(k,id),n=nMed();
+    if(m>n){prueba={k,id};dress3();$("pjM").textContent=PREM.find(p=>p.k===k&&p.id===id).n+": se gana con "+m+" medallas. Te "+(m-n===1?"falta 1.":"faltan "+(m-n)+".");pruebaT=setTimeout(()=>{prueba=null;dress3();$("pjM").textContent=MSG3},5000);return}
+    PJ[k]=id}save("pj",PJ);renderPJ();dress3()});
 $("t_3d").addEventListener("change",e=>{PJ.on=e.target.checked;save("pj",PJ);renderHome();renderPJ();if(PJ.on)load3D()});
 const MSG3="Deslizá el dedo hacia los costados para girarlo.";
 function load3D(){
   if(f3state==="cargando"||F3||!PJ.on)return;f3state="cargando";$("pjM").textContent="Cargando personaje…";
   const fail=()=>{f3state="error";$("pjM").textContent="No se pudo cargar el personaje 3D. La app sigue con el muñeco de siempre."};
   if(window.Fig3D)return make3D(fail);
-  const s=document.createElement("script");s.src="fig3d.js?v=18";s.onerror=()=>{s.remove();fail()};s.onload=()=>make3D(fail);document.head.append(s);
+  const s=document.createElement("script");s.src="fig3d.js?v=19";s.onerror=()=>{s.remove();fail()};s.onload=()=>make3D(fail);document.head.append(s);
 }
 function make3D(fail){
   const cv=document.createElement("canvas"),sex=PJ.sex;cv.setAttribute("aria-hidden","true");let x0=null;
   cv.addEventListener("webglcontextlost",e=>{if(cv!==canvas3)return;e.preventDefault();vis3=false;use3D(null)});cv.addEventListener("webglcontextrestored",()=>{if(cv!==canvas3)return;vis3=true;if(!$("run").hidden)use3D($("fig").dataset.k)});
   cv.onpointerdown=e=>{x0=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(x0!==null&&F3){F3.spin((x0-e.clientX)*.6);x0=e.clientX}};cv.onpointerup=cv.onpointercancel=()=>x0=null;
-  Fig3D.makeFigure(cv,sex==="f"?"female.bin?v=1":"male.bin?v=3").then(f=>{
+  Fig3D.makeFigure(cv,sex==="f"?"female.bin?v=2":"male.bin?v=4").then(f=>{
     if(sex!==PJ.sex){f.dispose();f3state="";load3D();return}
     canvas3=cv;F3=f;f3state="listo";f3key="";vis3=true;$("pjM").textContent=MSG3;dress3();if(!$("run").hidden)use3D($("fig").dataset.k)}).catch(fail);
 }

@@ -274,7 +274,10 @@ if FEM:P,w_b,T=sub(P,w,T)
 else:w_b=w
 P2,W2,T=sub(P,w_b,T);P2,W2,T=clip(P2,W2,T,brow(P2));put('brow',P2,W2,T)
 # --- exportar
+COLX={};BIASX={}
+if 'CFG' not in globals():exec(open('acc.py').read())
 head={'bones':B,'joints':{k:[round(float(x),4) for x in ((v-[0,G,0])*S)] for k,v in jp.items()},'parts':[]}
+if COLX:head['colors']=COLX;head['bias']=BIASX
 blob=b''
 def al():
     global blob
