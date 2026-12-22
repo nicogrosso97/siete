@@ -440,7 +440,7 @@ $("settings").addEventListener("change",e=>{if(e.target.dataset.t==="mix"){S.mix
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="31";
+const VERSION="32";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -476,7 +476,13 @@ const COACHES=[{id:"coach1",name:"Coach energético",desc:"Joven, con energía y
  {id:"luna",name:"Luna",desc:"Porrista: ¡dale, dale, vos podés!"},
  {id:"heroe",name:"Capitán Poder",desc:"Superhéroe con voz de locutor"},
  {id:"phone",name:"Voz del celular",desc:"Sin grabaciones, la voz del teléfono"}];
-const CLIPKEYS=["prep","rest","half","flip","done","medal","mid","skip","test"].concat(Object.keys(EX));
+const VARS={prep:3,rest:4,half:3,flip:2,done:3,medal:2,mid:2}; // cuántas versiones grabadas tiene cada frase
+const CLIPKEYS=["prep","rest","half","flip","done","medal","mid","skip","test"].concat(Object.keys(EX),...Object.keys(VARS).map(k=>Array.from({length:VARS[k]-1},(_,i)=>k+(i+2))));
+const bag={},lastV={};
+function vary(k){ // va sacando de un mazo mezclado: no repite hasta decir todas
+  const n=VARS[k];if(!n||(k==="rest"&&dur<8))return k;
+  if(!bag[k]||!bag[k].length){bag[k]=Array.from({length:n},(_,i)=>i+1).sort(()=>Math.random()-.5);if(bag[k][n-1]===lastV[k])bag[k].reverse()}
+  const v=lastV[k]=bag[k].pop();return v>1?k+v:k}
 const voiceEl=new Audio();voiceEl.setAttribute("playsinline","");voiceEl.preload="auto";
 let vq=[];
 function coach(){return COACHES.find(c=>c.id===S.coach)||COACHES[0]}
@@ -487,9 +493,9 @@ voiceEl.addEventListener("ended",()=>setTimeout(playNext,60));
 function speak(keys,text){
   if(!S.voice)return;
   if(coach().id==="phone"||location.protocol==="file:")return say(text);
-  try{voiceEl.pause()}catch(e){}vq=keys.slice();playNext();
+  try{voiceEl.pause()}catch(e){}vq=keys.map(vary);playNext();
 }
-function warmVoices(){if(coach().id==="phone")return;CLIPKEYS.forEach(k=>{try{if(k==="mid"&&!COACH3[coach().id])return;fetch(voiceURL(coach().id,k)).catch(()=>{})}catch(e){}})} // quedan guardadas para usar sin internet
+function warmVoices(){if(coach().id==="phone")return;CLIPKEYS.forEach(k=>{try{fetch(voiceURL(coach().id,k)).catch(()=>{})}catch(e){}})} // quedan guardadas para usar sin internet
 function say(t){if(!S.voice||!window.speechSynthesis)return;try{
   const go=()=>{const u=new SpeechSynthesisUtterance(t);if(!esVoice)pickVoice();u.lang=esVoice?esVoice.lang:"es-MX";if(esVoice)u.voice=esVoice;u.rate=1;u.volume=1;speechSynthesis.speak(u)};
   if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,120)}else go(); // en Safari, hablar justo después de cancelar se pierde
@@ -736,7 +742,7 @@ function load3D(){
   if(f3state==="cargando"||F3||!PJ.on)return;f3state="cargando";$("pjM").textContent="Cargando personaje…";
   const fail=()=>{f3state="error";$("pjM").textContent="No se pudo cargar el personaje 3D. La app sigue con el muñeco de siempre."};
   if(window.Fig3D)return make3D(fail);
-  const s=document.createElement("script");s.src="fig3d.js?v=15";s.onerror=()=>{s.remove();fail()};s.onload=()=>make3D(fail);document.head.append(s);
+  const s=document.createElement("script");s.src="fig3d.js?v=16";s.onerror=()=>{s.remove();fail()};s.onload=()=>make3D(fail);document.head.append(s);
 }
 function make3D(fail){
   const cv=document.createElement("canvas"),sex=PJ.sex;cv.setAttribute("aria-hidden","true");let x0=null;
@@ -762,7 +768,7 @@ function loop3(now){
 renderPJ();load3D();requestAnimationFrame(loop3);
 
 // ---- Coach en 3D: saluda al empezar, arenga a la mitad y cierra el entrenamiento. Los ejercicios los muestra siempre el muñeco.
-const COACH3={sargento:{bin:"sargento.bin?v=3",bg:"#eef0e2"},sensei:{bin:"sensei.bin?v=2",bg:"#bfd3cc"},hippy:{bin:"hippy.bin?v=1",bg:"#f3dfb4"},luna:{bin:"luna.bin?v=1",bg:"#cfe3f5",home:[1.04,4.85],act:[1.27,4.35]},heroe:{bin:"heroe.bin?v=2",fly:1,bg:"#ffe3a3",home:[1.09,5.0],act:[1.33,4.35]}};
+const COACH3={coach1:{bin:"coach1.bin?v=1",bg:"#ffd9cf"},sargento:{bin:"sargento.bin?v=3",bg:"#eef0e2"},sensei:{bin:"sensei.bin?v=2",bg:"#bfd3cc"},hippy:{bin:"hippy.bin?v=1",bg:"#f3dfb4"},luna:{bin:"luna.bin?v=1",bg:"#cfe3f5",home:[1.04,4.85],act:[1.27,4.35]},heroe:{bin:"heroe.bin?v=2",fly:1,bg:"#ffe3a3",home:[1.09,5.0],act:[1.33,4.35]}};
 let CF=null,cfId="",cfCv=null,cfBusy="",cT=0,cG="",cOnce=0,cLast=0,cUntil=0;
 const hasC=()=>PJ.on&&CF&&cfId===coach().id;
 function loadC(){const id=coach().id,m=COACH3[id];if(!PJ.on||!m||cfId===id||cfBusy===id)return;

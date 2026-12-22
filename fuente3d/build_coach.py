@@ -1,6 +1,6 @@
 # Arma un coach en 3D sobre el mismo cuerpo base. Uso: python3 build_coach.py sargento
 import sys;NAME=sys.argv[1];GIRL=NAME in('luna',);sys.argv=['build.py','female' if GIRL else 'male']
-CFG={'sargento':dict(musc=.95,age=.38,smile=.12),'sensei':dict(musc=.25,age=.85,smile=.35),'hippy':dict(musc=.22,age=.12,smile=.75),'luna':dict(musc=.35,age=0,smile=.85),'heroe':dict(musc=1.0,age=.12,smile=.85)}[NAME]
+CFG={'sargento':dict(musc=.95,age=.38,smile=.12),'sensei':dict(musc=.25,age=.85,smile=.35),'hippy':dict(musc=.22,age=.12,smile=.75),'luna':dict(musc=.35,age=0,smile=.85),'heroe':dict(musc=1.0,age=.12,smile=.85),'coach1':dict(musc=.72,age=0,smile=.95)}[NAME]
 src=open('build.py').read()
 def rp(a,b):
     global src

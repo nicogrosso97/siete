@@ -207,6 +207,16 @@ Object.assign(MOVES,{
    return firm({hip:[0,.968+y-.06*d,0],hipR:[3*u+5*d,0,0],spine:[-5,0,-2*g],neck:[-7*g+1,0,3*g],knee:[.25,0,1],footL:{at:[.17-.06*u,y,.12],yaw:16,pitch:42*u},footR:{at:[-(.17-.06*u),y+.15*u,.12-.03*u],yaw:-16+4*u,pitch:50*u},armL:hFist(1),armR:via(hFist(-1),sideP(-1),fUp(-1),g)})}},
  heroe_medalla:{...MOVES.sargento_medalla,s:4,pose:t=>{const o=MOVES.sargento_medalla.pose(t);o.spine=[-2+3*t,0,0];o.neck=[2+2*t,0,0];return o}}
 });
+// Coach energético: silbato, cronómetro, choque de manos y aplauso
+const wHand=(o={})=>({...cl([.135,.075,.330],[1,-.85,-.25],[-.70,.55,.35],[-.42,.62,.52],24),...o}),wShow=()=>cl([.275,.335,.270],[.8,-1,-.2],[-.12,1,.10],[-.10,.02,1],26),five=k=>cl([-.255,.395,.235+.17*k],[-1,-.8,-.25],[0,1,.06-.10*k],[.06,.05,1],-4),clap=(x,o)=>cl([(.036+.125*o)*x,.185+.02*o,.335],[x,-.75,-.25],[.10*o*x,.80,.60],[-x,0,-.05*o],-3);
+const trot=(p,h=1)=>{const c=sin(2*PI*p),f=x=>{const e=Math.max(0,x*c)**2;return {at:[.115*x,.045*h*e,.12-.02*e],yaw:10*x,pitch:30*h*e}};return {hip:[.012*c,  .952+.014*h*C(4*PI*p),0],hipR:[1,0,-1.5*c],spine:[1,0,2.5*c],footL:f(1),footR:f(-1),knee:[.15,0,1]}};
+Object.assign(MOVES,{
+ coach1_idle:{s:4.4,cyc:true,dist:4.75,y:.95,view:[14,4],pose:p=>{const q=sin(2*PI*p),l=ss(.10,.22,p)*(1-ss(.50,.62,p));return std({hip:[.02*q,.968,0],hipR:[0,0,-2*q],spine:[-1,3*q,2.5*q],neck:[1+15*l,10*l-2*q,-2*q],knee:[.2,0,1],...feet(x=>F(.13*x,.12,13)),armL:wHand(),armR:onHip(-1)})}},
+ coach1_hola:{s:3.8,cyc:true,dist:4.75,y:.95,view:[12,4],pose:p=>{const g=ss(.03,.20,p)*(1-ss(.72,.92,p)),k=ss(.30,.39,p)*(1-ss(.44,.60,p)),b=ss(.20,.29,p)*(1-ss(.29,.37,p));return std({hip:[0,.968-.012*b,.02*k],hipR:[3*k,6*k,0],spine:[-2*g+3*k,9*k-4*b,-3*g],neck:[-1,-10*k,5*g],knee:[.2,0,1],...feet(x=>F(.13*x,.12+(x<0?.04:0),13)),armL:wHand(),armR:mx(onHip(-1),five(k-.35*b),g)})}},
+ coach1_mitad:{s:4.8,cyc:true,dist:4.75,y:.95,view:[12,4],pose:p=>{const g=ss(.04,.16,p)*(1-ss(.46,.58,p)),q=p*8%1,c=sin(2*PI*q);return std({...trot(q),neck:[0,8*g,0],armL:mx(cl([.20,.02+.06*c,.24-.03*c],[1,-.5,-.8],[-.25,.55,.85],[-1,-.1,.1],26),wShow(),g),armR:cl([-.20,.02-.06*c,.24+.03*c],[-1,-.5,-.8],[.15,.55,.85],[1,-.1,.1],80)})}},
+ coach1_fin:{s:3.2,cyc:true,nopom:1,dist:4.75,y:.95,view:[12,4],pose:p=>{const q=p*8%1,o=.5-.5*C(2*PI*q),w=sin(2*PI*p);return std({hip:[.02*w,.962+.008*o,0],hipR:[1,0,-2*w],spine:[1,5*w,3*w],neck:[0,-4*w,4*w],knee:[.2,0,1],...feet(x=>F(.13*x,.12,13)),...arms(x=>clap(x,o))})}},
+ coach1_medalla:{...MOVES.sargento_medalla,nopom:1,s:3.4,pose:t=>{const o=MOVES.sargento_medalla.pose(t);o.hipR=[3+2*t,0,2*t-1];o.spine=[2,2*t-1,1-2*t];o.neck=[1,0,6*t-3];return o}}
+});
 export const has=k=>!!MOVES[k];
 export async function makeFigure(canvas,url,opt={}){
   const buf=await fetch(url).then(r=>{if(!r.ok)throw Error('no se pudo bajar el modelo');return r.arrayBuffer()});
@@ -246,7 +256,7 @@ vec3 td(float h){vec3 a=vec3(.86,.13,.10),b=vec3(.96,.62,.06),c=vec3(.10,.50,.34
       const c=new Float32Array(p.nv*3),mid=V(0,0,0);let zm=-9;for(let i=0;i<p.nv;i++){mid.x+=f[i*3]/p.nv;mid.y+=f[i*3+1]/p.nv;zm=Math.max(zm,f[i*3+2])}
       for(let i=0;i<p.nv;i++){const d=Math.hypot(f[i*3]-mid.x,f[i*3+1]-mid.y),front=f[i*3+2]>zm-.012;const v=front&&d<.0075?[.05,.03,.02]:[.95,.95,.95];c.set(v,i*3)}
       g.setAttribute('color',new BufferAttribute(c,3));m.vertexColors=true}
-    if(hst==='rapado'){p.name='buzz';m.color.set(col.hair).lerp(m.color.clone().set(col.skin),.28)}else if(hst&&mats.hair)m=mats.hair;if(p.name==='lens'){m.transparent=true;m.opacity=.62;m.roughness=.15}mats[p.name]=m;const s=new SkinnedMesh(g,m);s.bind(skel,new Matrix4());s.frustumCulled=false;s.castShadow=true;s.receiveShadow=true;man.add(s);if(p.name.startsWith('pom'))poms.push(s);if(hst){styles[hst]=s;s.visible=false}
+    if(hst==='rapado'){p.name='buzz';m.color.set(col.hair).lerp(m.color.clone().set(col.skin),.28)}else if(hst&&mats.hair)m=mats.hair;if(p.name==='lens'){m.transparent=true;m.opacity=.62;m.roughness=.15}mats[p.name]=m;const s=new SkinnedMesh(g,m);s.bind(skel,new Matrix4());s.frustumCulled=false;s.castShadow=p.name!=='capv';s.receiveShadow=true;man.add(s);if(p.name.startsWith('pom'))poms.push(s);if(hst){styles[hst]=s;s.visible=false}
   }
   const show=k=>{if(!styles[k])k=Object.keys(styles)[0];for(const x in styles)styles[x].visible=x===k};show(opt.hair||'corto');
   scene.add(new HemisphereLight(0xffffff,0xc9ccd6,2.1));
