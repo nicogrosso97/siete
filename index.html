@@ -440,7 +440,7 @@ $("settings").addEventListener("change",e=>{if(e.target.dataset.t==="mix"){S.mix
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="33";
+const VERSION="34";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -742,7 +742,7 @@ function load3D(){
   if(f3state==="cargando"||F3||!PJ.on)return;f3state="cargando";$("pjM").textContent="Cargando personaje…";
   const fail=()=>{f3state="error";$("pjM").textContent="No se pudo cargar el personaje 3D. La app sigue con el muñeco de siempre."};
   if(window.Fig3D)return make3D(fail);
-  const s=document.createElement("script");s.src="fig3d.js?v=16";s.onerror=()=>{s.remove();fail()};s.onload=()=>make3D(fail);document.head.append(s);
+  const s=document.createElement("script");s.src="fig3d.js?v=17";s.onerror=()=>{s.remove();fail()};s.onload=()=>make3D(fail);document.head.append(s);
 }
 function make3D(fail){
   const cv=document.createElement("canvas"),sex=PJ.sex;cv.setAttribute("aria-hidden","true");let x0=null;
@@ -768,7 +768,7 @@ function loop3(now){
 renderPJ();load3D();requestAnimationFrame(loop3);
 
 // ---- Coach en 3D: saluda al empezar, arenga a la mitad y cierra el entrenamiento. Los ejercicios los muestra siempre el muñeco.
-const COACH3={coach1:{bin:"coach1.bin?v=1",bg:"#ffd9cf"},sargento:{bin:"sargento.bin?v=3",bg:"#eef0e2"},sensei:{bin:"sensei.bin?v=2",bg:"#bfd3cc"},hippy:{bin:"hippy.bin?v=1",bg:"#f3dfb4"},luna:{bin:"luna.bin?v=1",bg:"#cfe3f5",home:[1.04,4.85],act:[1.27,4.35]},heroe:{bin:"heroe.bin?v=2",fly:1,bg:"#ffe3a3",home:[1.09,5.0],act:[1.33,4.35]}};
+const COACH3={coach1:{bin:"coach1.bin?v=2",bg:"#ffd9cf"},sargento:{bin:"sargento.bin?v=3",bg:"#eef0e2"},sensei:{bin:"sensei.bin?v=2",bg:"#bfd3cc"},hippy:{bin:"hippy.bin?v=1",bg:"#f3dfb4"},luna:{bin:"luna.bin?v=1",bg:"#cfe3f5",home:[1.04,4.85],act:[1.27,4.35]},heroe:{bin:"heroe.bin?v=2",fly:1,bg:"#ffe3a3",home:[1.09,5.0],act:[1.33,4.35]}};
 let CF=null,cfId="",cfCv=null,cfBusy="",cT=0,cG="",cOnce=0,cLast=0,cUntil=0;
 const hasC=()=>PJ.on&&CF&&cfId===coach().id;
 function loadC(){const id=coach().id,m=COACH3[id];if(!PJ.on||!m||cfId===id||cfBusy===id)return;

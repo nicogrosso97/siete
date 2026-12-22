@@ -34,21 +34,21 @@ brows(bf_,.03,'#22160f')
 mp_,mt_=ball(np.array([0,0,0]),1.,12);rigid('mouth',[(mp_*[.25,.08,.13]+[0,7.50,1.33],mt_)],'head','#3a1512')
 style('corto',[cap((.05,.07))]);COL['hair']='#22160f';BIAS['hair']=.006
 # gorra
-yb=lambda P:8.24+np.clip((P[:,2]+.9)/2.2,0,1.1)*.56
+yb=lambda P:8.36+np.clip((P[:,2]+.9)/2.2,0,1.1)*.46
 hs=smooth(V,bf,(V[:,1]>7.6)&(w[:,hd]>.5),7);hn=normals(hs,bf);e_=np.clip((V[:,1]-8.3)/.6,0,1);front=np.clip((V[:,2]-.3)/.8,0,1)
-Pg=hs+hn*(.21+.06*e_+.20*e_*front*np.clip((9.75-V[:,1])/.5,0,1))[:,None]+np.array([0,.16,0])*np.clip((V[:,1]-8.7)/.6,0,1)[:,None];Tg=[t for t in BT if V[t][:,1].min()>7.9 and w[t][:,hd].min()>.9]
+Pg=hs+hn*(.125+.02*e_+.07*e_*front*np.clip((9.75-V[:,1])/.5,0,1))[:,None]+np.array([0,.03,0])*np.clip((V[:,1]-8.7)/.6,0,1)[:,None];Tg=[t for t in BT if V[t][:,1].min()>7.9 and w[t][:,hd].min()>.9]
 Pg,Wg,Tg=sub(Pg,w,Tg);P2,W2,T=clip(Pg,Wg,Tg,Pg[:,1]-yb(Pg));keepT=T;part('cap',P2,W2,keepT,WT,.014)
-a,b_,t=clip(Pg+0,Wg,Tg,Pg[:,1]-yb(Pg)+.01);a,b_,t=clip(a,b_,t,.13-(a[:,1]-yb(a)));part('trimg',a,b_,t,RD,.020)
-kq=P2[np.unique(np.array(keepT))];tp_=kq[kq[:,1]>kq[:,1].max()-.05];rigid('capb',[ball(np.array([0,kq[:,1].max()+.01,tp_[:,2].mean()]),.075,9)],'head',RD,.016)
+a,b_,t=clip(Pg+0,Wg,Tg,Pg[:,1]-yb(Pg)+.01);a,b_,t=clip(a,b_,t,.10-(a[:,1]-yb(a)));part('trimg',a,b_,t,RD,.020)
+kq=P2[np.unique(np.array(keepT))];tp_=kq[kq[:,1]>kq[:,1].max()-.05];rigid('capb',[ball(np.array([0,kq[:,1].max()-.02,tp_[:,2].mean()]),.075,9)],'head',RD,.016)
 # visera curva
 kg=P2[np.unique(np.array(keepT))];ins=[];ot=[]
-AN=np.radians(np.linspace(-64,64,29))
+AN=np.radians(np.linspace(-56,56,29))
 for f in AN:
     d=np.array([np.sin(f),0,np.cos(f)]);q=kg[np.abs(kg[:,1]-yb(kg)-.05)<.12]-[0,0,.35];qa=np.arctan2(q[:,0],q[:,2]);m=np.abs(qa-f)<.12;r_=(q[m][:,[0,2]]@d[[0,2]]).max() if m.any() else 1.0
-    p=np.array([0,0,.35])+d*(r_-.05);p[1]=yb(p[None])[0]+.05;ins.append(p);k=np.cos(f*90/64)**.55 if abs(f)<np.radians(63.9) else 0;q2=p+np.array([d[0]*.10,0,0])+np.array([0,-.16*k-.10*np.sin(f)**2*k,.98*k]);ot.append(q2)
+    p=np.array([0,0,.35])+d*(r_-.05);p[1]=yb(p[None])[0]+.05;ins.append(p);k=np.cos(f*90/56)**.6 if abs(f)<np.radians(55.9) else 0;q2=p+np.array([d[0]*.10,0,0])+np.array([0,-.15*k-.10*np.sin(f)**2*k,.66*k]);ot.append(q2)
 ins,ot=np.array(ins),np.array(ot);rows=[]
 for u in np.linspace(0,1,7):
-    g=ins*(1-u)+ot*u;g[:,1]+=.05*np.sin(np.pi*u)-.10*(np.abs(np.sin(AN))**2)*u*np.clip((np.radians(64)-np.abs(AN))/.35,0,1);rows.append(g)
+    g=ins*(1-u)+ot*u;g[:,1]+=.05*np.sin(np.pi*u)-.10*(np.abs(np.sin(AN))**2)*u*np.clip((np.radians(56)-np.abs(AN))/.35,0,1);rows.append(g)
 R1=np.array(rows);n_=len(AN);Pq=np.vstack([R1.reshape(-1,3),R1.reshape(-1,3)-[0,.055,0]]);Tq=[];o=7*n_
 for a_ in range(6):
     for k in range(n_-1):
@@ -61,7 +61,7 @@ rigid('capv',[(Pq,Tq)],'head',RD,.010)
 tc=[t for t in Tg if all(Pg[i,2]>.7 and Pg[i,1]>8.7 for i in t)];Pn,Wn,Tn=Pg+np.array([0,.0,.03]),Wg,tc
 for _ in range(2):Pn,Wn,Tn=sub(Pn,Wn,Tn)
 def sv(P):
-    x,y=P[:,0],P[:,1];c=9.12;tp=np.minimum(.05-np.abs(y-c-.17),.17-np.abs(x));A_=np.array([.135,c+.20]);B_=np.array([-.05,c-.24]);d=B_-A_;L=np.linalg.norm(d);d/=L;u=(x-A_[0])*d[0]+(y-A_[1])*d[1];q=np.abs((x-A_[0])*d[1]-(y-A_[1])*d[0]);return np.maximum(tp,np.minimum(.055-q,np.minimum(u,L-u)))
+    x,y=P[:,0],P[:,1];c=9.10;tp=np.minimum(.05-np.abs(y-c-.17),.17-np.abs(x));A_=np.array([.135,c+.20]);B_=np.array([-.05,c-.24]);d=B_-A_;L=np.linalg.norm(d);d/=L;u=(x-A_[0])*d[0]+(y-A_[1])*d[1];q=np.abs((x-A_[0])*d[1]-(y-A_[1])*d[0]);return np.maximum(tp,np.minimum(.055-q,np.minimum(u,L-u)))
 a,b_,t=clip(Pn,Wn,Tn,sv(Pn));part('capn',a,b_,t,NV,.022)
 # muñequeras
 def cuff(s,u0,u1,o_):
@@ -99,6 +99,6 @@ rigid('whistle',[cyl(wc,[0,0,1],.15,.20),box(wc+[-.19,.085,0],[.34,.12,.18]),cyl
 # cronómetro en la mano izquierda
 s='L';kn=(jp['d21L']+jp['d51L'])/2;nr=np.cross(jp['kn2L']-jp['kn5L'],jp['tipL']-jp['handL']);nr/=np.linalg.norm(nr)
 if nr[0]>0:nr=-nr
-fw_=jp['tipL']-jp['handL'];fw_/=np.linalg.norm(fw_);c=(kn*.6+jp['handL']*.4)+nr*.30+fw_*.34
-rigid('pomA',[cyl(c,nr,.42,.15,30),cyl(c+fw_*.50,fw_,.075,.16,14)],'handL','#30343c',.004);rigid('pomB',[cyl(c+nr*.07,nr,.335,.05,30)],'handL','#ffffff',.008)
-sx=np.cross(nr,fw_);rigid('pomC',[path([c+nr*.115,c+nr*.115+(fw_*.75+sx*.5)*.14,c+nr*.115+(fw_*.75+sx*.5)*.28],.03,lambda q:nr,.4,NS=5,tip=1,root=1),cyl(c+nr*.11,nr,.045,.03,12)],'handL',RD,.012)
+fw_=jp['tipL']-jp['handL'];fw_/=np.linalg.norm(fw_);c=(kn*.8+jp['handL']*.2)+nr*.24+fw_*.12
+rigid('pomA',[cyl(c,nr,.33,.13,30),cyl(c+fw_*.39,fw_,.06,.13,14)],'handL','#30343c',.004);rigid('pomB',[cyl(c+nr*.06,nr,.265,.04,30)],'handL','#ffffff',.008)
+sx=np.cross(nr,fw_);rigid('pomC',[path([c+nr*.095,c+nr*.095+(fw_*.75+sx*.5)*.11,c+nr*.095+(fw_*.75+sx*.5)*.22],.024,lambda q:nr,.4,NS=5,tip=1,root=1),cyl(c+nr*.09,nr,.036,.03,12)],'handL',RD,.012)
