@@ -440,7 +440,7 @@ $("settings").addEventListener("change",e=>{if(e.target.dataset.t==="mix"){S.mix
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="28";
+const VERSION="29";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -480,7 +480,8 @@ const CLIPKEYS=["prep","rest","half","flip","done","medal","mid","skip","test"].
 const voiceEl=new Audio();voiceEl.setAttribute("playsinline","");voiceEl.preload="auto";
 let vq=[];
 function coach(){return COACHES.find(c=>c.id===S.coach)||COACHES[0]}
-function voiceURL(c,k){return "voices/"+c+"/"+k+".mp3"}
+const VREV={"luna/test":2,"luna/mid":2}; // frases regrabadas: el celular baja la nueva
+function voiceURL(c,k){const r=VREV[c+"/"+k];return "voices/"+c+"/"+k+".mp3"+(r?"?v="+r:"")}
 function playNext(){if(!vq.length)return;const k=vq.shift();voiceEl.src=voiceURL(coach().id,k);const p=voiceEl.play();if(p&&p.catch)p.catch(()=>{vq=[]})}
 voiceEl.addEventListener("ended",()=>setTimeout(playNext,60));
 function speak(keys,text){
