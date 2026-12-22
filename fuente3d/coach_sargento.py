@@ -68,17 +68,6 @@ mp_,mt_=ball(np.array([0,0,0]),1.,12);rigid('mouth',[(mp_*[.25,.085,.13]+[0,7.48
 # boina de tela: ajustada en la frente, parada del lado del escudo y caída hacia la derecha
 N=56;C0=np.array([0,0,.42]);tilt=lambda f:8.74+.07*np.cos(f)+.05*np.sin(f);FA=2*np.pi*np.arange(N)/N
 top=max(V[i,1] for i in np.unique(np.array(BT)) if abs(V[i,0])<.1);apex=np.array([-.10,top,.30])
-def ring(y,off):
-    R_=[]
-    for f in FA:
-        e=np.array([np.sin(f),0,np.cos(f)]);b0=C0+e*[.78,1,.98];b0[1]=y(f);s,n=surf(b0);h=n*[1,0,1];h/=np.linalg.norm(h);s=s+h*off;s[1]=y(f);R_.append(s)
-    return np.array(R_)
-def tube(rs):
-    P=np.array(rs).reshape(-1,3);T=[]
-    for a in range(len(rs)-1):
-        for k in range(N):
-            i0=a*N+k;i1=a*N+(k+1)%N;T+=[[i0,i1,i0+N],[i1,i1+N,i0+N]]
-    return P,np.array(T)
 bd=[ring(lambda f:tilt(f)-.02,.05),ring(lambda f:tilt(f),.085),ring(lambda f:tilt(f)+.10,.09),ring(lambda f:tilt(f)+.125,.07)]
 base=ring(lambda f:tilt(f)+.10,.075);M_=18;R=[base]
 ang_=(FA+np.pi)%(2*np.pi)-np.pi

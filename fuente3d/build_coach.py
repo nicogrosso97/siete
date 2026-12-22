@@ -1,6 +1,6 @@
 # Arma un coach en 3D sobre el mismo cuerpo base. Uso: python3 build_coach.py sargento
 import sys;NAME=sys.argv[1];sys.argv=['build.py','male']
-CFG={'sargento':dict(musc=.95,age=.38,smile=.12),'sensei':dict(musc=.25,age=.85,smile=.35)}[NAME]
+CFG={'sargento':dict(musc=.95,age=.38,smile=.12),'sensei':dict(musc=.25,age=.85,smile=.35),'hippy':dict(musc=.22,age=.12,smile=.75)}[NAME]
 src=open('build.py').read()
 def rp(a,b):
     global src
@@ -66,6 +66,33 @@ def multi(name,pcs,col,bias,pat=None):
 def brows(f,off,col):
     P=V+bn*off;T=[t for t in BT if all(V[i,2]>.8 and V[i,1]>7.9 for i in t)];T=[t for t in T if max(f(P[t]))>-.25]
     P1,W1,T=sub(P,w,T);P1,W1,T=sub(P1,W1,T);P2,W2,T=clip(P1,W1,T,f(P1));part('brow',P2,W2,T,col,.012)
+N=56;C0=np.array([0,0,.42]);FA=2*np.pi*np.arange(N)/N
+def ring(y,off):
+    R_=[]
+    for f in FA:
+        e=np.array([np.sin(f),0,np.cos(f)]);b0=C0+e*[.78,1,.98];b0[1]=y(f);s,n=surf(b0);h=n*[1,0,1];h/=np.linalg.norm(h);s=s+h*off;s[1]=y(f);R_.append(s)
+    return np.array(R_)
+def sandals(c1_,c2_):
+    foot=SM.copy();fn=normals(V,bf);Fv=np.unique(np.array([t for t in BT if V[t][:,1].max()<-7.3]));it=[];st_=[]
+    for s,sg in(('L',1),('R',-1)):
+        q=V[Fv];q=q[q[:,0]*sg>0];c=q.mean(0);ax=jp['toe'+s]-jp['foot'+s];ax[1]=0;ax/=np.linalg.norm(ax);sd=np.array([ax[2],0,-ax[0]]);u=(q-c)@ax;v=(q-c)@sd;ln=(u.max()-u.min())/2+.10;um=(u.max()+u.min())/2;yl=q[:,1].min()
+        rg_=[]
+        for y_,k_ in((G,.96),(G+.02,1.),(yl-.005,1.),(yl+.0,.93)):
+            r_=[]
+            for a_ in np.linspace(0,2*np.pi,36,endpoint=False):
+                uu=um+ln*np.cos(a_);sel=np.abs(u-uu)<.22;hw=max(.30,np.abs(v[sel]).max()+.05 if sel.any() else .30);e=np.sin(a_);p=c+ax*(um+(uu-um)*k_)+sd*(np.sign(e)*abs(e)**.6*hw*k_);p[1]=y_;r_.append(p)
+            rg_.append(r_)
+        top_=[list(np.mean(rg_[-1],0))]*36;p_,t_=tube(rg_+[top_]);v_=p_[t_[36*2]];nn=np.cross(v_[1]-v_[0],v_[2]-v_[0])
+        if nn@(v_.mean(0)-p_.mean(0))<0:t_=t_[:,::-1]
+        rigid('sole'+s,[(p_,t_)],'foot'+s,c1_,.004)
+        ty=lambda uu,vv:max([q[k,1] for k in range(len(q)) if abs(u[k]-uu)<.14 and abs(v[k]-vv)<.14]+[yl])
+        ss_=[]
+        for w_ in(-1,1):
+            pt=[]
+            for f_ in np.linspace(0,1,6):
+                uu=um+ln*(.62-.95*f_);vv=.04+w_*.50*f_**.8;pt.append(c+ax*uu+sd*vv);pt[-1][1]=ty(uu,vv)+.05
+            pt[-1][1]=yl+.05;ss_.append(path(pt,.075,lambda c_:[0,1,0],.5,tip=.8,root=.8))
+        rigid('strap'+s,ss_,'foot'+s,c2_,.02)
 exec(open(f'coach_{NAME}.py').read())
 # exportar
 NAMEOUT=NAME;SEX=NAME

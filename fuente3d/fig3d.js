@@ -164,6 +164,15 @@ Object.assign(MOVES,{
  sensei_fin:{s:7,cyc:true,dist:4.75,y:.95,view:[14,4],pose:p=>{const b=ss(.14,.30,p)*(1-ss(.55,.74,p));return std({hip:[0,.99,-.08*b],hipR:[17*b,0,0],spine:[12*b,0,0],neck:[3+8*b,0,0],...feet(x=>F(.07*x,.12,10)),...arms(bao)})}},
  sensei_medalla:{...MOVES.sargento_medalla,s:4.6,pose:t=>{const o=MOVES.sargento_medalla.pose(t);o.hipR=[4+10*t,0,0];o.spine=[3+6*t,0,0];o.neck=[2+3*t,0,0];return o}}
 });
+const pz=(x,ch,o={})=>({...cl([ch[0]*x,ch[1],ch[2]],[.7*x,-1,-.15],[.06*x,1,.05],[.12*x,-.05,1],20),pz:1,...o}),sd=x=>({...side0(x),pz:0});
+const sway=(p,a=1)=>{const q=sin(2*PI*p);return {hip:[.035*q*a,.965,0],hipR:[0,0,-3*q*a],spine:[-1,5*q*a,5*q*a],neck:[1,-3*q*a,-5*q*a],...feet(x=>F(.15*x,.12,14)),knee:[.2,0,1]}};
+Object.assign(MOVES,{
+ hippy_idle:{s:4.6,cyc:true,dist:4.75,y:.95,view:[14,4],pose:p=>std({...sway(p),...arms(sd)})},
+ hippy_hola:{s:4.2,cyc:true,dist:4.75,y:.95,view:[12,4],pose:p=>{const g=ss(.02,.18,p)*(1-ss(.82,.98,p)),w=sin(2*PI*p*2)*g;return std({...sway(p,.8),neck:[1,0,6*g],armL:sd(1),armR:lerpP(sd(-1),pz(-1,[.265+.02*w,.335,.215],{fing:[-.10*w,1,.05]}),g)})}},
+ hippy_mitad:{s:2.6,cyc:true,dist:4.75,y:.95,view:[12,4],pose:p=>{const q=sin(2*PI*p),u=sin(4*PI*p);return std({...sway(p,1.7),armL:{...cl([.24+.09*q,.44+.05*u,.18],[1,-.6,-.1],[.35*q,1,.1],[.1,0,1],8),pz:0},armR:{...cl([-.24+.09*q,.44-.05*u,.18],[-1,-.6,-.1],[.35*q,1,.1],[-.1,0,1],8),pz:0}})}},
+ hippy_fin:{s:4,cyc:true,dist:4.75,y:.95,view:[12,4],pose:p=>{const q=sin(2*PI*p);return std({...sway(p,1.3),armL:pz(1,[.27,.33+.05*q,.22]),armR:pz(-1,[.27,.33-.05*q,.22])})}},
+ hippy_medalla:{...MOVES.sargento_medalla,s:4,pose:t=>{const o=MOVES.sargento_medalla.pose(t);o.hipR=[3+2*t,0,3*t-1.5];o.spine=[3,3*t-1.5,2*t-1];o.neck=[0,0,5*t-2];return o}}
+});
 export const has=k=>!!MOVES[k];
 export async function makeFigure(canvas,url,opt={}){
   const buf=await fetch(url).then(r=>{if(!r.ok)throw Error('no se pudo bajar el modelo');return r.arrayBuffer()});
@@ -180,7 +189,7 @@ export async function makeFigure(canvas,url,opt={}){
     g.setAttribute('skinIndex',new BufferAttribute(new Uint8Array(buf,o+p.i,p.nv*4),4));
     g.setAttribute('skinWeight',new BufferAttribute(new Uint8Array(buf,o+p.w,p.nv*4),4,true));
     g.setIndex(new BufferAttribute(new Uint16Array(buf.slice(o+p.t,o+p.t+p.nt*6)),1));g.computeVertexNormals();
-    const eye=p.name.startsWith('eye');m=new MeshStandardMaterial({color:eye?0xffffff:col[p.name],roughness:eye?.25:p.name==='skin'?.62:.85,side:/shirt|shorts|pants|cuff|beret|band|belt|lapel/.test(p.name)?DoubleSide:0});
+    const eye=p.name.startsWith('eye');m=new MeshStandardMaterial({color:eye?0xffffff:col[p.name],roughness:eye?.25:p.name==='skin'?.62:.85,side:/shirt|shorts|pants|cuff|beret|band|belt|lapel|vest/.test(p.name)?DoubleSide:0});
     const bias={shirt:.022,shorts:.012,sock:.008,shoe:.014,sole:.02,hair:.012,brow:.01}[p.name];const bs=head.bias?head.bias[p.name]:bias,pat=head.pat&&head.pat[p.name];
     if(bs)m.onBeforeCompile=sh=>{ // la ropa siempre gana por milímetros a lo que tiene debajo
       sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRest;').replace('#include <project_vertex>','#include <project_vertex>\nvRest=position;vec4 pb=projectionMatrix*vec4(mvPosition.xyz-normalize(mvPosition.xyz)*'+bs.toFixed(4)+',1.);gl_Position.z=pb.z/pb.w*gl_Position.w;');
@@ -190,13 +199,18 @@ float hsh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float nz(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hsh(i),hsh(i+vec3(1,0,0)),f.x),mix(hsh(i+vec3(0,1,0)),hsh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hsh(i+vec3(0,0,1)),hsh(i+vec3(1,0,1)),f.x),mix(hsh(i+vec3(0,1,1)),hsh(i+vec3(1,1,1)),f.x),f.y),f.z);}`).replace('#include <color_fragment>',`#include <color_fragment>
 vec3 cp=vRest*vec3(11.,15.,11.);float c1=nz(cp)*.7+nz(cp*2.3)*.3,c2=nz(cp*1.15+17.)*.7+nz(cp*2.6+5.)*.3,c3=nz(cp*1.3+41.)*.7+nz(cp*3.+9.)*.3;
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.135,.052),smoothstep(.53,.55,c1));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.155,.085,.042),smoothstep(.58,.60,c2));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.028,.032,.020),smoothstep(.645,.66,c3));`);
+      if(pat==='tiedye')sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+vec3 td(float h){vec3 a=vec3(.86,.13,.10),b=vec3(.96,.62,.06),c=vec3(.10,.50,.34),d=vec3(.10,.24,.70),e=vec3(.46,.12,.56);h=fract(h)*5.;float f=smoothstep(.30,.70,fract(h));int i=int(floor(h));vec3 k[6];k[0]=a;k[1]=b;k[2]=c;k[3]=d;k[4]=e;k[5]=a;return mix(k[i],k[i+1],f);}`).replace('#include <color_fragment>',`#include <color_fragment>
+{vec2 q=vec2(vRest.x,vRest.y-1.24);float r=length(q),an=atan(q.y,q.x);float w=.035*sin(an*9.+r*30.)+.02*sin(an*17.-r*60.);vec3 k=td(an/6.2832+r*3.1+w);float wh=smoothstep(.72,1.,sin((an+r*19.5)*5.+w*20.)*.5+.5)*.45;diffuseColor.rgb=mix(k,vec3(.93,.90,.82),wh);}`);
+      if(pat==='denim')sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+{float n=sin(vRest.x*900.)*sin(vRest.y*900.)*.05;float wa=exp(-pow((vRest.y-.62)/.17,2.))*smoothstep(-.02,.09,vRest.z)*.30;diffuseColor.rgb=mix(diffuseColor.rgb*(1.+n),vec3(.42,.55,.72),wa);}`);
       if(p.name==='hair')sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat hs=sin(vRest.x*520.+sin(vRest.z*60.)*1.6)*.5+sin(vRest.x*230.+vRest.y*40.)*.5;diffuseColor.rgb*=1.1+.22*hs;');
     };m.customProgramCacheKey=()=>p.name+(pat||'')+(bs||0);
     if(eye){ // iris y pupila pintados por posición
       const c=new Float32Array(p.nv*3),mid=V(0,0,0);let zm=-9;for(let i=0;i<p.nv;i++){mid.x+=f[i*3]/p.nv;mid.y+=f[i*3+1]/p.nv;zm=Math.max(zm,f[i*3+2])}
       for(let i=0;i<p.nv;i++){const d=Math.hypot(f[i*3]-mid.x,f[i*3+1]-mid.y),front=f[i*3+2]>zm-.012;const v=front&&d<.0075?[.05,.03,.02]:[.95,.95,.95];c.set(v,i*3)}
       g.setAttribute('color',new BufferAttribute(c,3));m.vertexColors=true}
-    if(hst==='rapado'){p.name='buzz';m.color.set(col.hair).lerp(m.color.clone().set(col.skin),.28)}else if(hst&&mats.hair)m=mats.hair;mats[p.name]=m;const s=new SkinnedMesh(g,m);s.bind(skel,new Matrix4());s.frustumCulled=false;s.castShadow=true;s.receiveShadow=true;man.add(s);if(hst){styles[hst]=s;s.visible=false}
+    if(hst==='rapado'){p.name='buzz';m.color.set(col.hair).lerp(m.color.clone().set(col.skin),.28)}else if(hst&&mats.hair)m=mats.hair;if(p.name==='lens'){m.transparent=true;m.opacity=.62;m.roughness=.15}mats[p.name]=m;const s=new SkinnedMesh(g,m);s.bind(skel,new Matrix4());s.frustumCulled=false;s.castShadow=true;s.receiveShadow=true;man.add(s);if(hst){styles[hst]=s;s.visible=false}
   }
   const show=k=>{if(!styles[k])k=Object.keys(styles)[0];for(const x in styles)styles[x].visible=x===k};show(opt.hair||'corto');
   scene.add(new HemisphereLight(0xffffff,0xc9ccd6,2.1));
@@ -226,10 +240,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.135,.052),smoothstep(.53,.55,c1
     put(a,A,turn(seg(a,b),h0,B.clone().sub(A),p));put(b,B,turn(seg(b,c),h0,C.clone().sub(B),p));return C}
   const palm0={};for(const s of 'LR'){const n=seg('hand'+s,'tip'+s).cross(seg('kn5'+s,'kn2'+s)).normalize();if(n.x*(s==='L'?-1:1)<0)n.negate();palm0[s]=n}
   const curl0=(s,d)=>{const ax=seg('kn5'+s,'kn2'+s).normalize(),q=new Quaternion().setFromAxisAngle(ax,d*R);const t=seg('hand'+s,'tip'+s);if(t.clone().applyQuaternion(q).sub(t).dot(palm0[s])*d<0)q.invert();put('fing'+s,child('hand'+s,'fing'+s),Q['hand'+s].clone().multiply(q))};
-  const curl=(s,d)=>{curl0(s,d);if(!J['d21'+s])return; // coaches: cada dedo con sus tres falanges y el pulgar
+  const curl=(s,d,pz=0)=>{if(pz)d=mix(d,88,pz);curl0(s,d);if(!J['d21'+s])return; // coaches: cada dedo con sus tres falanges y el pulgar
     const H=Q['hand'+s],ax=seg('kn5'+s,'kn2'+s).normalize(),sg=(()=>{const t=seg('hand'+s,'tip'+s),q=new Quaternion().setFromAxisAngle(ax,.3);return t.clone().applyQuaternion(q).sub(t).dot(palm0[s])<0?-1:1})();
     const a=Math.max(-6,d),fist=ss(45,85,d);
-    for(let f=2;f<=5;f++){let q=H.clone(),par='hand';for(let p=1;p<=3;p++){q=q.clone().multiply(new Quaternion().setFromAxisAngle(ax,sg*R*(a<0?a*.4:a*[.93,1.08,.52][p-1]+(p===1?(f-2)*1.5*fist:0))));const n='d'+f+p+s;put(n,child(par+(par==='hand'?s:''),n),q);par=n}}
+    const nv=ax.clone().cross(seg('hand'+s,'tip'+s)).normalize();for(let f=2;f<=5;f++){const up=pz&&f<4,a=up?mix(Math.max(-6,d),0,pz):Math.max(-6,d);let q=H.clone(),par='hand';if(up){const sp=new Quaternion().setFromAxisAngle(nv,(f===2?1:-1)*11*R*pz);const t=seg('d'+f+'1'+s,'e'+f+s);if(t.clone().applyQuaternion(sp).sub(t).dot(seg('kn5'+s,'kn2'+s))*(f===2?1:-1)<0)sp.invert();q.multiply(sp)}for(let p=1;p<=3;p++){q=q.clone().multiply(new Quaternion().setFromAxisAngle(ax,sg*R*(a<0?a*.4:a*[.93,1.08,.52][p-1]+(p===1?(f-2)*1.5*fist:0))));const n='d'+f+p+s;put(n,child(par+(par==='hand'?s:''),n),q);par=n}}
     const t0=seg('d11'+s,'e1'+s).normalize(),ac=seg('kn2'+s,'kn5'+s).normalize(),fw=seg('hand'+s,'tip'+s).normalize(),tg=ac.clone().multiplyScalar(.50).addScaledVector(fw,.62).addScaledVector(palm0[s],.62).normalize(),k=Math.min(1,Math.max(0,d)/85);
     const q1=new Quaternion().slerp(new Quaternion().setFromUnitVectors(t0,tg),.25*Math.min(1,k*2)*(1-fist)+.80*fist),b2=fw.clone().multiplyScalar(-.15).add(ac).normalize(),ax2=tg.clone().cross(b2).normalize();
     let q=H.clone().multiply(q1);put('d11'+s,child('hand'+s,'d11'+s),q);
@@ -278,7 +292,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.135,.052),smoothstep(.53,.55,c1
         if(A.head)q=turn(seg('hand'+s,'tip'+s),palm0[s],V(-.75*sg,.35,-.55).applyQuaternion(Q.head),V(-.6*sg,-.1,.8).applyQuaternion(Q.head));
         else if(A.hipAt)q=turn(seg('hand'+s,'tip'+s),palm0[s],V(-.12*sg,-.55,.8).applyQuaternion(Q.hips),V(-1*sg,-.15,-.15).applyQuaternion(Q.hips));
         else if(A.fing){const fg=V(...A.fing),pn=V(...A.palm),ro=(P.roll||0)*R;if(A.loc){fg.applyQuaternion(Q.chest);pn.applyQuaternion(Q.chest)}if(A.fing2&&A.e){fg.normalize().lerp(V(...A.fing2).applyQuaternion(Q.chest),A.e);pn.lerp(V(...A.palm2).applyQuaternion(Q.chest),A.e)}if(A.free&&P.roll){fg.normalize().lerp(V(...A.dir),A.free);pn.lerp(V(sin(ro),-Math.cos(ro),0),A.free)}q=turn(seg('hand'+s,'tip'+s),palm0[s],fg,pn)}
-        put('hand'+s,h,q);curl(s,A.curl??(A.fing?mix(-6,8,A.free||0):25))}
+        put('hand'+s,h,q);curl(s,A.curl??(A.fing?mix(-6,8,A.free||0):25),A.pz||0)}
     }}
   const T0=J.tail?V(0,-.93,-.36).normalize():null,tdir=V(0,-1,0),tpos=V(0,0,0);let tinit=false;
   function tail(){if(!T0)return; // cola de caballo: gravedad e inercia

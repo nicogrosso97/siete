@@ -30,26 +30,7 @@ kn=[path([[-.26,1.86,zf-.02],[-.08,1.82,zf+.13],[.10,1.74,zf+.13],[.26,1.70,zf-.
 for sg,L_ in((-1,1.45),(1,1.25)):kn.append(path([[.02*sg,1.78,zf+.10],[.20*sg,1.45,zf+.17],[.34*sg,1.05,zf+.12],[.42*sg,1.78-L_,zf+.05]],.135,nz,.22,NS=8,tip=.9,root=.8))
 rigid('knot',kn,'hips','#1a1a1d',.034)
 # sandalias
-foot=SM.copy();fn=normals(V,bf);Fv=np.unique(np.array([t for t in BT if V[t][:,1].max()<-7.3]));it=[];st_=[]
-for s,sg in(('L',1),('R',-1)):
-    q=V[Fv];q=q[q[:,0]*sg>0];c=q.mean(0);ax=jp['toe'+s]-jp['foot'+s];ax[1]=0;ax/=np.linalg.norm(ax);sd=np.array([ax[2],0,-ax[0]]);u=(q-c)@ax;v=(q-c)@sd;ln=(u.max()-u.min())/2+.10;um=(u.max()+u.min())/2;yl=q[:,1].min()
-    rg_=[]
-    for y_,k_ in((G,.96),(G+.02,1.),(yl-.005,1.),(yl+.0,.93)):
-        r_=[]
-        for a_ in np.linspace(0,2*np.pi,36,endpoint=False):
-            uu=um+ln*np.cos(a_);sel=np.abs(u-uu)<.22;hw=max(.30,np.abs(v[sel]).max()+.05 if sel.any() else .30);e=np.sin(a_);p=c+ax*(um+(uu-um)*k_)+sd*(np.sign(e)*abs(e)**.6*hw*k_);p[1]=y_;r_.append(p)
-        rg_.append(r_)
-    top_=[list(np.mean(rg_[-1],0))]*36;p_,t_=tube(rg_+[top_]);v_=p_[t_[36*2]];nn=np.cross(v_[1]-v_[0],v_[2]-v_[0])
-    if nn@(v_.mean(0)-p_.mean(0))<0:t_=t_[:,::-1]
-    rigid('sole'+s,[(p_,t_)],'foot'+s,'#8a6a45',.004)
-    ty=lambda uu,vv:max([q[k,1] for k in range(len(q)) if abs(u[k]-uu)<.14 and abs(v[k]-vv)<.14]+[yl])
-    ss_=[]
-    for w_ in(-1,1):
-        pt=[]
-        for f_ in np.linspace(0,1,6):
-            uu=um+ln*(.62-.95*f_);vv=.04+w_*.50*f_**.8;pt.append(c+ax*uu+sd*vv);pt[-1][1]=ty(uu,vv)+.05
-        pt[-1][1]=yl+.05;ss_.append(path(pt,.075,lambda c_:[0,1,0],.5,tip=.8,root=.8))
-    rigid('strap'+s,ss_,'foot'+s,'#1a1a1d',.02)
+sandals('#8a6a45','#1a1a1d')
 # piel: cara, cuello, escote, manos y pies
 a=armval(V,w,.52,('farm','hand'));inside=(a>0)&(V[:,1]<5.9)&(V[:,1]>0)&~((V[:,2]>.3)&(V[:,1]>VY-.35)&(np.abs(V[:,0])<.75));inside|=(V[:,1]<=.1)&(V[:,1]>-5.9)&(ar<.2)
 part('skin',V,w,[t for t in BT if not all(inside[i] for i in t)],'#dba780')
