@@ -440,7 +440,7 @@ $("settings").addEventListener("change",e=>{if(e.target.dataset.t==="mix"){S.mix
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="30";
+const VERSION="31";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -736,7 +736,7 @@ function load3D(){
   if(f3state==="cargando"||F3||!PJ.on)return;f3state="cargando";$("pjM").textContent="Cargando personaje…";
   const fail=()=>{f3state="error";$("pjM").textContent="No se pudo cargar el personaje 3D. La app sigue con el muñeco de siempre."};
   if(window.Fig3D)return make3D(fail);
-  const s=document.createElement("script");s.src="fig3d.js?v=14";s.onerror=()=>{s.remove();fail()};s.onload=()=>make3D(fail);document.head.append(s);
+  const s=document.createElement("script");s.src="fig3d.js?v=15";s.onerror=()=>{s.remove();fail()};s.onload=()=>make3D(fail);document.head.append(s);
 }
 function make3D(fail){
   const cv=document.createElement("canvas"),sex=PJ.sex;cv.setAttribute("aria-hidden","true");let x0=null;
@@ -762,7 +762,7 @@ function loop3(now){
 renderPJ();load3D();requestAnimationFrame(loop3);
 
 // ---- Coach en 3D: saluda al empezar, arenga a la mitad y cierra el entrenamiento. Los ejercicios los muestra siempre el muñeco.
-const COACH3={sargento:{bin:"sargento.bin?v=3",bg:"#eef0e2"},sensei:{bin:"sensei.bin?v=2",bg:"#bfd3cc"},hippy:{bin:"hippy.bin?v=1",bg:"#f3dfb4"},luna:{bin:"luna.bin?v=1",bg:"#cfe3f5",home:[1.04,4.85],act:[1.27,4.35]},heroe:{bin:"heroe.bin?v=1",bg:"#ffe3a3",home:[1.09,5.0],act:[1.33,4.35]}};
+const COACH3={sargento:{bin:"sargento.bin?v=3",bg:"#eef0e2"},sensei:{bin:"sensei.bin?v=2",bg:"#bfd3cc"},hippy:{bin:"hippy.bin?v=1",bg:"#f3dfb4"},luna:{bin:"luna.bin?v=1",bg:"#cfe3f5",home:[1.04,4.85],act:[1.27,4.35]},heroe:{bin:"heroe.bin?v=2",fly:1,bg:"#ffe3a3",home:[1.09,5.0],act:[1.33,4.35]}};
 let CF=null,cfId="",cfCv=null,cfBusy="",cT=0,cG="",cOnce=0,cLast=0,cUntil=0;
 const hasC=()=>PJ.on&&CF&&cfId===coach().id;
 function loadC(){const id=coach().id,m=COACH3[id];if(!PJ.on||!m||cfId===id||cfBusy===id)return;
@@ -771,7 +771,7 @@ function loadC(){const id=coach().id,m=COACH3[id];if(!PJ.on||!m||cfId===id||cfBu
   cv.onpointerdown=e=>{x0=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(x0!==null&&CF){CF.spin((x0-e.clientX)*.6);x0=e.clientX}};cv.onpointerup=cv.onpointercancel=()=>x0=null;
   cv.addEventListener("webglcontextlost",()=>{if(cv===cfCv){CF=null;cfId="";$("runC").hidden=true;$("run3").style.opacity=""}});
   Fig3D.makeFigure(cv,m.bin).then(f=>{cfBusy="";if(id!==coach().id){f.dispose();loadC();return}if(CF){CF.dispose();cfCv.remove()}CF=f;cfCv=cv;cfId=id;CF.set(id+"_idle");cG="idle";gest("hola")}).catch(()=>{cfBusy=""})}
-function gest(g){if(!hasC()||!Fig3D.has(cfId+"_"+g))return;CF.go(cfId+"_"+g);cG=g;cT=0;cOnce=g==="hola"?CF.info(cfId+"_hola").s*1000*.93:0}
+function gest(g){if(!hasC()||!Fig3D.has(cfId+"_"+g))return;CF[g==="hola"&&COACH3[cfId].fly?"set":"go"](cfId+"_"+g);cG=g;cT=0;cOnce=g==="hola"?CF.info(cfId+"_hola").s*1000*.93:0}
 const isMid=i=>{if(!plan[i]||plan[i].t!=="rest"||!hasC()||plan[i].s<8)return false;const w=plan.filter(p=>p.t==="work").length,d=plan.slice(0,i).filter(p=>p.t==="work").length;return w>=4&&d===Math.ceil(w/2)};
 function coachMoment(p){ // cuánto se queda en pantalla antes de dejarle el lugar al muñeco
   let s=0;if(hasC()){if(p.t==="prep"&&idx===0){s=Math.min(6,p.s-3);gest("hola")}else if(isMid(idx)){s=Math.max(3,Math.min(6,p.s-4));gest("mitad")}}

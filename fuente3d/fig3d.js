@@ -41,6 +41,7 @@ export const MOVES={
 /* ---- segunda tanda: 48 ejercicios ---- */
 const lerpP=(a,b,t)=>{if(a===undefined)return b;if(b===undefined)return a;if(typeof a==='number')return a+(b-a)*t;if(Array.isArray(a))return a.map((v,i)=>v+(b[i]-v)*t);if(typeof a==='object'){const o={};for(const k in {...a,...b})o[k]=lerpP(a[k],b[k],t);return o}return a};
 const keys=ks=>p=>{for(let i=1;i<ks.length;i++)if(p<=ks[i][0]){const [t0,a]=ks[i-1],[t1,b]=ks[i];return lerpP(a,b,ss(t0,t1,p))}return ks[ks.length-1][1]};
+const mx=(a,b,t)=>({mix:[a,b,t]});
 const curve=ks=>{const T=ks.map(k=>k[0]),n=T.length,ev=(v,i,h,u)=>{const f=v.find(x=>x!==undefined);if(typeof f==='number'){const d=j=>(v[j+1]-v[j])/(T[j+1]-T[j]),m=j=>{if(j<=0||j>=n-1)return 0;const a=d(j-1),b=d(j);return a*b<=0?0:2*a*b/(a+b)};const u2=u*u,u3=u2*u;return (2*u3-3*u2+1)*v[i]+(u3-2*u2+u)*h*m(i)+(-2*u3+3*u2)*v[i+1]+(u3-u2)*h*m(i+1)}
   if(Array.isArray(f))return f.map((_,q)=>ev(v.map(x=>x[q]),i,h,u));if(f&&typeof f==='object'){const o={};for(const q in f)o[q]=ev(v.map(x=>x[q]),i,h,u);return o}return f};
   return p=>{let i=0;while(i<n-2&&p>T[i+1])i++;const h=T[i+1]-T[i];return ev(ks.map(k=>k[1]),i,h,Math.min(1,Math.max(0,(p-T[i])/h)))}};
@@ -150,16 +151,16 @@ const cl=(ch,pole,fing,palm,curl)=>({ch,at:[0,0,0],e:1,loc:1,pole,fing,palm,curl
 const salR={ch:[-.205,.462,.150],at:[0,0,0],e:1,pole:[-1,-.35,.15],loc:1,fing:[.80,.52,.22],palm:[.25,-.75,.62],curl:-3},dnR={ch:[-.26,-.245,.06],at:[0,0,0],e:1,pole:[-.5,0,-1],loc:1,fing:[0,-1,.1],palm:[1,0,0],curl:18},dnL=mir({armR:dnR}).armL;
 Object.assign(MOVES,{
  sargento_idle:{s:4,dist:4.75,y:.95,view:[14,4],pose:t=>std({spine:[-2-1.5*t,0,0],neck:[1,0,0],...arms(atBack)})},
- sargento_hola:{s:3.4,cyc:true,once:.5,dist:4.75,y:.95,view:[14,4],pose:p=>{const e=ss(.10,.24,p)*(1-ss(.74,.90,p));return std({...feet(x=>F(.07*x,.12,16)),spine:[-3-2*e,0,0],neck:[-1,0,0],armL:dnL,armR:lerpP(dnR,salR,e)})}},
+ sargento_hola:{s:3.4,cyc:true,once:.5,dist:4.75,y:.95,view:[14,4],pose:p=>{const e=ss(.10,.24,p)*(1-ss(.74,.90,p));return std({...feet(x=>F(.07*x,.12,16)),spine:[-3-2*e,0,0],neck:[-1,0,0],armL:dnL,armR:mx(dnR,salR,e)})}},
  sargento_mitad:{s:1.5,cyc:true,dist:4.75,y:.95,view:[20,4],pose:p=>{const c=.5-.5*C(2*PI*p);return std({hip:[0,.945-.012*c,.03*c],hipR:[4+3*c,0,0],spine:[3+3*c,14,0],neck:[-4,-14,0],...feet(x=>F(.17*x,.12+(x<0?.10:0),14)),armL:onHip(1),armR:{ch:[-.25,mix(.22,.36,c),mix(.33,.38,c)],at:[0,0,0],e:1,pole:[-.5,-1,-.1],loc:1,fing:[.1,.75,.6],palm:[.9,-.2,.2],curl:mix(84,88,c)}})}},
- sargento_fin:{s:7,cyc:true,dist:4.75,y:.95,view:[14,4],pose:p=>{const e=ss(.03,.11,p)*(1-ss(.80,.88,p)),n=ss(.40,.45,p)*(1-ss(.50,.56,p));return std({...feet(x=>F(.07*x,.12,16)),spine:[-3-2*e,0,0],neck:[-1+9*n,0,0],armL:dnL,armR:lerpP(dnR,salR,e)})}},
+ sargento_fin:{s:7,cyc:true,dist:4.75,y:.95,view:[14,4],pose:p=>{const e=ss(.03,.11,p)*(1-ss(.80,.88,p)),n=ss(.40,.45,p)*(1-ss(.50,.56,p));return std({...feet(x=>F(.07*x,.12,16)),spine:[-3-2*e,0,0],neck:[-1+9*n,0,0],armL:dnL,armR:mx(dnR,salR,e)})}},
  sargento_medalla:{s:3.4,dist:4.75,y:.95,view:[12,4],prop:'medal',pose:t=>std({hipR:[3+3*t,0,0],spine:[2+3*t,0,0],neck:[-3+3*t,0,0],...arms(x=>({ch:[.085*x,.16,mix(.36,.43,t)],at:[0,0,0],e:1,pole:[.8*x,-1,-.2],loc:1,fing:[-.25*x,.10,1],palm:[-.55*x,.85,.1],curl:34}))})}
 });
 const side0=x=>cl([.285*x,-.235,.075],[.55*x,0,-1],[-.05*x,-1,.12],[-x,0,-.15],24),
  baoR=cl([-.100,.176,.306],[-1,-.42,.12],[.97,.03,.20],[.05,-.42,-.9],88),baoL=cl([.046,.112,.318],[1,-.42,.12],[-.36,.92,.06],[-.90,-.36,-.10],-2),bao=x=>x>0?baoL:baoR,belly=side0;
 Object.assign(MOVES,{
  sensei_idle:{s:5,dist:4.75,y:.95,view:[14,4],pose:t=>std({spine:[1.5*t,0,0],neck:[2,0,0],...feet(x=>F(.12*x,.12,12)),...arms(side0)})},
- sensei_hola:{s:4.4,cyc:true,dist:4.75,y:.95,view:[14,4],pose:p=>{const g=ss(.02,.20,p)*(1-ss(.80,.98,p)),b=ss(.30,.45,p)*(1-ss(.58,.74,p));return std({hip:[0,.99,-.05*b],hipR:[13*b,0,0],spine:[2+7*b,0,0],neck:[2+7*b,0,0],...feet(x=>F(.08*x,.12,10)),...arms(x=>lerpP(side0(x),bao(x),g))})}},
+ sensei_hola:{s:4.4,cyc:true,dist:4.75,y:.95,view:[14,4],pose:p=>{const g=ss(.02,.20,p)*(1-ss(.80,.98,p)),b=ss(.30,.45,p)*(1-ss(.58,.74,p));return std({hip:[0,.99,-.05*b],hipR:[13*b,0,0],spine:[2+7*b,0,0],neck:[2+7*b,0,0],...feet(x=>F(.08*x,.12,10)),...arms(x=>mx(side0(x),bao(x),g))})}},
  sensei_mitad:{s:4.6,cyc:true,dist:4.75,y:.95,view:[26,5],pose:p=>{const c=.5-.5*C(2*PI*p),q=sin(2*PI*p);return std({hip:[0,.93-.05*c,.02+.05*c],hipR:[2+3*c,0,0],spine:[2,6*q,0],neck:[0,-6*q,0],knee:[.35,0,1],...feet(x=>F(.20*x,.12,16)),...arms(x=>cl([mix(.13,.12,c)*x,mix(-.02,.20,c)+.05*q,mix(.17,.40,c)],[x,-.7,-.35],[0,mix(.45,.95,c),mix(.85,.32,c)],[-.1*x,mix(-.75,-.25,c),mix(.45,.95,c)],6))})}},
  sensei_fin:{s:7,cyc:true,dist:4.75,y:.95,view:[14,4],pose:p=>{const b=ss(.14,.30,p)*(1-ss(.55,.74,p));return std({hip:[0,.99,-.08*b],hipR:[17*b,0,0],spine:[12*b,0,0],neck:[3+8*b,0,0],...feet(x=>F(.07*x,.12,10)),...arms(bao)})}},
  sensei_medalla:{...MOVES.sargento_medalla,s:4.6,pose:t=>{const o=MOVES.sargento_medalla.pose(t);o.hipR=[4+10*t,0,0];o.spine=[3+6*t,0,0];o.neck=[2+3*t,0,0];return o}}
@@ -168,7 +169,7 @@ const pz=(x,ch,o={})=>({...cl([ch[0]*x,ch[1],ch[2]],[.7*x,-1,-.15],[.06*x,1,.05]
 const sway=(p,a=1)=>{const q=sin(2*PI*p);return {hip:[.035*q*a,.965,0],hipR:[0,0,-3*q*a],spine:[-1,5*q*a,5*q*a],neck:[1,-3*q*a,-5*q*a],...feet(x=>F(.15*x,.12,14)),knee:[.2,0,1]}};
 Object.assign(MOVES,{
  hippy_idle:{s:4.6,cyc:true,dist:4.75,y:.95,view:[14,4],pose:p=>std({...sway(p),...arms(sd)})},
- hippy_hola:{s:4.2,cyc:true,dist:4.75,y:.95,view:[12,4],pose:p=>{const g=ss(.02,.18,p)*(1-ss(.82,.98,p)),w=sin(2*PI*p*2)*g;return std({...sway(p,.8),neck:[1,0,6*g],armL:sd(1),armR:lerpP(sd(-1),pz(-1,[.265+.02*w,.335,.215],{fing:[-.10*w,1,.05]}),g)})}},
+ hippy_hola:{s:4.2,cyc:true,dist:4.75,y:.95,view:[12,4],pose:p=>{const g=ss(.02,.18,p)*(1-ss(.82,.98,p)),w=sin(2*PI*p*2)*g;return std({...sway(p,.8),neck:[1,0,6*g],armL:sd(1),armR:mx(sd(-1),pz(-1,[.265+.02*w,.335,.215],{fing:[-.10*w,1,.05]}),g)})}},
  hippy_mitad:{s:2.6,cyc:true,dist:4.75,y:.95,view:[12,4],pose:p=>{const q=sin(2*PI*p),u=sin(4*PI*p);return std({...sway(p,1.7),armL:{...cl([.24+.09*q,.44+.05*u,.18],[1,-.6,-.1],[.35*q,1,.1],[.1,0,1],8),pz:0},armR:{...cl([-.24+.09*q,.44-.05*u,.18],[-1,-.6,-.1],[.35*q,1,.1],[-.1,0,1],8),pz:0}})}},
  hippy_fin:{s:4,cyc:true,dist:4.75,y:.95,view:[12,4],pose:p=>{const q=sin(2*PI*p);return std({...sway(p,1.3),armL:pz(1,[.27,.33+.05*q,.22]),armR:pz(-1,[.27,.33-.05*q,.22])})}},
  hippy_medalla:{...MOVES.sargento_medalla,s:4,pose:t=>{const o=MOVES.sargento_medalla.pose(t);o.hipR=[3+2*t,0,3*t-1.5];o.spine=[3,3*t-1.5,2*t-1];o.neck=[0,0,5*t-2];return o}}
@@ -180,28 +181,30 @@ const vUp=(x,k=0)=>pom(x,[.425+.03*k,.635-.015*k,.08],[.5,1,.02]),vDn=(x,k=0)=>p
 const boing=(p,a=.03,n=1)=>{const c=.5-.5*C(2*PI*p*n);return {hip:[0,.985-a*c,-.01*c],knee:[.22,0,1],...feet(x=>F(.12*x,.12,12))}};
 Object.assign(MOVES,{
  luna_idle:{s:3.6,cyc:true,dist:4.75,y:.95,view:[14,4],pose:p=>{const q=sin(2*PI*p);return std({...boing(p,.018,2),hipR:[0,4*q,-2.5*q],spine:[-2,-3*q,3.5*q],neck:[1,2*q,5*q],...arms(fistHip)})}},
- luna_hola:{s:3.6,cyc:true,dist:4.75,y:.95,view:[12,4],pose:p=>{const g=ss(.02,.15,p)*(1-ss(.84,.98,p)),w=sin(2*PI*p*5)*g;return std({...boing(p,.028,3),hipR:[0,0,-2.5*g],spine:[-2,0,4*g],neck:[-1,0,-7*g],armL:fistHip(1),armR:lerpP(fistHip(-1),pom(-1,[.36+.05*w,.64,.10],[.25+.35*w,1,.1]),g)})}},
- luna_mitad:{s:2.4,cyc:true,dist:4.75,y:.95,view:[12,4],pose:p=>{const q=p*4%1,i=Math.floor(p*4)%4,e=ss(0,.34,q),K=[chestP,vUp,chestP,vDn],a=K[(i+3)%4],b=K[i],h=.5-.5*C(2*PI*p*2);return std({...boing(p,.05,4),hipR:[0,0,0],spine:[-2,0,3*sin(2*PI*p)],neck:[0,0,-5*sin(2*PI*p)],...arms(x=>lerpP(a(x),b(x),e))})}},
+ luna_hola:{s:3.6,cyc:true,dist:4.75,y:.95,view:[12,4],pose:p=>{const g=ss(.02,.15,p)*(1-ss(.84,.98,p)),w=sin(2*PI*p*5)*g;return std({...boing(p,.028,3),hipR:[0,0,-2.5*g],spine:[-2,0,4*g],neck:[-1,0,-7*g],armL:fistHip(1),armR:mx(fistHip(-1),pom(-1,[.36+.05*w,.64,.10],[.25+.35*w,1,.1]),g)})}},
+ luna_mitad:{s:2.4,cyc:true,dist:4.75,y:.95,view:[12,4],pose:p=>{const q=p*4%1,i=Math.floor(p*4)%4,e=ss(0,.34,q),K=[chestP,vUp,chestP,vDn],a=K[(i+3)%4],b=K[i],h=.5-.5*C(2*PI*p*2);return std({...boing(p,.05,4),hipR:[0,0,0],spine:[-2,0,3*sin(2*PI*p)],neck:[0,0,-5*sin(2*PI*p)],...arms(x=>mx(a(x),b(x),e))})}},
  luna_fin:{s:2.6,cyc:true,dist:4.75,y:.95,view:[12,4],pose:p=>{ // toma impulso, salta con los brazos en V y festeja
    const d=ss(.0,.13,p)*(1-ss(.16,.24,p)),t=Math.min(1,Math.max(0,(p-.21)/.23)),u=.15*4*t*(1-t),l=ss(.44,.50,p)*(1-ss(.52,.64,p)),a=ss(.13,.25,p)*(1-ss(.90,1,p)),k=sin(2*PI*p*9)*ss(.52,.62,p)*(1-ss(.86,.94,p)),op=ss(0,.45,t)*(1-ss(.55,1,t));
-   return std({hip:[0,.985-.14*d-.09*l+u,-.05*d-.03*l],hipR:[12*d+6*l,0,0],spine:[8*d+3*l-3*a,0,2*k],neck:[-10*d-4*l-2*a,0,-3*k],knee:[.25+.2*op,0,1],...feet(x=>({at:[(.12+.13*op)*x,u*1.02,.12-.07*op],yaw:12*x,pitch:46*ss(0,.25,t)*(1-ss(.72,1,t))})),...arms(x=>lerpP(chestP(x),vUp(x,k*x),a))})}},
+   return std({hip:[0,.985-.14*d-.09*l+u,-.05*d-.03*l],hipR:[12*d+6*l,0,0],spine:[8*d+3*l-3*a,0,2*k],neck:[-10*d-4*l-2*a,0,-3*k],knee:[.25+.2*op,0,1],...feet(x=>({at:[(.12+.13*op)*x,u*1.02,.12-.07*op],yaw:12*x,pitch:46*ss(0,.25,t)*(1-ss(.72,1,t))})),...arms(x=>mx(chestP(x),vUp(x,k*x),a))})}},
  luna_medalla:{...MOVES.sargento_medalla,nopom:1,s:3,pose:t=>{const o=MOVES.sargento_medalla.pose(t);o.hipR=[3+2*t,0,-3*t+1.5];o.spine=[2,-3*t+1.5,-2*t+1];o.neck=[0,0,8*t-3];return o}}
 });
 // Capitán Poder: superhéroe con capa
 const hFist=x=>cl([.262*x,-.135,.050],[x,.12,-.42],[-.80*x,-.42,.42],[-.35*x,-.45,-.80],86);
-const fUp=(x,k=0)=>cl([.215*x,.735+k,.05],[x,-.1,-.25],[.02*x,1,.04],[-.25*x,.05,1],88),flex=(x,k=0)=>cl([(.335-.03*k)*x,.425+.02*k,.07],[x,-.42,-.12],[-.42*x,1,.05],[-1*x,-.25,-.15],88),punch=x=>cl([.10*x,.235,.60],[x,-.35,0],[-.05*x,.02,1],[-.2*x,-1,0],88);
-const firm=o=>std({hip:[0,.985,0],spine:[-4,0,0],neck:[1,0,0],...feet(x=>F(.17*x,.12,16)),...o});
+const fUp=(x,k=0)=>cl([.225*x,.690+k,.05],[x,-.1,-.25],[.02*x,1,.04],[-.25*x,.05,1],88),flex=(x,k=0)=>cl([(.335-.03*k)*x,.425+.02*k,.07],[x,-.42,-.12],[-.42*x,1,.05],[-1*x,-.25,-.15],88),punch=x=>cl([.11*x,.235,.455],[x,-.5,-.1],[-.05*x,.02,1],[-.2*x,-1,0],88);
+const sideP=x=>cl([.60*x,.27,.17],[-.15*x,-1,-1],[1*x,.15,.1],[0,-1,.15],88); // el brazo sube y baja abriéndose al costado: el codo nunca se da vuelta
+const via=(a,m,b,t)=>lerpP(lerpP(a,m,t),lerpP(m,b,t),t);
+const firm=o=>std({hip:[0,.968,0],spine:[-4,0,0],neck:[1,0,0],knee:[.25,0,1],...feet(x=>F(.17*x,.12,16)),...o});
 Object.assign(MOVES,{
  heroe_idle:{s:4.4,cyc:true,dist:4.75,y:.95,view:[14,4],pose:p=>{const q=sin(2*PI*p);return firm({spine:[-4-1.2*q,0,0],neck:[1,7*sin(2*PI*p),0],...arms(hFist)})}},
- heroe_hola:{s:4.2,cyc:true,dist:4.75,y:.95,view:[12,3],pose:p=>{ // baja volando, aterriza y se planta
-   const f=1-ss(.05,.40,p),l=ss(.33,.41,p)*(1-ss(.47,.64,p)),h=ss(.50,.68,p);
-   return firm({hip:[0,.985+.34*f-.17*l,-.05*l],hipR:[6*f+13*l,0,0],spine:[-4+10*l,0,0],neck:[4*f-14*l+1,0,0],knee:[.35,0,1],
-     ...feet(x=>({at:[(.17-.07*f)*x,(x<0?.42:.34)*f,.12-(x<0?.10:.0)*f],yaw:14*x,pitch:(x<0?52:38)*ss(.03,.5,f)})),
-     armL:lerpP(cl([.36,-.06,.10],[1,.1,-.4],[.35,-1,.2],[-.6,0,-.6],80),hFist(1),h),armR:lerpP(fUp(-1),hFist(-1),h)})}},
- heroe_mitad:{s:3.2,cyc:true,dist:4.75,y:.95,view:[12,3],pose:p=>{const a=ss(.02,.12,p)*(1-ss(.24,.34,p)),b=ss(.27,.37,p)*(1-ss(.49,.59,p)),k=sin(2*PI*p*4)*(1-a)*(1-b),m=x=>x<0?a:b;return firm({hip:[0,.965,.02],hipR:[2,6*(a-b),0],spine:[-3,13*(a-b),0],neck:[1,-17*(a-b),0],knee:[.3,0,1],...feet(x=>F(.20*x,.12,18)),...arms(x=>lerpP(flex(x,k),punch(x),m(x)))})}},
- heroe_fin:{s:4.4,cyc:true,dist:4.75,y:.95,view:[14,2],pose:p=>{ // se eleva con el puño al cielo
-   const u=ss(.05,.28,p)*(1-ss(.82,.97,p)),d=ss(0,.05,p)*(1-ss(.07,.16,p))+ss(.93,.97,p)*(1-ss(.98,1,p)),g=ss(.04,.16,p)*(1-ss(.90,1,p)),b=.022*sin(2*PI*p*3)*u,y=.20*u+b;
-   return firm({hip:[0,.985+y-.07*d,0],hipR:[3*u+6*d,0,0],spine:[-5,0,-2*g],neck:[-7*g+1,0,3*g],knee:[.2,0,1],footL:{at:[.17-.07*u,y,.12],yaw:14,pitch:44*u},footR:{at:[-(.17-.07*u),y+.17*u,.12-.03*u],yaw:-10,pitch:52*u},armL:hFist(1),armR:lerpP(hFist(-1),fUp(-1),g)})}},
+ heroe_hola:{s:4.8,cyc:true,dist:4.75,y:.95,view:[12,3],pose:p=>{ // baja volando, aterriza y se planta
+   const f=1-ss(.0,.40,p),l=ss(.30,.45,p)*(1-ss(.46,.68,p)),h=ss(.48,.84,p);
+   return firm({hip:[0,.968+.34*f-.14*l,-.04*l],hipR:[6*f+11*l,0,0],spine:[-4+9*l,0,0],neck:[4*f-13*l+1,0,0],knee:[.25+.05*l,0,1],
+     ...feet(x=>({at:[(.17-.06*f)*x,(x<0?.42:.36)*f,.12-(x<0?.08:.02)*f],yaw:16*x,pitch:(x<0?48:38)*ss(.05,.75,f)})),
+     armL:lerpP(cl([.36,-.02,.10],[1,.1,-.4],[.35,-1,.2],[-.6,0,-.6],80),hFist(1),h),armR:via(fUp(-1),sideP(-1),hFist(-1),h)})}},
+ heroe_mitad:{s:3.4,cyc:true,dist:4.75,y:.95,view:[12,3],pose:p=>{const a=ss(.0,.15,p)*(1-ss(.21,.38,p)),b=ss(.27,.44,p)*(1-ss(.50,.67,p)),k=sin(2*PI*p*3)*(1-a)*(1-b)*ss(0,.1,Math.min(p,1-p)+.02),m=x=>x<0?a:b;return firm({hip:[0,.955,.02],hipR:[2,6*(a-b),0],spine:[-3,13*(a-b),0],neck:[1,-17*(a-b),0],knee:[.3,0,1],...feet(x=>F(.20*x,.12,18)),...arms(x=>lerpP(flex(x,k),punch(x),m(x)))})}},
+ heroe_fin:{s:5,cyc:true,dist:4.75,y:.95,view:[14,2],pose:p=>{ // se eleva con el puño al cielo
+   const u=ss(.09,.34,p)*(1-ss(.68,.88,p)),d=ss(0,.09,p)*(1-ss(.09,.22,p))+ss(.80,.90,p)*(1-ss(.90,1,p)),g=ss(.03,.27,p)*(1-ss(.72,.98,p)),b=.02*sin(2*PI*(p-.34)*3)*u,y=.20*u+b;
+   return firm({hip:[0,.968+y-.06*d,0],hipR:[3*u+5*d,0,0],spine:[-5,0,-2*g],neck:[-7*g+1,0,3*g],knee:[.25,0,1],footL:{at:[.17-.06*u,y,.12],yaw:16,pitch:42*u},footR:{at:[-(.17-.06*u),y+.15*u,.12-.03*u],yaw:-16+4*u,pitch:50*u},armL:hFist(1),armR:via(hFist(-1),sideP(-1),fUp(-1),g)})}},
  heroe_medalla:{...MOVES.sargento_medalla,s:4,pose:t=>{const o=MOVES.sargento_medalla.pose(t);o.spine=[-2+3*t,0,0];o.neck=[2+2*t,0,0];return o}}
 });
 export const has=k=>!!MOVES[k];
@@ -304,7 +307,12 @@ vec3 td(float h){vec3 a=vec3(.86,.13,.10),b=vec3(.96,.62,.06),c=vec3(.10,.50,.34
         const an=limb('thigh'+s,'shin'+s,'foot'+s,C.add(pos['thigh'+s]),off);put('foot'+s,an,Q['shin'+s].clone().multiply(rot(LG.pt,0,0)));put('toe'+s,child('foot'+s,'toe'+s),Q['foot'+s].clone())}
       else{const fp=feet[s].pole,kn=fp?V(...fp):P.knee?V(P.knee[0]*sg,P.knee[1],P.knee[2]):V(.12*sg,0,1);if(P.plank&&!fp)kn.applyQuaternion(hipQ);
         limb('thigh'+s,'shin'+s,'foot'+s,feet[s].an,kn);put('foot'+s,feet[s].an,feet[s].q);put('toe'+s,child('foot'+s,'toe'+s),feet[s].tq)}
-      const A=P['arm'+s],fk=A.abd!==undefined;let lift=fk?Math.max(0,A.abd-70)*.32:0;
+      armDo(s,sg,P['arm'+s],P)}}
+  function armDo(s,sg,A,P){ // mix: dos poses del brazo unidas girando cada articulación, sin vueltas raras
+      if(A.mix){const [a,b,t]=A.mix;if(t<=0)return armDo(s,sg,a,P);if(t>=1)return armDo(s,sg,b,P);const N=['clav','uarm','farm','hand'],par=['chest','clav'+s,'uarm'+s,'farm'+s];
+        const loc=()=>N.map((n,i)=>Q[par[i]].clone().invert().multiply(Q[n+s])),ca=armDo(s,sg,a,P),la=loc(),cb=armDo(s,sg,b,P),lb=loc();
+        N.forEach((n,i)=>put(n+s,child(par[i],n+s),Q[par[i]].clone().multiply(la[i].slerp(lb[i],t))));const c=[mix(ca[0],cb[0],t),mix(ca[1],cb[1],t)];curl(s,...c);return c}
+      const fk=A.abd!==undefined;let lift=fk?Math.max(0,A.abd-70)*.32:0;
       if(!fk&&A.at&&!A.hipAt){const s0=child('chest','uarm'+s),tg=V(...A.at);if(A.free)tg.lerp(V(...A.dir).multiplyScalar(.495).add(s0),A.free);if(A.e)tg.lerp(s0,A.e);tg.sub(s0);const u=tg.dot(V(0,1,0).applyQuaternion(Q.chest))/.5;lift=30*ss(.15,1,u)}
       put('clav'+s,child('chest','clav'+s),Q.chest.clone().multiply(rot(0,P.plank?-6*sg:0,lift*sg)));pos['uarm'+s]=child('clav'+s,'uarm'+s);
       if(fk){ // brazo por ángulos: apertura, adelante y codo
@@ -315,7 +323,7 @@ vec3 td(float h){vec3 a=vec3(.86,.13,.10),b=vec3(.96,.62,.06),c=vec3(.10,.50,.34
         const k=Math.min(1,Math.max(0,(A.abd-30)/90)),bendTo=V(-sg*.15*(1-k)-sg*.6*k,k*.8+fs*.8,1-k*.75).applyQuaternion(q);bendTo.addScaledVector(up,-bendTo.dot(up)).normalize();
         const l1=seg('uarm'+s,'farm'+s).length(),l2=seg('farm'+s,'hand'+s).length(),el=pos['uarm'+s].clone().addScaledVector(up,l1),fd=up.clone().multiplyScalar(Math.cos(A.bend*R)).addScaledVector(bendTo,Math.sin(A.bend*R));
         const h=limb('uarm'+s,'farm'+s,'hand'+s,el.addScaledVector(fd,l2),bendTo.negate());
-        put('hand'+s,h,Q['farm'+s].clone());curl(s,22);
+        put('hand'+s,h,Q['farm'+s].clone());curl(s,22);return [22,0]
         }
       else{const S0=pos['uarm'+s],pl=V(...A.pole);let wr;if(A.loc)pl.applyQuaternion(Q.chest);
         if(A.head){pl.x*=sg;pl.applyQuaternion(Q.chest);wr=V(A.head[0]*sg,A.head[1],A.head[2]).applyQuaternion(Q.head).add(pos.head)}
@@ -325,8 +333,8 @@ vec3 td(float h){vec3 a=vec3(.86,.13,.10),b=vec3(.96,.62,.06),c=vec3(.10,.50,.34
         if(A.head)q=turn(seg('hand'+s,'tip'+s),palm0[s],V(-.75*sg,.35,-.55).applyQuaternion(Q.head),V(-.6*sg,-.1,.8).applyQuaternion(Q.head));
         else if(A.hipAt)q=turn(seg('hand'+s,'tip'+s),palm0[s],V(-.12*sg,-.55,.8).applyQuaternion(Q.hips),V(-1*sg,-.15,-.15).applyQuaternion(Q.hips));
         else if(A.fing){const fg=V(...A.fing),pn=V(...A.palm),ro=(P.roll||0)*R;if(A.loc){fg.applyQuaternion(Q.chest);pn.applyQuaternion(Q.chest)}if(A.fing2&&A.e){fg.normalize().lerp(V(...A.fing2).applyQuaternion(Q.chest),A.e);pn.lerp(V(...A.palm2).applyQuaternion(Q.chest),A.e)}if(A.free&&P.roll){fg.normalize().lerp(V(...A.dir),A.free);pn.lerp(V(sin(ro),-Math.cos(ro),0),A.free)}q=turn(seg('hand'+s,'tip'+s),palm0[s],fg,pn)}
-        put('hand'+s,h,q);curl(s,A.curl??(A.fing?mix(-6,8,A.free||0):25),A.pz||0)}
-    }}
+        put('hand'+s,h,q);const c=[A.curl??(A.fing?mix(-6,8,A.free||0):25),A.pz||0];curl(s,...c);return c}
+    }
   // colas de pelo (una atrás o dos a los costados): gravedad e inercia
   const tails=[['tail',[0,-.93,-.36],[0,0,-1],.14],['tailL',[.34,-.93,-.10],[.94,0,-.34],.30],['tailR',[-.34,-.93,-.10],[-.94,0,-.34],.30]].filter(a=>J[a[0]]).map(([n,t,o,mn])=>({n,T0:V(...t).normalize(),o:V(...o),mn,d:V(0,-1,0),p:V(0,0,0)}));let tinit=false;
   const capas=['capa1','capa2','capa3'].filter(n=>J[n]).map((n,i,a)=>({n,par:i?a[i-1]:'chest',T0:(i<2?seg(n,a[i+1]):V(0,-1,-.03)).normalize(),d:V(0,-1,0),p:V(0,0,0)}));
@@ -352,8 +360,8 @@ vec3 td(float h){vec3 a=vec3(.86,.13,.10),b=vec3(.96,.62,.06),c=vec3(.10,.50,.34
     m.c=c;m.dist=Math.max(3.4,(r+.13)/Math.tan(13*R)+.25)}
   function set(k){cur=MOVES[k];yaw=0;side=false;tinit=false;frz=null;lastP=null;for(const n in props)props[n].visible=!!cur&&cur.prop===n;if(!cur)return;props.bench.position.z=cur.propZ||0;if(!cur.dist)frame(cur);apply(cur.pose(0,J));}
   function render(t){if(!cur)return;for(const x of poms)x.visible=!cur.nopom;const w=canvas.clientWidth,h=canvas.clientHeight;if(w!==W||h!==H){W=w;H=h;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-    {let P=side?mir(cur.pose(t,J)):cur.pose(t,J);if(frz){const b=(performance.now()-blT)/380;if(b<1)P=lerpP(frz,P,ss(0,1,b));else frz=null}lastP=P;apply(P)}tail();if(cur.prop==='medal'){props.medal.position.copy(pos.fingL).add(pos.fingR).multiplyScalar(.5).add(V(0,.035,.03));props.medal.rotation.set(-.12,0,0)}const a=((side?-1:1)*cur.view[0]+yaw)*R,e=cur.view[1]*R,d=sd||cur.dist,cy=sd?sy:cur.y;
+    {let P=side?mir(cur.pose(t,J)):cur.pose(t,J);if(frz){const b=(performance.now()-blT)/380;if(b<1){const k=ss(0,1,b),P1=lerpP(frz,P,k);if(J.d21L)for(const n of ['armL','armR'])P1[n]=mx(frz[n],P[n],k);P=P1}else frz=null}lastP=P;apply(P)}tail();if(cur.prop==='medal'){props.medal.position.copy(pos.fingL).add(pos.fingR).multiplyScalar(.5).add(V(0,.035,.03));props.medal.rotation.set(-.12,0,0)}const a=((side?-1:1)*cur.view[0]+yaw)*R,e=cur.view[1]*R,d=sd||cur.dist,cy=sd?sy:cur.y;
     cam.position.set(Math.sin(a)*Math.cos(e)*d,cy+Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d+(cur.z||0));if(near){const c=pos.head.clone();c.y+=.07;cam.position.set(Math.sin(a)*1.5,.12,Math.cos(a)*1.5).add(c);cam.lookAt(c)}else if(cur.c){const cc=cur.c.clone();if(side)cc.x=-cc.x;if(cur.follow){cc.y+=cur.follow[0]*pos.hips.y;cc.z+=cur.follow[1]*pos.hips.z}cam.position.set(Math.sin(a)*Math.cos(e)*d,Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d).add(cc);cam.lookAt(cc)}else cam.lookAt(0,cy,cur.z||0);ren.render(scene,cam)}
   const phase=now=>{if(!cur)return 0;const p=(now/1000/cur.s)%1;if(cur.cyc)return p;const tri=p<.5?p*2:2-p*2,u=Math.min(1,Math.max(0,(tri-.06)/.88));return .5-.5*Math.cos(Math.PI*u)};
-  return {canvas,set,render,phase,color(k,c){col[k]=c;mats[k]&&mats[k].color.set(c);if(mats.buzz)mats.buzz.color.set(col.hair).lerp(mats.skin.color,.28);if(k==='hair'&&mats.brow)mats.brow.color.set(c)},hair:show,styles:()=>Object.keys(styles),dispose(){ren.dispose();ren.forceContextLoss()},side(v){side=!!v},go(k){if(!cur||!lastP){set(k);return}frz=lastP;blT=performance.now();const y=yaw;cur=MOVES[k];for(const n in props)props[n].visible=cur.prop===n;yaw=y},shot(y,d){sy=y;sd=d},close(v){near=v},talk(a){jawA=a},info:k=>MOVES[k],joint:n=>pos[n].toArray(),spin(d){yaw+=d},cam:(y,d)=>{cur={...cur,y,dist:d}},ready:true};
+  return {canvas,set,render,phase,color(k,c){col[k]=c;mats[k]&&mats[k].color.set(c);if(mats.buzz)mats.buzz.color.set(col.hair).lerp(mats.skin.color,.28);if(k==='hair'&&mats.brow)mats.brow.color.set(c)},hair:show,styles:()=>Object.keys(styles),quat:n=>Q[n]?Q[n].toArray():[0,0,0,1],pose(t){apply(cur.pose(t,J))},dispose(){ren.dispose();ren.forceContextLoss()},side(v){side=!!v},go(k){if(!cur||!lastP){set(k);return}frz=lastP;blT=performance.now();const y=yaw;cur=MOVES[k];for(const n in props)props[n].visible=cur.prop===n;yaw=y},shot(y,d){sy=y;sd=d},close(v){near=v},talk(a){jawA=a},info:k=>MOVES[k],joint:n=>pos[n].toArray(),spin(d){yaw+=d},cam:(y,d)=>{cur={...cur,y,dist:d}},ready:true};
 }

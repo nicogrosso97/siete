@@ -10,7 +10,7 @@ for s in 'LR':
 low=[t for t in BT if V[t][:,1].min()<7.2]
 # traje
 Q_=np.c_[w_full,g_]
-P2,W2,T=clip(SB+nb*.045,Q_,low,nk(SB));P2,W2,T=clip(P2,W2,T,W2[:,-1]);P2,W2,T=clip(P2,W2,T,P2[:,1]+7.0);put('suit',P2,W2[:,:-1],T);COL['suit']=BL;BIAS['suit']=.004;PAT['suit']='heroe'
+P2,W2,T=clip(SB+nb*.045,Q_,low,nk(SB));P2,W2,T=clip(P2,W2,T,W2[:,-1]);P2,W2,T=clip(P2,W2,T,P2[:,1]+5.15);put('suit',P2,W2[:,:-1],T);COL['suit']=BL;BIAS['suit']=.004;PAT['suit']='heroe'
 # borde dorado del cuello
 a,b_,t=clip(SB+nb*.075,w_full,low,nk(SB));a,b_,t=clip(a,b_,t,.13-nk(a));put('trimc',a,b_,t);COL['trimc']=GD;BIAS['trimc']=.008
 # guantes: mano entera y puño acampanado
@@ -26,7 +26,7 @@ for s in 'LR':
     if (n*(v.mean(1)-cc)).sum()<0:t_=t_[:,::-1]
     rigid('cuff'+s,[(p_,t_)],'farm'+s,GD,.006)
 # botas
-fs=smooth(SM,tf,tv&(V[:,1]<-2.5),3);fn_=normals(fs,tf);bt=lambda P:-3.95+.42*np.clip(P[:,2]/.8,-.6,1)-P[:,1]
+fs=smooth(SM,tf,tv&(V[:,1]<-2.5),3);fn_=normals(fs,tf);bt=lambda P:-4.35+.42*np.clip(P[:,2]/.8,-.6,1)-P[:,1]
 Pk=fs+fn_*(.12+.10*np.clip((V[:,1]+5.2)/1.4,0,1))[:,None];P2,W2,T=clip(Pk,wt,TT,bt(Pk));part('boot',P2,W2,T,GD,.010)
 Ps,Ws,Ts=sub(fs+fn_*(.16+.12*np.clip((V[:,1]+5.2)/1.4,0,1))[:,None],wt,[t for t in TT if fs[t][:,1].max()<-2.6 and fs[t][:,1].min()>-6]);a,b_,t=clip(Ps,Ws,Ts,bt(Ps));a,b_,t=clip(a,b_,t,.20-bt(a));part('trimb',a,b_,t,NV,.014)
 for k,c_,bi in(('shoe',GD,.014),('sole',NV,.020)):
