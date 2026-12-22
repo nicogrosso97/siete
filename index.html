@@ -422,8 +422,9 @@ $("routines").addEventListener("click",e=>{
 $("settings").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k,[a,z]=LIM[k],r=rt(),nv=v=>Math.min(z,Math.max(a,v+ +b.dataset.d));if(r.w){S.t=S.t||{};const t={...T(r)};t[k]=nv(t[k]);S.t[r.id]=t}else S[k]=nv(S[k]);save("set",S);renderHome()});
 $("settings").addEventListener("click",e=>{
   if(e.target.id==="tmR"){delete S.t[rt().id];save("set",S);renderHome();return}
-  const pv=e.target.closest("[data-pv]");if(pv){unlockAudio();try{voiceEl.pause()}catch(err){}vq=[];voiceEl.src=voiceURL(pv.dataset.pv,"test");if(pv.dataset.pv===coach().id)gest("hola");const p=voiceEl.play();if(p&&p.catch)p.catch(()=>{});return}
-  const co=e.target.closest("[data-co]");if(co){S.coach=co.dataset.co;save("set",S);warmVoices();renderHome();loadC();return}
+  const pick=id=>{if(id===coach().id)return false;S.coach=id;save("set",S);warmVoices();renderHome();loadC();return true}; // elegir y escuchar van juntos: el que habla es el que se ve
+  const pv=e.target.closest("[data-pv]");if(pv){unlockAudio();try{voiceEl.pause()}catch(err){}vq=[];const id=pv.dataset.pv;pick(id);if(hasC())gest("hola");voiceEl.muted=false;voiceEl.src=voiceURL(id,"test");const p=voiceEl.play();if(p&&p.catch)p.catch(()=>{});return}
+  const co=e.target.closest("[data-co]");if(co){if(pick(co.dataset.co)){try{voiceEl.pause()}catch(err){}vq=[]}return}
 });
 $("settings").addEventListener("click",e=>{if(!e.target.closest("#testS"))return;
   unlockAudio();const vb=S.beep,vv=S.voice;S.beep=true;S.voice=true;
@@ -439,7 +440,7 @@ $("settings").addEventListener("change",e=>{if(e.target.dataset.t==="mix"){S.mix
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="26";
+const VERSION="27";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
