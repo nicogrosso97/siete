@@ -201,6 +201,11 @@ summary::-webkit-details-marker{display:none}
   <section data-tab="ajustes" hidden>
     <div class="set" id="settings"></div>
     <div class="set" style="margin-top:12px"><div class="row"><label for="t_3d">Personajes en 3D</label><input type="checkbox" class="sw" id="t_3d"></div></div>
+    <div class="lst"><details><summary>Copia de seguridad<em id="bkT"></em></summary><div class="rem">
+      <p>Tu historial, medallas, rutinas y muñeco viven solo en este celular. Guardá una copia para no perderlos si cambiás de teléfono o borrás la app.</p>
+      <div class="btns"><button class="btn" id="bkS">Guardar copia</button><button class="btn alt" id="bkR">Recuperar</button></div>
+      <input type="file" id="bkF" accept=".json,application/json,text/plain" hidden>
+      <p class="remmsg" id="bkM" aria-live="polite"></p></div></details></div>
     <p class="note" style="text-align:center">Versión <span id="ver"></span></p>
   </section>
 
@@ -467,14 +472,14 @@ function renderHome(){
   $("sStreak").textContent=streak();$("sTotal").textContent=H.length;
   $("sMin").textContent=Math.round(H.reduce((a,h)=>a+h.sec,0)/60);
   const r=rt();$("hTitle").textContent=r.name;
-  const tm=T(r);$("hSub").textContent=(tm.rounds>1?r.ex.length+" ejercicios × "+tm.rounds+" vueltas":r.ex.length+" ejercicios")+" · "+fmt(totalSec(r))+" min";
+  const tm=T(r);$("hSub").textContent=(tm.rounds>1?r.ex.length+" ejercicios × "+tm.rounds+" vueltas":r.ex.length+" ejercicios")+" · "+fmt(totalSec(r)+extraSec(r))+" min";
   $("exsT").textContent=r.ex.length;$("hCo").textContent=coach().name;$("cpR").textContent=r.mine?"Editar esta rutina":"Copiar y modificar";$("tmT").textContent=tm.work+" s / "+tm.rest+" s"+(tm.rounds>1?" × "+tm.rounds:"");
   $("exs").innerHTML=r.ex.map(k=>`<button class="ext" data-q="${k}">${thumb(k)}<b>${EX[k][0]}</b></button>`).join("");
   renderRoutines();
   renderCal();renderMedals();
   const step=(k,l,min,max,st)=>`<div class="row"><span>${l}</span><div class="step"><button data-k="${k}" data-d="-${st}" aria-label="Menos">−</button><output>${tm[k]}${k==="rounds"?"":" s"}</output><button data-k="${k}" data-d="${st}" aria-label="Más">+</button></div></div>`;
   const tog=(k,l)=>`<div class="row"><label for="t_${k}">${l}</label><input type="checkbox" class="sw" id="t_${k}" data-t="${k}"${S[k]?" checked":""}></div>`;
-  $("times").innerHTML=`<p class="remmsg" style="margin:0">${r.w?`Tiempos de <b>${esc(r.name)}</b>${S.t&&S.t[r.id]?` · <button id="tmR" class="lnk">Volver a los ${r.mine?"guardados":"recomendados"}</button>`:r.mine?"":" (recomendados)"}`:"Tiempos generales"}</p>`+step("work","Tiempo de ejercicio",10,90,5)+step("rest","Descanso",0,60,5)+step("rounds","Vueltas al circuito",1,5,1);
+  $("times").innerHTML=`<p class="remmsg" style="margin:0">${r.w?`Tiempos de <b>${esc(r.name)}</b>${S.t&&S.t[r.id]?` · <button id="tmR" class="lnk">Volver a los ${r.mine?"guardados":"recomendados"}</button>`:r.mine?"":" (recomendados)"}`:"Tiempos generales"}</p>`+step("work","Tiempo de ejercicio",10,90,5)+step("rest","Descanso",0,60,5)+step("rounds","Vueltas al circuito",1,5,1)+((r.g||[]).includes("estirar")?"":tog("cal","Calentar antes (2 min)")+tog("elo","Elongar al final (2 min)"));
   {const c3=COACH3[coach().id];$("hC").hidden=!c3||load("pj",{}).on===false;if(c3)$("hC").style.background=c3.bg}
   $("coachB").innerHTML=`${COACH3[coach().id]?`<div class="chv" id="ch3" style="background:${COACH3[coach().id].bg}"></div>`:""}<div class="coaches">${COACHES.map(c=>`<div class="coach${c.id===coach().id?" on":""}" data-co="${c.id}"><span><b>${c.name}</b><small>${c.desc}</small></span>${c.id==="phone"?"":`<button class="play" data-pv="${c.id}" aria-label="Escuchar a ${c.name}">▶</button>`}</div>`).join("")}</div>`;
   $("settings").innerHTML=tog("voice","Voz que guía")+tog("beep","Pitidos de cuenta regresiva")+tog("mix","Escuchar junto con tu música (Spotify)")+`<p class="remmsg" style="margin:-4px 0 8px">En iPhone, con esta opción activada la app no suena si el celular está en modo silencio.</p>`+`<div class="row"><span>¿No escuchás nada?</span><button class="btn" id="testS" style="min-width:132px">Probar sonido</button></div><p class="remmsg" id="testM" aria-live="polite" style="margin:0 0 10px"></p>`;
@@ -521,12 +526,12 @@ $("home").addEventListener("click",e=>{if(!e.target.closest("#testS"))return;
     if(!esVoice&&window.speechSynthesis)m.push("Falta una voz en español: en Android, Ajustes > Accesibilidad > Texto a voz; en iPhone, Ajustes > Accesibilidad > Contenido leído > Voces > Español.");
     m.push("Si no sonó nada: subí el volumen con el botón del costado mientras la app está abierta.");
     $("testM").textContent=m.join(" ");},900);});
-$("home").addEventListener("change",e=>{if(e.target.dataset.t==="mix"){S.mix=e.target.checked;save("set",S);setAudioMode();return}if(e.target.id==="coachSel"){S.coach=e.target.value;save("set",S);warmVoices();unlocked=false;return}const t=e.target.dataset.t;if(t){S[t]=e.target.checked;save("set",S)}});
+$("home").addEventListener("change",e=>{if(e.target.dataset.t==="mix"){S.mix=e.target.checked;save("set",S);setAudioMode();return}if(e.target.id==="coachSel"){S.coach=e.target.value;save("set",S);warmVoices();unlocked=false;return}const t=e.target.dataset.t;if(t){S[t]=e.target.checked;save("set",S);if(t==="cal"||t==="elo")renderHome()}});
 
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="39";
+const VERSION="40";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -563,7 +568,7 @@ const COACHES=[{id:"coach1",name:"Coach energético",desc:"Joven, con energía y
  {id:"heroe",name:"Capitán Poder",desc:"Superhéroe con voz de locutor"},
  {id:"phone",name:"Voz del celular",desc:"Sin grabaciones, la voz del teléfono"}];
 const VARS={prep:3,rest:4,half:3,flip:2,done:3,medal:2,mid:2}; // cuántas versiones grabadas tiene cada frase
-const CLIPKEYS=["prep","rest","half","flip","done","medal","mid","skip","test"].concat(Object.keys(EX),...Object.keys(VARS).map(k=>Array.from({length:VARS[k]-1},(_,i)=>k+(i+2))));
+const CLIPKEYS=["prep","rest","half","flip","done","medal","mid","skip","cal","elo","test"].concat(Object.keys(EX),...Object.keys(VARS).map(k=>Array.from({length:VARS[k]-1},(_,i)=>k+(i+2))));
 const bag={},lastV={};
 function vary(k){ // va sacando de un mazo mezclado: no repite hasta decir todas
   const n=VARS[k];if(!n||(k==="rest"&&dur<8))return k;
@@ -591,21 +596,28 @@ let lock;async function wake(on){try{if(on&&navigator.wakeLock)lock=await naviga
 // motor del entrenamiento
 let plan=[],idx=0,left=0,dur=1,paused=false,tick=null;
 const C=2*Math.PI*95;$("fg").style.strokeDasharray=C;
-function build(){const r=rt(),tm=T(r);plan=[{t:"prep",s:10}];for(let k=0;k<tm.rounds;k++)r.ex.forEach((e,i)=>{plan.push({t:"work",s:tm.work,e});const last=k===tm.rounds-1&&i===r.ex.length-1;if(!last&&tm.rest>0)plan.push({t:"rest",s:tm.rest})});}
+// Extras: van antes y después, no cuentan como ejercicios de la rutina ni para saber si se completó. Las rutinas de movilidad no los llevan.
+const EXTRA={cal:["march","armcircles","reach","squat"],elo:["quad","toetouch","cobra","childpose"]},XS=30;
+const lleva=(k,r)=>!!S[k]&&!(r.g||[]).includes("estirar"),extraSec=r=>["cal","elo"].reduce((a,k)=>a+(lleva(k,r)?EXTRA[k].length*XS+10:0),0);
+function build(){const r=rt(),tm=T(r),mete=x=>EXTRA[x].forEach(e=>plan.push({t:"work",s:XS,e,x}));
+  plan=[{t:"prep",s:10}];if(lleva("cal",r)){plan[0].x="cal";mete("cal");plan.push({t:"rest",s:10,x:"cal"})}
+  for(let k=0;k<tm.rounds;k++)r.ex.forEach((e,i)=>{plan.push({t:"work",s:tm.work,e});const last=k===tm.rounds-1&&i===r.ex.length-1;if(!last&&tm.rest>0)plan.push({t:"rest",s:tm.rest})});
+  if(lleva("elo",r)){plan.push({t:"rest",s:10,x:"elo"});mete("elo")}}
+const fase=p=>p.t==="work"?({cal:"Calentamiento",elo:"Elongación"})[p.x]||"¡Vamos!":p.t==="prep"||p.x==="cal"?"Preparate":p.x==="elo"?"Ahora, a elongar":"Descanso";
 const nextWork=i=>{for(let j=i+1;j<plan.length;j++)if(plan[j].t==="work")return plan[j];return null};
 function enter(i,talk=true){
   idx=i;const p=plan[i];left=dur=p.s;
   const nw=nextWork(i),cur=p.t==="work"?p:nw;
-  $("run").className=p.t;
-  $("phase").textContent=p.t==="prep"?"Preparate":p.t==="rest"?"Descanso":"¡Vamos!";
+  $("run").className=p.x&&p.t==="work"?"rest":p.t;
+  $("phase").textContent=fase(p);
   $("ex").textContent=cur?EX[cur.e][0]:"";
   $("tip").textContent=cur?EX[cur.e][1]:"";
   clearTimeout(flipT);$("phase").classList.remove("cl");$("fig").dataset.k=cur?cur.e:"rest";use3D(cur?cur.e:null);setSide(false);
   $("next").textContent=p.t==="work"?(nw?"Después: "+EX[nw.e][0]:"Último ejercicio"):"";
-  const works=plan.filter(x=>x.t==="work"),wi=plan.slice(0,i+1).filter(x=>x.t==="work").length;
-  $("count").textContent=(p.t==="work"?wi:Math.min(wi+1,works.length))+" / "+works.length;
-  $("dots").innerHTML=works.map((_,k)=>`<i class="${k<wi-(p.t==="work"?1:0)?"d":k===wi-(p.t==="work"?1:0)?"c":""}"></i>`).join("");
-  if(talk){if(p.t==="work"){beep(1320,.3);speak([p.e],EX[p.e][0])}else if(p.t==="rest")speak([isMid(i)?"mid":"rest",nw.e],"Descanso. Sigue: "+EX[nw.e][0]);else speak(["prep",nw.e],"Preparate. Primero: "+EX[nw.e][0])}
+  const works=plan.filter(x=>x.t==="work"&&!x.x),wi=plan.slice(0,i+1).filter(x=>x.t==="work"&&!x.x).length,enR=p.t==="work"&&!p.x;
+  $("count").textContent=p.x?"":(enR?wi:Math.min(wi+1,works.length))+" / "+works.length;
+  $("dots").innerHTML=works.map((_,k)=>`<i class="${k<wi-(enR?1:0)?"d":k===wi-(enR?1:0)&&!p.x?"c":""}"></i>`).join("");
+  if(talk){if(p.t==="work"){beep(1320,.3);speak([p.e],EX[p.e][0])}else if(p.x==="elo")speak(["elo",nw.e],"Muy bien. Ahora a elongar: "+EX[nw.e][0]);else if(p.t==="prep"&&p.x)speak(["cal",nw.e],"Primero calentamos: "+EX[nw.e][0]);else if(p.t==="rest"&&!p.x)speak([isMid(i)?"mid":"rest",nw.e],"Descanso. Sigue: "+EX[nw.e][0]);else speak(["prep",nw.e],"Preparate. Primero: "+EX[nw.e][0])}
   coachMoment(p);draw();
 }
 function draw(){$("sec").textContent=left;$("fg").style.strokeDashoffset=C*(1-left/dur)}
@@ -616,23 +628,23 @@ function setSide(v){if(F3)F3.side(v);$("fig").style.transform=v?"scaleX(-1)":""}
 function changeSide(){beep(990,.2);setTimeout(()=>{if(!paused&&!$("run").hidden)speak(["flip"],"Mitad. Cambiá de lado")},260);
   const d=document.querySelector(".disc"),p=$("phase");d.classList.add("flip");setTimeout(()=>setSide(true),220);setTimeout(()=>d.classList.remove("flip"),240);
   p.textContent="¡Cambiá de lado!";p.classList.add("cl");clearTimeout(flipT);flipT=setTimeout(()=>{p.classList.remove("cl");if(!paused&&plan[idx].t==="work")p.textContent="Otro lado"},3500)}
-let moved=0;
-function step(){if(paused)return;left--;if(plan[idx].t!=="prep")moved++;
+let moved=0,movedX=0;
+function step(){if(paused)return;left--;if(plan[idx].x&&plan[idx].t!=="prep")movedX++;else if(plan[idx].t!=="prep")moved++;
   if(left<=0){if(idx+1>=plan.length)return finish();enter(idx+1);return}
   if(left<=3)beep(880,.15);
-  if(plan[idx].t==="work"&&left===Math.floor(dur/2)){if(ONESIDE.has(plan[idx].e))changeSide();else if(dur>=20)speak(["half"],"Mitad")}
+  if(plan[idx].t==="work"&&left===Math.floor(dur/2)){if(ONESIDE.has(plan[idx].e))changeSide();else if(dur>=20&&!plan[idx].x)speak(["half"],"Mitad")}
   draw();}
-function start(){moved=0;build();paused=false;$("pp").textContent="❚❚";show("run");enter(0);clearInterval(tick);tick=setInterval(step,1000);wake(true)}
+function start(){moved=movedX=0;build();paused=false;$("pp").textContent="❚❚";show("run");enter(0);clearInterval(tick);tick=setInterval(step,1000);wake(true)}
 function stopRun(){clearInterval(tick);try{speechSynthesis.cancel()}catch(e){}wake(false)}
 function finish(){stopRun();
-  const full=plan.filter(p=>p.t!=="prep").reduce((a,p)=>a+p.s,0),ok=moved>=full*.5;$("newM").innerHTML=$("conf").innerHTML="";
+  const full=plan.filter(p=>p.t!=="prep"&&!p.x).reduce((a,p)=>a+p.s,0),ok=moved>=full*.5;$("newM").innerHTML=$("conf").innerHTML="";
   if(!ok){ // si se salteó más de la mitad, no suma al historial ni a las medallas
     $("doneH").textContent="Fin";$("doneTxt").textContent="Salteaste más de la mitad de la rutina, así que esta vez no la sumamos a tu historial. ¡La próxima sale!";show("done");doneCoach(-1);speak(["skip"],"Hoy fue cortito. ¡La próxima la hacemos completa!");return}
-  const before=medals(H);H.push({day:today(),at:Date.now(),r:S.routine,sec:Math.min(full,moved),c:coach().id});save("hist",H);
+  const before=medals(H);H.push({day:today(),at:Date.now(),r:S.routine,sec:Math.min(full,moved)+movedX,c:coach().id});save("hist",H);
   const got=medals(H).filter((m,i)=>m.day&&!before[i].day);
   beep(660,.2);setTimeout(()=>beep(990,.4),220);speak(got.length?["done","medal"]:["done"],"¡Terminaste! Muy bien."+(got.length?" ¡Ganaste una medalla!":""));
   $("doneH").textContent=got.length?(got.length>1?"¡Medallas nuevas!":"¡Medalla nueva!"):"¡Listo!";
-  $("doneTxt").textContent=rt().name+" · "+fmt(Math.min(full,moved))+" · racha de "+streak()+(streak()===1?" día":" días")+(misDias().length<7?" · te toca de nuevo el "+SEM[sem(prox())]:"");
+  $("doneTxt").textContent=rt().name+" · "+fmt(Math.min(full,moved)+movedX)+" · racha de "+streak()+(streak()===1?" día":" días")+(misDias().length<7?" · te toca de nuevo el "+SEM[sem(prox())]:"");
   const n0=before.filter(m=>m.day).length,pr=PREM.filter(p=>p.m>n0&&p.m<=n0+got.length);
   $("newM").innerHTML=got.map((m,i)=>`<figure style="animation-delay:${.25+i*.25}s">${medalSVG(m,true)}<b>${m.n}</b><small>${m.d}</small></figure>`).join("")+(PJ.on?pr.map(p=>`<div class="prz"><span>Premio para tu muñeco<b>${p.n}</b></span><button data-w="${PREM.indexOf(p)}">Ponérselo</button></div>`).join(""):"");
   if(got.length&&!still)$("conf").innerHTML=Array.from({length:46},(_,i)=>`<i style="left:${Math.random()*100}%;background:${["#fff","#ffd23f","#5cc8dc","#27324d"][i%4]};animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;animation-delay:${(Math.random()*.9).toFixed(2)}s"></i>`).join("");
@@ -681,10 +693,10 @@ $("med").addEventListener("click",e=>{if(e.target.id==="moreM"){allM=!allM;rende
 $("mdX").addEventListener("click",()=>$("mdlg").hidden=true);$("mdlg").addEventListener("click",e=>{if(e.target.id==="mdlg")$("mdlg").hidden=true});
 function show(v){["home","run","done","edit"].forEach(x=>$(x).hidden=x!==v);if(v==="home")renderHome();scrollTo(0,0)}
 $("go").addEventListener("click",()=>{unlockAudio();start()});
-$("pp").addEventListener("click",()=>{paused=!paused;$("pp").textContent=paused?"▶":"❚❚";$("phase").textContent=paused?"En pausa":({prep:"Preparate",rest:"Descanso",work:"¡Vamos!"})[plan[idx].t];if(paused)try{speechSynthesis.cancel()}catch(e){}});
+$("pp").addEventListener("click",()=>{paused=!paused;$("pp").textContent=paused?"▶":"❚❚";$("phase").textContent=paused?"En pausa":fase(plan[idx]);if(paused)try{speechSynthesis.cancel()}catch(e){}});
 $("skip").addEventListener("click",()=>{if(idx+1>=plan.length)finish();else enter(idx+1)});
 $("prev").addEventListener("click",()=>{let j=idx;if(dur-left<3)j=Math.max(0,idx-1);while(j>0&&plan[j].t==="rest")j--;enter(j)});
-$("stop").addEventListener("click",()=>{stopRun();show("home")});
+$("stop").addEventListener("click",()=>{if(plan[idx].x==="elo")return finish();stopRun();show("home")}); // si ya está elongando, la rutina está hecha: se guarda
 $("back").addEventListener("click",()=>{show("home");goTab("entrenar")});
 document.addEventListener("keydown",e=>{if($("run").hidden)return;if(e.code==="Space"){e.preventDefault();$("pp").click()}else if(e.key==="ArrowRight")$("skip").click();else if(e.key==="ArrowLeft")$("prev").click()});
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{};
@@ -885,7 +897,7 @@ function loadC(){const id=coach().id,m=COACH3[id];if(!PJ.on||!m||cfId===id||cfBu
   cv.addEventListener("webglcontextlost",()=>{if(cv===cfCv){CF=null;cfId="";$("runC").hidden=true;$("run3").style.opacity=""}});
   Fig3D.makeFigure(cv,m.bin).then(f=>{cfBusy="";if(id!==coach().id){f.dispose();loadC();return}if(CF){CF.dispose();cfCv.remove()}CF=f;cfCv=cv;cfId=id;CF.set(id+"_idle");cG="idle";gest("hola")}).catch(()=>{cfBusy=""})}
 function gest(g){if(!hasC()||!Fig3D.has(cfId+"_"+g))return;CF[g==="hola"&&COACH3[cfId].fly?"set":"go"](cfId+"_"+g);cG=g;cT=0;cOnce=g==="hola"?CF.info(cfId+"_hola").s*1000*.93:0}
-const isMid=i=>{if(!plan[i]||plan[i].t!=="rest"||!hasC()||plan[i].s<8)return false;const w=plan.filter(p=>p.t==="work").length,d=plan.slice(0,i).filter(p=>p.t==="work").length;return w>=4&&d===Math.ceil(w/2)};
+const isMid=i=>{if(!plan[i]||plan[i].t!=="rest"||plan[i].x||!hasC()||plan[i].s<8)return false;const w=plan.filter(p=>p.t==="work"&&!p.x).length,d=plan.slice(0,i).filter(p=>p.t==="work"&&!p.x).length;return w>=4&&d===Math.ceil(w/2)};
 function coachMoment(p){ // cuánto se queda en pantalla antes de dejarle el lugar al muñeco
   let s=0;if(hasC()){if(p.t==="prep"&&idx===0){s=Math.min(6,p.s-3);gest("hola")}else if(isMid(idx)){s=Math.max(3,Math.min(6,p.s-4));gest("mitad")}}
   cUntil=s?dur-s:Infinity;placeC(s?$("runC"):null)}
@@ -979,9 +991,40 @@ $("edS").addEventListener("click",()=>{
   const r={id:ED.id||"m"+Date.now(),name,desc:"Rutina propia",ex:ED.ex,mine:true,w:ED.work,d:ED.rest,v:ED.rounds};if(S.t)delete S.t[r.id];
   const i=MY.findIndex(x=>x.id===r.id);if(i>=0)MY[i]=r;else MY.push(r);
   save("mine",MY);S.routine=r.id;save("set",S);show("home");goTab("entrenar")});
-$("edD").addEventListener("click",()=>{$("dlgT").textContent="¿Borrar esta rutina?";$("dlgM").textContent="Se borra "+$("edN").value+". Tus días entrenados no se pierden.";$("dlg").hidden=false});
+$("edD").addEventListener("click",()=>{dlgOk=borrarR;$("dlgY").textContent="Borrar";$("dlgT").textContent="¿Borrar esta rutina?";$("dlgM").textContent="Se borra "+$("edN").value+". Tus días entrenados no se pierden.";$("dlg").hidden=false});
 $("dlgN").addEventListener("click",()=>$("dlg").hidden=true);
-$("dlgY").addEventListener("click",()=>{MY=MY.filter(x=>x.id!==ED.id);save("mine",MY);if(S.routine===ED.id){S.routine="clasico";save("set",S)}$("dlg").hidden=true;show("home")});
+let dlgOk=null;$("dlgY").addEventListener("click",()=>dlgOk&&dlgOk());
+function borrarR(){MY=MY.filter(x=>x.id!==ED.id);save("mine",MY);if(S.routine===ED.id){S.routine="clasico";save("set",S)}$("dlg").hidden=true;show("home")}
+
+// ---- Copia de seguridad: un archivo con todo lo que la app guarda en este celular
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){} // pide que el navegador no borre los datos solo
+const bkFecha=()=>{const d=load("bk",null);$("bkT").textContent=d?"Última: "+new Date(d).toLocaleDateString("es-AR",{day:"numeric",month:"short"}):"Nunca"};bkFecha();
+$("bkS").addEventListener("click",async()=>{
+  const txt=JSON.stringify({app:"siete",v:1,fecha:new Date().toISOString(),set:S,hist:H,mine:MY,pj:PJ,plan:PL}),nom="Siete copia "+today()+".json",f=new File([txt],nom,{type:"application/json"});
+  const listo=m=>{save("bk",Date.now());bkFecha();$("bkM").textContent=m};
+  if("standalone" in navigator&&navigator.canShare&&navigator.canShare({files:[f]})){ // iPhone: abre el menú para elegir "Guardar en Archivos"
+    try{await navigator.share({files:[f]});return listo("Copia guardada. Si elegiste Archivos, la encontrás ahí.")}catch(e){if(e.name==="AbortError"){$("bkM").textContent="No se guardó la copia.";return}}}
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=nom;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);listo("Copia guardada en tus descargas.")}catch(e){$("bkM").textContent="Este navegador no pudo guardar el archivo."}});
+$("bkR").addEventListener("click",()=>{$("bkF").value="";$("bkF").click()});
+function revisar(d){ // solo se acepta lo que la app conoce, con valores posibles
+  if(!d||d.app!=="siete"||!Array.isArray(d.hist))return null;
+  const num=(v,a,z,x)=>Number.isFinite(v)?Math.min(z,Math.max(a,Math.round(v))):x,ID=/^[\w-]{1,40}$/,DIA=/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/,obj=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{},arr=v=>Array.isArray(v)?v:[];
+  const tm=t=>({work:num(t.work,10,90,30),rest:num(t.rest,0,60,10),rounds:num(t.rounds,1,5,1)}),esEj=k=>typeof k==="string"&&Object.hasOwn(EX,k);
+  const hist=d.hist.map(obj).filter(x=>DIA.test(x.day)).map(x=>({day:x.day,at:num(x.at,0,4e12,undefined),r:ID.test(x.r)?x.r:"clasico",sec:num(x.sec,0,36000,0),c:ID.test(x.c)?x.c:undefined})).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:(a.at||0)-(b.at||0));
+  const mine=arr(d.mine).map(obj).filter(x=>ID.test(x.id)&&typeof x.name==="string"&&arr(x.ex).filter(esEj).length>1).map(x=>{const o={id:x.id,name:x.name.slice(0,40),desc:"Rutina propia",ex:x.ex.filter(esEj).slice(0,30),mine:true};if(Number.isFinite(x.w)){const t=tm({work:x.w,rest:x.d,rounds:x.v});o.w=t.work;o.d=t.rest;o.v=t.rounds}return o});
+  const plan=arr(d.plan).map(obj).filter(x=>DIA.test(x.f)).map(x=>({f:x.f,d:[...new Set(arr(x.d))].filter(n=>Number.isInteger(n)&&n>=0&&n<7).sort()})).filter(x=>x.d.length).sort((a,b)=>a.f<b.f?-1:1);
+  const s=obj(d.set),set={...tm(s),routine:RT.concat(mine).some(x=>x.id===s.routine)?s.routine:"clasico",coach:COACHES.some(c=>c.id===s.coach)?s.coach:COACHES[0].id};
+  for(const k of ["voice","beep","mix"])set[k]=s[k]!==false;for(const k of ["cal","elo"])set[k]=s[k]===true;
+  if(/^\d\d:\d\d$/.test(s.remT))set.remT=s.remT;set.t={};for(const [k,v] of Object.entries(obj(s.t)))if(ID.test(k))set.t[k]=tm(obj(v));
+  const p=obj(d.pj),pj={on:p.on!==false,sex:p.sex==="f"?"f":"m"};
+  for(const [k,sx] of [["hair","m"],["hairF","f"]])if(HAIRS[sx].some(x=>x[0]===p[k]))pj[k]=p[k];
+  for(const [k,,cs] of PJO)if(cs.includes(p[k]))pj[k]=p[k];for(const [k,,l] of ROPA)if(l.some(x=>x[0]===p[k]))pj[k]=p[k];
+  return {set,hist,mine,pj,plan}}
+$("bkF").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;let d=null;try{if(f.size<5e6)d=revisar(JSON.parse(await f.text()))}catch(err){}
+  if(!d){$("bkM").textContent="Ese archivo no es una copia de Siete.";return}
+  const n=x=>x+(x===1?" entrenamiento":" entrenamientos"),m=x=>x+(x===1?" medalla":" medallas"),pv=PL;PL=d.plan;const md=medals(d.hist).filter(x=>x.day).length;PL=pv;
+  $("dlgT").textContent="¿Recuperar esta copia?";$("dlgM").textContent=`La copia tiene ${n(d.hist.length)}, ${m(md)} y ${d.mine.length} ${d.mine.length===1?"rutina propia":"rutinas propias"}. Reemplaza lo que hay ahora en este celular: ${n(H.length)} y ${m(nMed())}.`;
+  $("dlgY").textContent="Recuperar";dlgOk=()=>{for(const k in d)save(k,d[k]);location.reload()};$("dlg").hidden=false});
 
 // ---- Recordatorio: evento repetido en el calendario del celular
 const DN=[["MO","L"],["TU","M"],["WE","M"],["TH","J"],["FR","V"],["SA","S"],["SU","D"]];
