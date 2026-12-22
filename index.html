@@ -580,7 +580,7 @@ $("home").addEventListener("change",e=>{if(e.target.dataset.t==="mix"){S.mix=e.t
 // audio y voz
 // Sonido. Se usan elementos <audio> (no Web Audio): en iPhone suenan aunque esté en silencio
 // y, una vez "destrabados" con un toque, se pueden reproducir solos durante el entrenamiento.
-const VERSION="42";
+const VERSION="43";
 function wavURL(f,d,vol=.8){
   const sr=22050,n=Math.floor(sr*d),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
@@ -627,7 +627,7 @@ const voiceEl=new Audio();voiceEl.setAttribute("playsinline","");voiceEl.preload
 let vq=[];
 function coach(){return COACHES.find(c=>c.id===S.coach)||COACHES[0]}
 const VREV={"luna/test":2,"luna/mid":2,"hippy/done2":2}; // frases regrabadas: el celular baja la nueva
-for(const k of "armcircles bike boxing bridge bulgarian burpee chairleg childpose climb cobra crunch curtsy flip2 flutter hollow inchworm inclinepush jumprope kneeext kneepush knees lunge march medal pike plank prep2 pushrot rest3 revcrunch revlunge russian sbridge shouldertap side skater sq_hold squat squatjump stepup sumo superman tuckjump vup wall".split(" "))VREV["luna/"+k]=2; // v42: Luna con una sola voz
+VREV["luna/medal"]=2;for(const k of "armcircles bike birddog boxing bridge bulgarian burpee butt cal calf catcow chaircalf chairleg childpose climb cobra crunch curtsy deadbug dips elo flip flip2 flutter glutekick half half2 half3 hamstring hollow inchworm inclinepush jj jumprope kneeext kneepush knees lathop legs lunge march mid mid2 onefoot pike plank plankup prep prep2 prep3 push pushrot quad reach rest rest2 rest3 rest4 revcrunch revlunge russian sbridge seatarms seatmarch shouldertap side sideleg sidelunge sideplankdip sitstand skater skip sldl sq_hold squat squatjump starjump stepup sumo superman tandem test toetouch tuckjump vup wall wallpush".split(" "))VREV["luna/"+k]=3; // v43: Luna mas tranquila; los festejos siguen con energia
 function voiceURL(c,k){const r=VREV[c+"/"+k];return "voices/"+c+"/"+k+".mp3"+(r?"?v="+r:"")}
 function playNext(){if(!vq.length)return;const k=vq.shift();voiceEl.src=voiceURL(coach().id,k);const p=voiceEl.play();if(p&&p.catch)p.catch(()=>{vq=[]})}
 voiceEl.addEventListener("ended",()=>setTimeout(playNext,60));
