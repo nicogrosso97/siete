@@ -99,6 +99,13 @@ rigid('whistle',[cyl(wc,[0,0,1],.15,.20),box(wc+[-.19,.085,0],[.34,.12,.18]),cyl
 # cronómetro en la mano izquierda
 s='L';kn=(jp['d21L']+jp['d51L'])/2;nr=np.cross(jp['kn2L']-jp['kn5L'],jp['tipL']-jp['handL']);nr/=np.linalg.norm(nr)
 if nr[0]>0:nr=-nr
-fw_=jp['tipL']-jp['handL'];fw_/=np.linalg.norm(fw_);c=(kn*.8+jp['handL']*.2)+nr*.24+fw_*.12
-rigid('pomA',[cyl(c,nr,.33,.13,30),cyl(c+fw_*.39,fw_,.06,.13,14)],'handL','#30343c',.004);rigid('pomB',[cyl(c+nr*.06,nr,.265,.04,30)],'handL','#ffffff',.008)
-sx=np.cross(nr,fw_);rigid('pomC',[path([c+nr*.095,c+nr*.095+(fw_*.75+sx*.5)*.11,c+nr*.095+(fw_*.75+sx*.5)*.22],.024,lambda q:nr,.4,NS=5,tip=1,root=1),cyl(c+nr*.09,nr,.036,.03,12)],'handL',RD,.012)
+fw_=jp['tipL']-jp['handL'];fw_/=np.linalg.norm(fw_);nr=nr-fw_*(nr@fw_);nr/=np.linalg.norm(nr);sx=np.cross(nr,fw_)
+c0=kn*.62+jp['handL']*.38
+th=w_full[:,[B.index(f'd1{p}L') for p in(1,2,3)]].sum(1);hv_=np.where((w[:,[B.index('handL'),B.index('fingL')]].sum(1)>.6)&(th<.25))[0]
+near=hv_[(np.abs((V[hv_]-c0)@fw_)<.34)&(np.abs((V[hv_]-c0)@sx)<.30)];hp=((V[near]-c0)@nr).max();c=c0+nr*(hp+.05)
+rigid('pomA',[cyl(c,nr,.33,.12,30),cyl(c+fw_*.39,fw_,.06,.13,14),cyl(c+(fw_*.72+sx*.69)*.36,fw_*.72+sx*.69,.04,.08,10)],'handL','#30343c',.004);rigid('pomB',[cyl(c+nr*.055,nr,.265,.04,30)],'handL','#ffffff',.008)
+rigid('pomC',[path([c+nr*.09,c+nr*.09+(fw_*.75+sx*.5)*.11,c+nr*.09+(fw_*.75+sx*.5)*.22],.024,lambda q:nr,.4,NS=5,tip=1,root=1),cyl(c+nr*.085,nr,.036,.03,12)],'handL',RD,.012)
+rs=[]  # correa elástica alrededor de la mano
+for u,o_ in((-.13,.0),(-.12,.035),(.12,.035),(.13,.0)):
+    cc=c0+fw_*u;k=hv_[np.abs((V[hv_]-cc)@fw_)<.13];m_=V[k].mean(0);m_=m_-fw_*((m_-cc)@fw_);rs.append([m_+(sx*np.cos(q)+nr*np.sin(q))*(((V[k]-m_)@(sx*np.cos(q)+nr*np.sin(q))).max()+o_) for q in np.linspace(0,2*np.pi,28,endpoint=False)])
+p_,t_=tube(rs);v=p_[t_];n=np.cross(v[:,1]-v[:,0],v[:,2]-v[:,0]);cc=c0+np.outer((v.mean(1)-c0)@fw_,fw_);rigid('pomD',[(p_,t_[:,::-1] if (n*(v.mean(1)-cc)).sum()<0 else t_)],'handL','#30343c',.004)
