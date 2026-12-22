@@ -1,11 +1,11 @@
 # Arma un coach en 3D sobre el mismo cuerpo base. Uso: python3 build_coach.py sargento
 import sys;NAME=sys.argv[1];GIRL=NAME in('luna',);sys.argv=['build.py','female' if GIRL else 'male']
-CFG={'sargento':dict(musc=.95,age=.38,smile=.12),'sensei':dict(musc=.25,age=.85,smile=.35),'hippy':dict(musc=.22,age=.12,smile=.75),'luna':dict(musc=.35,age=0,smile=.85)}[NAME]
+CFG={'sargento':dict(musc=.95,age=.38,smile=.12),'sensei':dict(musc=.25,age=.85,smile=.35),'hippy':dict(musc=.22,age=.12,smile=.75),'luna':dict(musc=.35,age=0,smile=.85),'heroe':dict(musc=1.0,age=.12,smile=.85)}[NAME]
 src=open('build.py').read()
 def rp(a,b):
     global src
     assert a in src,a;src=src.replace(a,b,1)
-rp("B=(['tail'] if FEM else [])+['hips'","B=(['tailL','tailR'] if NAME=='luna' else [])+['jaw']+[f'd{f}{p}{s}' for s in 'LR' for f in range(1,6) for p in(1,2,3)]+['hips'")
+rp("B=(['tail'] if FEM else [])+['hips'","B=(['tailL','tailR'] if NAME=='luna' else ['capa1','capa2','capa3'] if NAME=='heroe' else [])+['jaw']+[f'd{f}{p}{s}' for s in 'LR' for f in range(1,6) for p in(1,2,3)]+['hips'")
 rp("def mp(b):\n","JAW={'jaw','special04','oris02','oris01','oris06','oris07'}\ndef mp(b):\n    if b.split('.')[0] in JAW or b.startswith('tongue'):return 'jaw'\n    if b.startswith('finger'):return 'd'+b[6]+b[8]+b[-1]\n")
 rp("if FEM:  # mismas","if True:  # mismas");rp("off['tail']=off['head']","off['jaw']=off['head']\n    for x in off:\n        if x[0]=='d' and x[1:2].isdigit():off[x]=off['hand'+x[-1]]")
 rp("x=g+k[-1] if g else k","x=g+k[-1] if g else ('hand'+k[-1] if k[0]=='e' and k[1:2].isdigit() else k)")

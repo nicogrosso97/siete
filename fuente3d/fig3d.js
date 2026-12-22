@@ -187,6 +187,23 @@ Object.assign(MOVES,{
    return std({hip:[0,.985-.14*d-.09*l+u,-.05*d-.03*l],hipR:[12*d+6*l,0,0],spine:[8*d+3*l-3*a,0,2*k],neck:[-10*d-4*l-2*a,0,-3*k],knee:[.25+.2*op,0,1],...feet(x=>({at:[(.12+.13*op)*x,u*1.02,.12-.07*op],yaw:12*x,pitch:46*ss(0,.25,t)*(1-ss(.72,1,t))})),...arms(x=>lerpP(chestP(x),vUp(x,k*x),a))})}},
  luna_medalla:{...MOVES.sargento_medalla,nopom:1,s:3,pose:t=>{const o=MOVES.sargento_medalla.pose(t);o.hipR=[3+2*t,0,-3*t+1.5];o.spine=[2,-3*t+1.5,-2*t+1];o.neck=[0,0,8*t-3];return o}}
 });
+// Capitán Poder: superhéroe con capa
+const hFist=x=>cl([.262*x,-.135,.050],[x,.12,-.42],[-.80*x,-.42,.42],[-.35*x,-.45,-.80],86);
+const fUp=(x,k=0)=>cl([.215*x,.735+k,.05],[x,-.1,-.25],[.02*x,1,.04],[-.25*x,.05,1],88),flex=(x,k=0)=>cl([(.335-.03*k)*x,.425+.02*k,.07],[x,-.42,-.12],[-.42*x,1,.05],[-1*x,-.25,-.15],88),punch=x=>cl([.10*x,.235,.60],[x,-.35,0],[-.05*x,.02,1],[-.2*x,-1,0],88);
+const firm=o=>std({hip:[0,.985,0],spine:[-4,0,0],neck:[1,0,0],...feet(x=>F(.17*x,.12,16)),...o});
+Object.assign(MOVES,{
+ heroe_idle:{s:4.4,cyc:true,dist:4.75,y:.95,view:[14,4],pose:p=>{const q=sin(2*PI*p);return firm({spine:[-4-1.2*q,0,0],neck:[1,7*sin(2*PI*p),0],...arms(hFist)})}},
+ heroe_hola:{s:4.2,cyc:true,dist:4.75,y:.95,view:[12,3],pose:p=>{ // baja volando, aterriza y se planta
+   const f=1-ss(.05,.40,p),l=ss(.33,.41,p)*(1-ss(.47,.64,p)),h=ss(.50,.68,p);
+   return firm({hip:[0,.985+.34*f-.17*l,-.05*l],hipR:[6*f+13*l,0,0],spine:[-4+10*l,0,0],neck:[4*f-14*l+1,0,0],knee:[.35,0,1],
+     ...feet(x=>({at:[(.17-.07*f)*x,(x<0?.42:.34)*f,.12-(x<0?.10:.0)*f],yaw:14*x,pitch:(x<0?52:38)*ss(.03,.5,f)})),
+     armL:lerpP(cl([.36,-.06,.10],[1,.1,-.4],[.35,-1,.2],[-.6,0,-.6],80),hFist(1),h),armR:lerpP(fUp(-1),hFist(-1),h)})}},
+ heroe_mitad:{s:3.2,cyc:true,dist:4.75,y:.95,view:[12,3],pose:p=>{const a=ss(.02,.12,p)*(1-ss(.24,.34,p)),b=ss(.27,.37,p)*(1-ss(.49,.59,p)),k=sin(2*PI*p*4)*(1-a)*(1-b),m=x=>x<0?a:b;return firm({hip:[0,.965,.02],hipR:[2,6*(a-b),0],spine:[-3,13*(a-b),0],neck:[1,-17*(a-b),0],knee:[.3,0,1],...feet(x=>F(.20*x,.12,18)),...arms(x=>lerpP(flex(x,k),punch(x),m(x)))})}},
+ heroe_fin:{s:4.4,cyc:true,dist:4.75,y:.95,view:[14,2],pose:p=>{ // se eleva con el puño al cielo
+   const u=ss(.05,.28,p)*(1-ss(.82,.97,p)),d=ss(0,.05,p)*(1-ss(.07,.16,p))+ss(.93,.97,p)*(1-ss(.98,1,p)),g=ss(.04,.16,p)*(1-ss(.90,1,p)),b=.022*sin(2*PI*p*3)*u,y=.20*u+b;
+   return firm({hip:[0,.985+y-.07*d,0],hipR:[3*u+6*d,0,0],spine:[-5,0,-2*g],neck:[-7*g+1,0,3*g],knee:[.2,0,1],footL:{at:[.17-.07*u,y,.12],yaw:14,pitch:44*u},footR:{at:[-(.17-.07*u),y+.17*u,.12-.03*u],yaw:-10,pitch:52*u},armL:hFist(1),armR:lerpP(hFist(-1),fUp(-1),g)})}},
+ heroe_medalla:{...MOVES.sargento_medalla,s:4,pose:t=>{const o=MOVES.sargento_medalla.pose(t);o.spine=[-2+3*t,0,0];o.neck=[2+2*t,0,0];return o}}
+});
 export const has=k=>!!MOVES[k];
 export async function makeFigure(canvas,url,opt={}){
   const buf=await fetch(url).then(r=>{if(!r.ok)throw Error('no se pudo bajar el modelo');return r.arrayBuffer()});
@@ -203,7 +220,7 @@ export async function makeFigure(canvas,url,opt={}){
     g.setAttribute('skinIndex',new BufferAttribute(new Uint8Array(buf,o+p.i,p.nv*4),4));
     g.setAttribute('skinWeight',new BufferAttribute(new Uint8Array(buf,o+p.w,p.nv*4),4,true));
     g.setIndex(new BufferAttribute(new Uint16Array(buf.slice(o+p.t,o+p.t+p.nt*6)),1));g.computeVertexNormals();
-    const eye=p.name.startsWith('eye');m=new MeshStandardMaterial({color:eye?0xffffff:col[p.name],roughness:eye?.25:p.name==='skin'?.62:.85,side:/shirt|shorts|pants|cuff|beret|band|belt|lapel|vest|skirt|trim/.test(p.name)?DoubleSide:0});
+    const eye=p.name.startsWith('eye');m=new MeshStandardMaterial({color:eye?0xffffff:col[p.name],roughness:eye?.25:p.name==='skin'?.62:.85,side:/shirt|shorts|pants|cuff|beret|band|belt|lapel|vest|skirt|trim|capa|cuff/.test(p.name)?DoubleSide:0});
     const bias={shirt:.022,shorts:.012,sock:.008,shoe:.014,sole:.02,hair:.012,brow:.01}[p.name];const bs=head.bias?head.bias[p.name]:bias,pat=head.pat&&head.pat[p.name];
     if(bs)m.onBeforeCompile=sh=>{ // la ropa siempre gana por milímetros a lo que tiene debajo
       sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRest;').replace('#include <project_vertex>','#include <project_vertex>\nvRest=position;vec4 pb=projectionMatrix*vec4(mvPosition.xyz-normalize(mvPosition.xyz)*'+bs.toFixed(4)+',1.);gl_Position.z=pb.z/pb.w*gl_Position.w;');
@@ -218,6 +235,8 @@ vec3 td(float h){vec3 a=vec3(.86,.13,.10),b=vec3(.96,.62,.06),c=vec3(.10,.50,.34
 {vec2 q=vec2(vRest.x,vRest.y-1.24);float r=length(q),an=atan(q.y,q.x);float w=.035*sin(an*9.+r*30.)+.02*sin(an*17.-r*60.);vec3 k=td(an/6.2832+r*3.1+w);float wh=smoothstep(.72,1.,sin((an+r*19.5)*5.+w*20.)*.5+.5)*.45;diffuseColor.rgb=mix(k,vec3(.93,.90,.82),wh);}`);
       if(pat==='denim')sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 {float n=sin(vRest.x*900.)*sin(vRest.y*900.)*.05;float wa=exp(-pow((vRest.y-.62)/.17,2.))*smoothstep(-.02,.09,vRest.z)*.30;diffuseColor.rgb=mix(diffuseColor.rgb*(1.+n),vec3(.42,.55,.72),wa);}`);
+      if(pat==='heroe')sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+{float ax=abs(vRest.x),y=vRest.y;float e=y>.97?.118+.10*pow(max(0.,abs(y-1.13)),1.)*.5:mix(.196,.128,clamp((y-.10)/.87,0.,1.));float s=smoothstep(e-.0015,e+.0015,ax)*(1.-smoothstep(1.335,1.338,y+ (ax-.12)*.35))*(1.-step(.215,ax)*step(.75,y));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.010,.022,.115),s);}`);
       if(p.name==='hair')sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat hs=sin(vRest.x*520.+sin(vRest.z*60.)*1.6)*.5+sin(vRest.x*230.+vRest.y*40.)*.5;diffuseColor.rgb*=1.1+.22*hs;');
     };m.customProgramCacheKey=()=>p.name+(pat||'')+(bs||0);
     if(eye){ // iris y pupila pintados por posición
@@ -310,13 +329,19 @@ vec3 td(float h){vec3 a=vec3(.86,.13,.10),b=vec3(.96,.62,.06),c=vec3(.10,.50,.34
     }}
   // colas de pelo (una atrás o dos a los costados): gravedad e inercia
   const tails=[['tail',[0,-.93,-.36],[0,0,-1],.14],['tailL',[.34,-.93,-.10],[.94,0,-.34],.30],['tailR',[-.34,-.93,-.10],[-.94,0,-.34],.30]].filter(a=>J[a[0]]).map(([n,t,o,mn])=>({n,T0:V(...t).normalize(),o:V(...o),mn,d:V(0,-1,0),p:V(0,0,0)}));let tinit=false;
+  const capas=['capa1','capa2','capa3'].filter(n=>J[n]).map((n,i,a)=>({n,par:i?a[i-1]:'chest',T0:(i<2?seg(n,a[i+1]):V(0,-1,-.03)).normalize(),d:V(0,-1,0),p:V(0,0,0)}));
+  function capa(){capas.forEach((T,i)=>{ // capa: tres tramos con peso, inercia y un poco de viento
+    const p=child(T.par,T.n),B=Q[i?'hips':'chest'],hb=V(0,0,-1).applyQuaternion(B),t=performance.now()/1000,w=.10+.05*i+(.05+.05*i)*sin(t*2.1-i*1.1)+.03*sin(t*3.7-i*1.6);
+    const goal=V(.05*sin(t*1.3-i),-1,0).addScaledVector(hb,w);if(tinit)goal.addScaledVector(p.clone().sub(T.p),-7);
+    const b=goal.dot(hb),mn=.07;if(b<mn)goal.addScaledVector(hb,mn-b);goal.normalize();T.d.lerp(goal,tinit?.13-.025*i:1).normalize();T.p.copy(p);
+    put(T.n,p,turn(T.T0,V(0,0,-1),T.d,hb))})}
   function tail(){for(const T of tails){
     const p=child('head',T.n),hb=T.o.clone().applyQuaternion(Q.head),hu=V(0,1,0).applyQuaternion(Q.head),goal=T.T0.clone().applyQuaternion(Q.head).multiplyScalar(.35).add(V(0,-.75,0));
     if(tinit)goal.addScaledVector(p.clone().sub(T.p),-9);
     const b=goal.dot(hb),mn=T.mn;if(b<mn){goal.addScaledVector(hb,mn-b);if(T.n==='tail')goal.addScaledVector(V(1,0,0).applyQuaternion(Q.head),Math.min(.45,(mn-b)*.6)).addScaledVector(hu,-.25*Math.min(1,mn-b))}goal.normalize(); // nunca atraviesa la cabeza
     const lim=Math.min(1,Math.max(0,(p.y-.045)/.23));if(goal.y<-lim){const hz=V(goal.x,0,goal.z);if(hz.length()<.15)hz.addScaledVector(V(hu.x,0,hu.z),.5);hz.normalize().multiplyScalar(Math.sqrt(1-lim*lim));goal.set(hz.x,-lim,hz.z)} // ni el piso
     T.d.lerp(goal,tinit?.16:1).normalize();T.p.copy(p);
-    const h=hb.clone();if(Math.abs(h.dot(T.d))>.97)h.copy(hu);put(T.n,p,turn(T.T0,T.o,T.d,h))}tinit=true}
+    const h=hb.clone();if(Math.abs(h.dot(T.d))>.97)h.copy(hu);put(T.n,p,turn(T.T0,T.o,T.d,h))}capa();tinit=true}
   let cur=null,yaw=0,W=0,H=0,near=false,side=false;
   function frame(m){ // encuadre automático: todo el movimiento entra en el círculo
     const a=m.view[0]*R,e=m.view[1]*R,rt=V(Math.cos(a),0,-sin(a)),bk=V(sin(a)*Math.cos(e),sin(e),Math.cos(a)*Math.cos(e)),up=bk.clone().cross(rt),pts=[];
